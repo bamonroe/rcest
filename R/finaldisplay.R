@@ -49,8 +49,58 @@ make_parsed <- function(ftypes = list(), covars = list(), estimates, covmat) {
     val
   })
   out_base <- do.call(rbind, out_base)
-  rownames(out_base) <- NULL
 
-  return(out_base)
+  out_cv <- lapply(names(nftypes$covars), function(ft) {
+    fp <- nftypes$init[[ft]]
+    ci <- nftypes$covars[[ft]]
+    if (length(ci) == 0) return()
+    # The index of the base_par
+    fi <- ft_index[[ft]]
+    # The base_par estimastes
+    bp_ests <- estimates[fi]
+    # The index in the full par vector
+    cvi <- cv_index[[ft]]
+    cv_out <- lapply(1:length(bp_ests), function(bi) {
+      # Transforms for this parameter
+      tr <- made_transforms[[ft]][[bi]]
+      if (is.list(cvi)) {
+        ce <- cvi[[bi]]
+        cn <- names(ci[[bi]])
+      } else {
+        ce <- cvi
+        cn <- names(ci)
+      }
+      omat <- lapply(ce, function(ci) {
+        cv <- estimates[ci]
+        ee <- estimates[fi]
+
+        ng <- function(par) {
+          tr$g(sum(par)) - tr$g(par[1])
+        }
+
+        cmat <- matrix(c(covmat[fi, fi], covmat[fi, ci],
+                         covmat[ci, fi], covmat[ci, ci]),
+                       byrow = T, nrow = 2, ncol = 2)
+        delta_parsed(g = ng, mu = c(ee, cv), sigma = cmat)
+
+      })
+      omat <- as.data.frame(do.call(rbind, omat))
+      omat$par <- names(fp)
+      omat$covar <- cn
+
+      omat
+    })
+    cv_out <- do.call(rbind, cv_out)
+    cv_out
+  })
+  out_cv <- do.call(rbind, out_cv)
+
+  out <- rbind(out_base, out_cv)
+  rownames(out) <- NULL
+
+  cnames <- colnames(out)
+  fvars <- c("par", "covar")
+  out <- out[, c(fvars, cnames[which(!cnames %in% fvars)])]
+
+  return(out)
 }
-
