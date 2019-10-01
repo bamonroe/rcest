@@ -36,5 +36,8 @@ set_opt <- function(method, type = "ml", fn = NULL) {
 #' @title Get optimizer method 
 #' @export get_opt
 get_opt <- function(method) {
+  if (! method %in% ls(envir = newopt_env)) {
+    stop("The method '", method, "' is not avaialable. Did you forget to set it?")
+  }
   get(method, envir = newopt_env)
 }

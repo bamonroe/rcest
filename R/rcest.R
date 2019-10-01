@@ -66,8 +66,8 @@ rcest <- function(inst, init, lfun,
 #' @param transforms a numeric vector of transforms for the base parameters,
 #' again, rcguts style
 #' @param ... named variables passed directly to the likelihood function
-#' @export lfun_wrap2
-lfun_wrap2 <- function(par, lfun, inst,
+#' @export lfun_wrap
+lfun_wrap <- function(par, lfun, inst,
                        ftypes, ft_index, covars, cv_index,
                        transforms, sum_res = TRUE, ...) {
   # Switch major parameters to a matrix
@@ -132,7 +132,7 @@ deriv_wrap <- function(deriv_type, par, lfun, inst,
     stop(paste0("'", deriv_type, "' was passed as a deriv type and this doesn't make sense."))
   }
   deriv_out <- deriv_fun(
-                  func        = lfun_wrap2,
+                  func        = lfun_wrap,
                   x           = par,
                   method      = "Richardson",
                   lfun        = lfun,
@@ -146,7 +146,6 @@ deriv_wrap <- function(deriv_type, par, lfun, inst,
                   ...)
 
 }
-
 
 #' @title Calculate hessian
 #'
