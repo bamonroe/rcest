@@ -80,19 +80,20 @@ lfun_wrap <- function(par, lfun, wrap_opts, sum_res = TRUE, ...) {
 
   # Adjust the pmat for the covars
   for (ft in names(ft_index)) {
-    # If the length of the transforms is 0, there are no parameters
+    # Par index bits for this ftype
+    fi  <- ft_index[[ft]]
+    lfi <- length(fi)
+
+    # If the index is zero, there are no parameters here
+    if (fi[1] == 0) next
+
+    # Transforms for this ftype
     tf <- transforms[[ft]]
-    ltf <- length(tf)
-    if (ltf == 0) next
 
     # Covar bits for this ftype
     cf   <- cv_index[[ft]]
     lcf  <- length(cf)
     ilcf <- is.list(cf)
-
-    # Par index bits for this ftype
-    fi  <- ft_index[[ft]]
-    lfi <- length(fi)
 
     # Go through each parameter for function type ft
     for (i in 1:lfi) {
@@ -103,11 +104,12 @@ lfun_wrap <- function(par, lfun, wrap_opts, sum_res = TRUE, ...) {
         # The index values for covars associated with base parameter i for function type ft
         if (ilcf) {
           ci <- cf[[i]]
-          cn <- names(cf[[i]])
+          cn <- names(covars[[ft]][[i]])
         } else {
           ci <- cf
-          cn <- names(cf)
+          cn <- names(covars[[ft]])
         }
+
         if (length(cn) > 1) {
           pmat[, bi] <- pmat[, bi] + rowSums(pmat[, ci] * inst$covars[, cn])
         } else {
