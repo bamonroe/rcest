@@ -12,7 +12,6 @@ char_2_covar <- function(cvar, ci) {
   }
   val
 }
-
 num_2_covar <- function(cvar, ci) {
   ci <- length(ci)
   if (ci > 1) {
@@ -27,6 +26,7 @@ num_2_covar <- function(cvar, ci) {
   }
   val
 }
+
 
 #' @title Covariate Sanitizer
 #' 

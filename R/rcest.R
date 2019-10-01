@@ -21,20 +21,25 @@ rcest <- function(inst, init, lfun,
 
   # Sanatize the ftypes
   ftypes <- rcguts::ftype_sanitize(ftypes = ftypes)
+  # Sanatize the transforms
+  transforms <- trans_sanitize(ftypes, transforms = transforms)
+  # Fetch the transform objects
+  made_transforms <- rcguts::trans_make(ftypes = ftypes, transforms = transforms)
   # Sanatize the initial values
   init <- rcguts::init_sanitize(ftypes = ftypes, init = init)
+  # Apply transforms to initial values
+  made_init <- mkinit(ftypes, init = init, transforms = transforms)
   # Sanatize the covariates
   covars <- covar_sanitize(covars = covars, ftypes = ftypes)
-  # Sanatize the transforms
-  transforms <- rcguts::trans_make(ftypes = ftypes, transforms = transforms)
-
+  # Apply the transforms to initial covariate values
+  made_covars <- mkcovars(ftypes, init = init, covars = covars, transforms = transforms)
   # The index of the base pars
   ft_index <- rcguts::ftype_index(ftypes = ftypes)
   # The index of the covars
   cv_index <- covar_index(covars = covars, ftypes = ftypes)
 
   # The pars are just the unlisted sanitized init and covars
-  pars <- c(unlist(init), unlist(covars))
+  pars <- c(unlist(made_init), unlist(made_covars))
   names(pars) <- NULL
 
   opt <- get_opt(method)
@@ -42,9 +47,9 @@ rcest <- function(inst, init, lfun,
   wrap_opts <- list(inst = inst,
                     ftypes = ftypes,
                     ft_index = ft_index,
-                    covars = covars,
+                    covars = made_covars,
                     cv_index = cv_index,
-                    transforms = transforms)
+                    transforms = made_transforms)
 
  opt$fn(pars = pars, lfun = lfun, wrap_opts = wrap_opts, optopt = optopt, ...)
 
