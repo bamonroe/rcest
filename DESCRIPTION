@@ -12,8 +12,4 @@ LazyData: true
 LinkingTo: 
 Imports:
     numDeriv
-Suggests:
-    optimx,
-    maxLik,
-    nloptr
 RoxygenNote: 6.1.1

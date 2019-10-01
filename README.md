@@ -10,4 +10,4 @@ The delta methods were derived because the nlWaldtest package didn't allow for a
 - [x] Create generic function to use in other packages so work isn't duplicated elsewhere.
 - [x] Create API to allow users to add any optimizer
 - [x] Create API to allow users to provide arbitrary parameter transformations.
-- [ ] Base R for everything except numDeriv
+- [x] Base R for everything except numDeriv
