@@ -3,8 +3,9 @@
 #' @param estimates the estimates of a rcest model
 #' @param ftypes the ftype list
 #' @param covars a list of ftypes with sets of covariates
+#' @param no_trans option to skip applying the transforms
 #' @export est_ftypes
-est_ftypes <- function(estimates, ftypes, covars = list(), transforms = list()) {
+est_ftypes <- function(estimates, ftypes, covars = list(), transforms = list(), no_trans = FALSE) {
 
   # Sanatize the ftypes
   ftypes <- rcguts::ftype_sanitize(ftypes = ftypes)
@@ -27,7 +28,9 @@ est_ftypes <- function(estimates, ftypes, covars = list(), transforms = list()) 
     pnames <- ft_names[[ft]]
     for (ei in 1:length(ests)) {
       tr <- transforms[[ft]][[ei]]
-      ests[ei] <- tr$g(ests[ei])
+      if (! no_trans) {
+        ests[ei] <- tr$g(ests[ei])
+      }
     }
     names(ests) <- pnames
     ests
@@ -55,7 +58,11 @@ est_ftypes <- function(estimates, ftypes, covars = list(), transforms = list()) 
       ovec <- sapply(ce, function(ci) {
         cv <- estimates[ci]
         ee <- estimates[fi]
-        tr$g(cv + ee) - tr$g(ee)
+        if (! no_trans) {
+          tr$g(cv + ee) - tr$g(ee)
+        } else {
+          cv
+        }
       })
       names(ovec) <- names(ci)
       ovec

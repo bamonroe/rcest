@@ -4,7 +4,8 @@
 \alias{est_ftypes}
 \title{Return estimates of parameters as ftype and covars list}
 \usage{
-est_ftypes(estimates, ftypes, covars = list(), transforms = list())
+est_ftypes(estimates, ftypes, covars = list(), transforms = list(),
+  no_trans = FALSE)
 }
 \arguments{
 \item{estimates}{the estimates of a rcest model}
@@ -12,6 +13,8 @@ est_ftypes(estimates, ftypes, covars = list(), transforms = list())
 \item{ftypes}{the ftype list}
 
 \item{covars}{a list of ftypes with sets of covariates}
+
+\item{no_trans}{option to skip applying the transforms}
 }
 \description{
 Return estimates of parameters as ftype and covars list

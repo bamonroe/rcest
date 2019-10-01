@@ -117,7 +117,6 @@ lfun_wrap <- function(par, lfun, wrap_opts, sum_res = TRUE, ...) {
           ci <- cf
           cn <- names(covars[[ft]])
         }
-
         if (length(cn) > 1) {
           pmat[, bi] <- pmat[, bi] + rowSums(pmat[, ci] * inst$covars[, cn])
         } else {
@@ -129,7 +128,8 @@ lfun_wrap <- function(par, lfun, wrap_opts, sum_res = TRUE, ...) {
       pmat[, bi] <- ti$g(pmat[, bi])
     }
   }
-  bpars <- length(unique(unlist(ft_index)))
+  bpars <- unique(unlist(ft_index))
+  bpars <- length(which(bpars > 0))
   pmat <- pmat[, 1:bpars]
   # Run the user-supplied likelihood funciton
   ll <- lfun(pmat, inst, ftypes, ft_index, ...)
