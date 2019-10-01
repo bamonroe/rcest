@@ -36,17 +36,14 @@ rcest <- function(inst, init, lfun,
 
   opt <- get_opt(method)
 
-  opt$fn(
-      pars       = pars,
-      lfun       = lfun,
-      inst       = inst,
-      ftypes     = ftypes,
-      ft_index   = ft_index,
-      covars     = covars,
-      cv_index   = cv_index,
-      transforms = transforms,
-      optopt     = optopt,
-      ...)
+  wrap_opts <- list(inst = inst,
+                    ftypes = ftypes,
+                    ft_index = ft_index,
+                    covars = covars,
+                    cv_index = cv_index,
+                    transforms = transforms)
+
+ opt$fn(pars = pars, lfun = lfun, wrap_opts = wrap_opts, optopt = optopt, ...)
 
 }
 
@@ -69,9 +66,15 @@ rcest <- function(inst, init, lfun,
 #' again, rcguts style
 #' @param ... named variables passed directly to the likelihood function
 #' @export lfun_wrap
-lfun_wrap <- function(par, lfun, inst,
-                       ftypes, ft_index, covars, cv_index,
-                       transforms, sum_res = TRUE, ...) {
+lfun_wrap <- function(par, lfun, wrap_opts, sum_res = TRUE, ...) {
+
+  inst       <- wrap_opts$inst
+  ftypes     <- wrap_opts$ftypes
+  ft_index   <- wrap_opts$ft_index
+  covars     <- wrap_opts$covars
+  cv_index   <- wrap_opts$cv_index
+  transforms <- wrap_opts$transforms
+
   # Switch major parameters to a matrix
   pmat <- matrix(par, nrow = length(inst$ID), ncol = length(par), byrow = TRUE)
 

@@ -1,6 +1,4 @@
-deriv_wrap <- function(deriv_type, par, lfun, inst,
-                       ftypes, ft_index, covars, cv_index,
-                       transforms, ...) {
+deriv_wrap <- function(deriv_type, par, lfun, wrap_opts, ...) {
   if (deriv_type == "grad") {
     deriv_fun <- numDeriv::grad
     sum_res <- TRUE
@@ -18,12 +16,7 @@ deriv_wrap <- function(deriv_type, par, lfun, inst,
                   x           = par,
                   method      = "Richardson",
                   lfun        = lfun,
-                  inst        = inst,
-                  ftypes      = ftypes,
-                  ft_index    = ft_index,
-                  covars      = covars,
-                  cv_index    = cv_index,
-                  transforms  = transforms,
+                  wrap_opts   = wrap_opts,
                   sum_res     = sum_res,
                   ...)
 
@@ -53,10 +46,18 @@ calc_hessian <- function(opt_res, inst, lfun, ftypes, covars, report = TRUE, ...
   # The index of the covars
   cv_index <- covar_index(covars = covars, ftypes = ftypes)
 
+  wrap_opts <- list(inst       = inst,
+                    ftypes     = ftypes,
+                    ft_index   = ft_index,
+                    covars     = covars,
+                    cv_index   = cv_index,
+                    transforms = transforms)
+
   # The variable to cluser on
   cluster_var <- inst$ID
   UIDs <- unique(cluster_var)
   clusters <- length(UIDs)
+
 
   # Implement a Sandwich, Huber & White clustered estimator for the covariance matrix
   # Bread %*% Meat %*% Bread
@@ -67,16 +68,8 @@ calc_hessian <- function(opt_res, inst, lfun, ftypes, covars, report = TRUE, ...
   # Some Reports
   cat("Calculating Hessian\n")
 
-  hessian <- deriv_wrap(deriv_type = "hessian",
-                        par = opt_res$estimates,
-                        lfun = lfun,
-                        inst = inst,
-                        ftypes = ftypes,
-                        ft_index = ft_index,
-                        covars = covars,
-                        cv_index = cv_index,
-                        transforms = transforms,
-                        ...)
+  hessian <- deriv_wrap(deriv_type = "hessian", par = opt_res$estimates,
+                        lfun = lfun, wrap_opts = wrap_opts, ...)
 
   # Inverse of the hessian (Also the non-corrected standard errors)
   covmat <- tryCatch(solve(-hessian), error = function(e) { NA })
@@ -91,16 +84,8 @@ calc_hessian <- function(opt_res, inst, lfun, ftypes, covars, report = TRUE, ...
     # Calculate the Jacobian for the full dataset
     if (report) cat("Solving Jacobian\n")
 
-    jacobian <- deriv_wrap(deriv_type = "jacobian",
-                          par = opt_res$estimates,
-                          lfun = lfun,
-                          inst = inst,
-                          ftypes = ftypes,
-                          ft_index = ft_index,
-                          covars = covars,
-                          cv_index = cv_index,
-                          transforms = transforms,
-                          ...)
+    jacobian <- deriv_wrap(deriv_type = "jacobian", par = opt_res$estimates,
+                          lfun = lfun, wrap_opts = wrap_opts, ...)
 
     # Now for each cluster, reduce the jabobian to the gradient, just a colsum
     Meat <- lapply(UIDs, function(uid) {
