@@ -16,12 +16,18 @@ rcest(inst, init, lfun, ftypes = list(), covars = list(),
 
 \item{init}{the initial parameters of each ftype}
 
+\item{lfun}{the user defined function to maximize}
+
+\item{ftypes}{the list of function types}
+
 \item{covars}{a list of ftypes with sets of covariates}
 
 \item{transforms}{a numeric vector of transforms for the base parameters,
 again, rcguts style}
 
 \item{method}{the method used for the optimizer}
+
+\item{optopt}{options for use with the optimizer}
 
 \item{...}{named variables passed directly to the likelihood function}
 }

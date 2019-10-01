@@ -6,10 +6,13 @@
 #'
 #' @param inst a data.frame or list with relavant data. Must have elements "ID", and "covars"
 #' @param init the initial parameters of each ftype
+#' @param lfun the user defined function to maximize
+#' @param ftypes the list of function types
 #' @param covars a list of ftypes with sets of covariates
 #' @param transforms a numeric vector of transforms for the base parameters,
 #' again, rcguts style
 #' @param method the method used for the optimizer
+#' @param optopt options for use with the optimizer
 #' @param ... named variables passed directly to the likelihood function
 #' @export rcest
 rcest <- function(inst, init, lfun,
