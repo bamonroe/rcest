@@ -17,16 +17,16 @@ rcest <- function(inst, init, lfun,
                   method, optopt, ...) {
 
   # Sanatize the ftypes
-  ftypes <- ftype_sanitize(ftypes = ftypes)
+  ftypes <- rcguts::ftype_sanitize(ftypes = ftypes)
   # Sanatize the initial values
-  init <- init_sanitize(ftypes = ftypes, init = init)
+  init <- rcguts::init_sanitize(ftypes = ftypes, init = init)
   # Sanatize the covariates
   covars <- covar_sanitize(covars = covars, ftypes = ftypes)
   # Sanatize the transforms
   transforms <- rcguts::trans_make(ftypes = ftypes, transforms = transforms)
 
   # The index of the base pars
-  ft_index <- ftype_index(ftypes = ftypes)
+  ft_index <- rcguts::ftype_index(ftypes = ftypes)
   # The index of the covars
   cv_index <- covar_index(covars = covars, ftypes = ftypes)
 
@@ -116,10 +116,22 @@ lfun_wrap2 <- function(par, lfun, inst,
   ll
 }
 
-jacobian_wrap2 <- function(par, lfun, inst,
+deriv_wrap <- function(deriv_type, par, lfun, inst,
                        ftypes, ft_index, covars, cv_index,
-                       transforms, sum_res = TRUE, ...) {
-  hess_out <- numDeriv::jacobian(
+                       transforms, ...) {
+  if (deriv_type == "grad") {
+    deriv_fun <- numDeriv::grad
+    sum_res <- TRUE
+  } else if (deriv_type == "hessian") {
+    deriv_fun <- numDeriv::hessian
+    sum_res <- TRUE
+  } else if (deriv_type == "jacobian") {
+    deriv_fun <- numDeriv::jacobian
+    sum_res <- FALSE
+  } else {
+    stop(paste0("'", deriv_type, "' was passed as a deriv type and this doesn't make sense."))
+  }
+  deriv_out <- deriv_fun(
                   func        = lfun_wrap2,
                   x           = par,
                   method      = "Richardson",
@@ -130,32 +142,11 @@ jacobian_wrap2 <- function(par, lfun, inst,
                   covars      = covars,
                   cv_index    = cv_index,
                   transforms  = transforms,
-                  sum_res = FALSE,
+                  sum_res     = sum_res,
                   ...)
 
-  return(hess_out)
 }
 
-hess_wrap2 <- function(par, lfun, inst,
-                       ftypes, ft_index, covars, cv_index,
-                       transforms, sum_res = TRUE, ...) {
-  hess_out <- numDeriv::hessian(
-                  func        = lfun_wrap2,
-                  x           = par,
-                  method      = "Richardson",
-                  method.args = list(r = 6, v = 2),
-                  lfun    = lfun,
-                  inst    = inst,
-                  ftypes  = ftypes,
-                  ft_index   = ft_index,
-                  covars     = covars,
-                  cv_index   = cv_index,
-                  transforms = transforms,
-                  sum_res = TRUE,
-                  ...)
-
-  return(hess_out)
-}
 
 #' @title Calculate hessian
 #'
@@ -166,23 +157,25 @@ hess_wrap2 <- function(par, lfun, inst,
 #' @param covars the covars passed to rcest
 #' @param ... the ... passed to rcest
 #'
-#' @export calc_hessian2
-calc_hessian2 <- function(opt_res, inst, lfun, ftypes, covars, report = TRUE, ...) {
+#' @export calc_hessian
+calc_hessian <- function(opt_res, inst, lfun, ftypes, covars, report = TRUE, ...) {
 
   # Sanatize the ftypes
-  ftypes <- ftype_sanitize(ftypes = ftypes)
+  ftypes <- rcguts::ftype_sanitize(ftypes = ftypes)
   # Sanatize the covariates
   covars <- covar_sanitize(covars = covars, ftypes = ftypes)
   # Sanatize the transforms
   transforms <- rcguts::trans_make(ftypes = ftypes, transforms = transforms)
 
   # The index of the base pars
-  ft_index <- ftype_index(ftypes = ftypes)
+  ft_index <- rcguts::ftype_index(ftypes = ftypes)
   # The index of the covars
   cv_index <- covar_index(covars = covars, ftypes = ftypes)
 
   # The variable to cluser on
   cluster_var <- inst$ID
+  UIDs <- unique(cluster_var)
+  clusters <- length(UIDs)
 
   # Implement a Sandwich, Huber & White clustered estimator for the covariance matrix
   # Bread %*% Meat %*% Bread
@@ -193,7 +186,8 @@ calc_hessian2 <- function(opt_res, inst, lfun, ftypes, covars, report = TRUE, ..
   # Some Reports
   cat("Calculating Hessian\n")
 
-  hessian <- hess_wrap2(par = opt_res$estimates,
+  hessian <- deriv_wrap(deriv_type = "hessian",
+                        par = opt_res$estimates,
                         lfun = lfun,
                         inst = inst,
                         ftypes = ftypes,
@@ -201,16 +195,14 @@ calc_hessian2 <- function(opt_res, inst, lfun, ftypes, covars, report = TRUE, ..
                         covars = covars,
                         cv_index = cv_index,
                         transforms = transforms,
-                        sum_res = TRUE,
                         ...)
 
   # Inverse of the hessian (Also the non-corrected standard errors)
   covmat <- tryCatch(solve(-hessian), error = function(e) { NA })
   if (report & is.na(covmat[1])) {
     cat("Hessian not positive semi-definite\n")
+    return(list(hessian = hessian, covmat = covmat, clusters = clusters))
   }
-  # If a clustervar is specified, this will be overridden
-  clusters <- 1
 
   if (! is.null(cluster_var)) {
     if (report) cat("Clustering by ID\n")
@@ -218,7 +210,7 @@ calc_hessian2 <- function(opt_res, inst, lfun, ftypes, covars, report = TRUE, ..
     # Calculate the Jacobian for the full dataset
     if (report) cat("Solving Jacobian\n")
 
-    jacobian <- jacobian_wrap2(
+    jacobian <- deriv_wrap(deriv_type = "jacobian",
                           par = opt_res$estimates,
                           lfun = lfun,
                           inst = inst,
@@ -227,44 +219,28 @@ calc_hessian2 <- function(opt_res, inst, lfun, ftypes, covars, report = TRUE, ..
                           covars = covars,
                           cv_index = cv_index,
                           transforms = transforms,
-                          sum_res = TRUE,
                           ...)
 
-
     # Now for each cluster, reduce the jabobian to the gradiant, just a colsum
-    UIDs <- unique(cluster_var)
-    clusters <- length(UIDs)
-
-    Meat   <- lapply(UIDs, function(uid) {
+    Meat <- lapply(UIDs, function(uid) {
         # Which rows of the jacobian belong to the cluster
         rkeep <- which(cluster_var == uid)
         # The gradient is just the element sum of the jacobian fore every observation
         # If there is only one observation for a cluster, than the jacobian of that observation
         # is the gradient. But I think it's probably a mistake if this occurs, so warn.
-        tryCatch({
         if (length(rkeep) == 1) {
           warning(paste0("Cluster var has only one observation for uid: ", uid))
           ngrad <- jacobian[rkeep, ]
         } else {
           ngrad <- colSums(jacobian[rkeep, ])
         }
-        },
-        error = function(e) {
-          cat("Meat:\n")
-          print(head(jacobian))
-          print(nrow(jacobian))
-          cat("rkeep:\n")
-          print(head(rkeep))
-          print(length(rkeep))
-          stop("Error when calculating Sandwhich estimator.")
-        })
         # Cross product
         -ngrad %*% t(-ngrad)
-      }) %>%
-      Reduce(f = "+") # Sum all the cross products by element
+      })
+    Meat <- Reduce(f = "+", x = Meat) # Sum all the cross products by element
 
     # Implement the sandwich and save it
-    covmat   <- covmat %*% Meat %*% covmat
+    covmat <- covmat %*% Meat %*% covmat
 
     # I'm not clear what the Stata manual reccommends as an adjustment to the
     # covariance matrix.  It seems to suggest that the following correction
