@@ -33,8 +33,8 @@ delta_se <- function(g, mu, sigma, gp = NULL, ...) {
 delta_pval <- function(g, mu, sigma, gp = NULL, h0 = 0, ...) {
   gx <- g(mu, ...)
   se <- sqrt(delta_se(g, mu, sigma, ...))
-  z <- abs((gx - h0)/(se))
-  pnorm(z, lower.tail = FALSE)*2
+  z <- abs((gx - h0) / (se))
+  pnorm(z, lower.tail = FALSE) * 2
 }
 
 #' @title Get Two-Tailed Confidence Interval of Statistic Using Delta Method
@@ -48,10 +48,10 @@ delta_conf <- function(g, mu, sigma, gp = NULL, ...) {
   gx <- g(mu, ...)
   se <- sqrt(delta_se(g, mu, sigma, ...))
 
-  ul <- abs(qnorm((1-.95)/2))
+  ul <- abs(qnorm((1 - .95) / 2))
 
-  lv <- gx - se*ul
-  uv <- gx + se*ul
+  lv <- gx - se * ul
+  uv <- gx + se * ul
 
   out <- c(lv, uv)
   names(out) <- c("L95", "U95")
