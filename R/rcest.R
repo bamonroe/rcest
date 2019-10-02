@@ -49,10 +49,11 @@ rcest <- function(inst, init, lfun,
                     ft_index = ft_index,
                     covars = made_covars,
                     cv_index = cv_index,
-                    transforms = made_transforms)
+                    transforms = made_transforms,
+                    dot_args = list(...))
 
   opt_out <- opt$fn(pars = pars, lfun = lfun, wrap_opts = wrap_opts,
-                    method = method, optopt = optopt, ...)
+                    method = method, optopt = optopt)
   opt_out$ftypes     <- ftypes
   opt_out$covars     <- covars
   opt_out$transforms <- transforms
@@ -79,7 +80,7 @@ rcest <- function(inst, init, lfun,
 #' again, rcguts style
 #' @param ... named variables passed directly to the likelihood function
 #' @export lfun_wrap
-lfun_wrap <- function(par, lfun, wrap_opts, sum_res = TRUE, ...) {
+lfun_wrap <- function(par, lfun, wrap_opts, sum_res = TRUE) {
 
   inst       <- wrap_opts$inst
   ftypes     <- wrap_opts$ftypes
@@ -87,6 +88,7 @@ lfun_wrap <- function(par, lfun, wrap_opts, sum_res = TRUE, ...) {
   covars     <- wrap_opts$covars
   cv_index   <- wrap_opts$cv_index
   transforms <- wrap_opts$transforms
+  dot_args   <- wrap_opts$dot_args
 
   # Switch major parameters to a matrix
   pmat <- matrix(par, nrow = length(inst$ID), ncol = length(par), byrow = TRUE)
@@ -146,7 +148,11 @@ lfun_wrap <- function(par, lfun, wrap_opts, sum_res = TRUE, ...) {
   bpars <- length(which(bpars > 0))
   pmat <- pmat[, 1:bpars]
   # Run the user-supplied likelihood funciton
-  ll <- lfun(pmat, inst, ftypes, ft_index, ...)
+  if (length(dot_args) > 1) {
+    ll <- lfun(pmat, inst, ftypes, ft_index, unlist(dot_args, recursive = FALSE))
+  } else {
+    ll <- lfun(pmat, inst, ftypes, ft_index)
+  }
   if (sum_res) {
     ll <- sum(ll)
   }
