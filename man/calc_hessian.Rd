@@ -5,7 +5,8 @@
 \title{Calculate hessian}
 \usage{
 calc_hessian(opt_res = NULL, inst = NULL, lfun = NULL,
-  ftypes = list(), covars = list(), report = TRUE, ...)
+  ftypes = list(), covars = list(), transforms = list(),
+  report = TRUE, ...)
 }
 \arguments{
 \item{opt_res}{the result of the rcest optimization}

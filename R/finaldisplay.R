@@ -1,19 +1,13 @@
-#' @title Top level handling of generic likelihood functions
+#' @title Parse results to give familita looking output
 #'
-#' @description This function is meant to be called from another function which
-#' does the necessary prep to make sure that the layout is acceptable, and
-#' especially that the ftypes of the pars and covars or acceptable.
-#'
-#' @param inst a data.frame or list with relavant data. Must have elements
-#' "ID", and "covars"
-#' @param init the initial parameters of each ftype
-#' @param covars a list of ftypes with sets of covariates
-#' @param transforms a numeric vector of transforms for the base parameters,
-#' again, rcguts style
-#' @param method the method used for the optimizer
-#' @param ... named variables passed directly to the likelihood function
+#' @param estimates the estimates of the rcest
+#' @param covmat the covariance matrix given by calc_hessian
+#' @param ftypes the ftypes passed to rcest
+#' @param covars the covars passed to rcest
+#' @param transforms the transforms passed to rcest
 #' @export make_parsed
-make_parsed <- function(estimates = NULL, covmat = NULL, ftypes = list(), covars = list()) {
+make_parsed <- function(estimates = NULL, covmat = NULL,
+                        ftypes = list(), covars = list(), transforms = list()) {
 
   if (is.null(estimates)) stop("You need to pass the estimates given by the rcest function")
   if (is.null(covmat))    stop("You need to pass the covmat given by the calc_hessian")

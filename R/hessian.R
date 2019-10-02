@@ -33,7 +33,8 @@ deriv_wrap <- function(deriv_type, par, lfun, wrap_opts, ...) {
 #'
 #' @export calc_hessian
 calc_hessian <- function(opt_res = NULL, inst = NULL, lfun = NULL,
-                         ftypes = list(), covars = list(), report = TRUE, ...) {
+                         ftypes = list(), covars = list(), transforms = list(),
+                         report = TRUE, ...) {
 
   if (is.null(opt_res)) stop("You need to pass in the result of the rcest function")
   if (is.null(inst))    stop("You need to pass in the instrument used in the rcest function")

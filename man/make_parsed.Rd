@@ -2,28 +2,22 @@
 % Please edit documentation in R/finaldisplay.R
 \name{make_parsed}
 \alias{make_parsed}
-\title{Top level handling of generic likelihood functions}
+\title{Parse results to give familita looking output}
 \usage{
 make_parsed(estimates = NULL, covmat = NULL, ftypes = list(),
-  covars = list())
+  covars = list(), transforms = list())
 }
 \arguments{
-\item{covars}{a list of ftypes with sets of covariates}
+\item{estimates}{the estimates of the rcest}
 
-\item{inst}{a data.frame or list with relavant data. Must have elements
-"ID", and "covars"}
+\item{covmat}{the covariance matrix given by calc_hessian}
 
-\item{init}{the initial parameters of each ftype}
+\item{ftypes}{the ftypes passed to rcest}
 
-\item{transforms}{a numeric vector of transforms for the base parameters,
-again, rcguts style}
+\item{covars}{the covars passed to rcest}
 
-\item{method}{the method used for the optimizer}
-
-\item{...}{named variables passed directly to the likelihood function}
+\item{transforms}{the transforms passed to rcest}
 }
 \description{
-This function is meant to be called from another function which
-does the necessary prep to make sure that the layout is acceptable, and
-especially that the ftypes of the pars and covars or acceptable.
+Parse results to give familita looking output
 }

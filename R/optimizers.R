@@ -39,6 +39,5 @@ get_opt <- function(method) {
   if (! method %in% ls(envir = optimizer_env)) {
     stop("The method '", method, "' is not avaialable. Did you forget to set it?")
   }
-  print(method)
   get(method, envir = optimizer_env)
 }
