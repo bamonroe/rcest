@@ -42,11 +42,19 @@ covar_sanitize <- function(covars, ftypes = list()) {
   # The index of the base pars
   ft_index <- ftype_index(ftypes = ftypes)
 
+  if (!is.list(covars)) stop("'covars' needs to be a ftype list")
+
+  name_check <- names(covars) %in% names(ftypes)
+  bad_names <- names(covars)[which(!name_check)]
+  if (length(bad_names) > 0) {
+    stop(paste0("ftypes '", paste(bad_names, sep = ","),
+                "' are in the covars, but not in ftypes."))
+  }
+
   cvar_index <- ft_index
 
   for (cn in names(covars)) {
     cvar <- covars[[cn]]
-
     if (is.list(cvar)) {
       if (length(cvar) < length(cvar_index[[cn]])) {
         stop("In covars, you've set a list with fewer elements than parameters")
