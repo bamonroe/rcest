@@ -8,14 +8,12 @@ This function is meant to be called from another function which does the
 necessary prep to make sure that the layout is acceptable, and especially
 that the ftypes of the pars and covars or acceptable.}
 \usage{
-lfun_wrap(par, lfun, wrap_opts, sum_res = TRUE, ...)
+lfun_wrap(par, lfun, wrap_opts, sum_res = TRUE)
 }
 \arguments{
 \item{par}{the raw parameter vector}
 
 \item{lfun}{the user supplied function to maximize}
-
-\item{...}{named variables passed directly to the likelihood function}
 
 \item{inst}{a data.frame or list with relavant data. Must have elements "ID", and "covars"}
 
@@ -29,6 +27,8 @@ lfun_wrap(par, lfun, wrap_opts, sum_res = TRUE, ...)
 
 \item{transforms}{a numeric vector of transforms for the base parameters,
 again, rcguts style}
+
+\item{...}{named variables passed directly to the likelihood function}
 }
 \description{
 Top level handling of generic likelihood functions
