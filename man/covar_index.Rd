@@ -4,12 +4,10 @@
 \alias{covar_index}
 \title{Covar Index}
 \usage{
-covar_index(covars, ft_index = NA, ftypes = NA)
+covar_index(covars, ftypes = list())
 }
 \arguments{
 \item{covars}{the simple covar list}
-
-\item{ft_index}{the ftindex of the full estimated model}
 
 \item{ftypes}{the ftypes of the full estimated model}
 }

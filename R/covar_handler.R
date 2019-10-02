@@ -33,19 +33,16 @@ num_2_covar <- function(cvar, ci) {
 #' @description Make a simple covar initial list into a full covar initial list
 #'
 #' @param covars the simple covar list
-#' @param ft_index the ftindex of the full estimated model
 #' @param ftypes the ftypes of the full estimated model
 #' @return A covar list with every element initialized
 #' @export covar_sanitize
-covar_sanitize <- function(covars, ft_index = NA, ftypes = NA) {
-  if (!is.na(ftypes[1])) {
-    ft_index <- rcguts::ftype_index(ftypes)
-    cvar_index <- ft_index
-  } else if (!is.na(ft_index[1])) {
-    cvar_index <- ft_index
-  } else {
-    stop("You need to supply either 'ft_index' or 'ftypes'")
-  }
+covar_sanitize <- function(covars, ftypes = list()) {
+  # Sanatize the ftypes
+  ftypes <- ftype_sanitize(ftypes = ftypes)
+  # The index of the base pars
+  ft_index <- ftype_index(ftypes = ftypes)
+
+  cvar_index <- ft_index
 
   for (cn in names(covars)) {
     cvar <- covars[[cn]]
@@ -80,23 +77,19 @@ covar_sanitize <- function(covars, ft_index = NA, ftypes = NA) {
 #' @description ft_index-like list indexing the covars
 #'
 #' @param covars the simple covar list
-#' @param ft_index the ftindex of the full estimated model
 #' @param ftypes the ftypes of the full estimated model
 #' @return A covar list with every element initialized
 #' @export covar_index
-covar_index <- function(covars, ft_index = NA, ftypes = NA) {
+covar_index <- function(covars, ftypes = list()) {
   if (length(covars) == 0) return(list())
 
-  if (!is.na(ftypes[1])) {
-    ft_index <- rcguts::ftype_index(ftypes)
-    cvar_index <- ft_index
-  } else if (!is.na(ft_index[1])) {
-    cvar_index <- ft_index
-  } else {
-    stop("You need to supply either 'ft_index' or 'ftypes'")
-  }
+  # Sanatize the ftypes
+  ftypes <- ftype_sanitize(ftypes = ftypes)
+  # The index of the base pars
+  ft_index <- ftype_index(ftypes = ftypes)
+  # Sanatize the covars
+  covars <- covar_sanitize(covars, ftypes)
 
-  covars      <- covar_sanitize(covars, ft_index)
   start_cvars <- max(unlist(ft_index))
   index <- covars
 
@@ -136,22 +129,19 @@ covar_index <- function(covars, ft_index = NA, ftypes = NA) {
 #' @description A list giving the names of the covariates for a full covar list
 #'
 #' @param covars the simple covar list
-#' @param ft_index the ftindex of the full estimated model
 #' @param ftypes the ftypes of the full estimated model
 #' @return A covar list with every element initialized
 #' @export covar_names
-covar_names <- function(covars, ft_index = NA, ftypes = NA) {
+covar_names <- function(covars, ftypes = list()) {
   if (length(covars) == 0) return(list())
 
-  if (!is.na(ftypes[1])) {
-    ft_index <- rcguts::ftype_index(ftypes)
-    cvar_index <- ft_index
-  } else if (!is.na(ft_index[1])) {
-    cvar_index <- ft_index
-  } else {
-    stop("You need to supply either 'ft_index' or 'ftypes'")
-  }
-  covars <- covar_sanitize(covars, ft_index)
+  # Sanatize the ftypes
+  ftypes <- ftype_sanitize(ftypes = ftypes)
+  # The index of the base pars
+  ft_index <- ftype_index(ftypes = ftypes)
+  # Sanatize the covars
+  covars <- covar_sanitize(covars, ftypes)
+
   cnames <- covars
   for (cn in names(covars)) {
     cvar <- covars[[cn]]
