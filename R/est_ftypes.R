@@ -8,15 +8,15 @@
 est_ftypes <- function(estimates, ftypes, covars = list(), transforms = list(), no_trans = FALSE) {
 
   # Sanatize the ftypes
-  ftypes <- rcguts::ftype_sanitize(ftypes = ftypes)
+  ftypes <- ftype_sanitize(ftypes = ftypes)
   # Get the names
-  ft_names <- rcguts::ftype_parnames(ftypes)
+  ft_names <- ftype_parnames(ftypes)
   # Sanatize the covariates
   covars <- covar_sanitize(covars = covars, ftypes = ftypes)
   # Sanatize the transforms
-  transforms <- rcguts::trans_make(ftypes = ftypes, transforms = transforms)
+  transforms <- trans_make(ftypes = ftypes, transforms = transforms)
   # The index of the base pars
-  ft_index <- rcguts::ftype_index(ftypes = ftypes)
+  ft_index <- ftype_index(ftypes = ftypes)
   # The index of the covars
   cv_index <- covar_index(covars = covars, ftypes = ftypes)
 

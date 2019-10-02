@@ -40,14 +40,14 @@ calc_hessian <- function(opt_res = NULL, inst = NULL, lfun = NULL,
   if (is.null(lfun))    stop("You need to pass in the lfun used in the rcest function")
 
   # Sanatize the ftypes
-  ftypes <- rcguts::ftype_sanitize(ftypes = ftypes)
+  ftypes <- ftype_sanitize(ftypes = ftypes)
   # Sanatize the covariates
   covars <- covar_sanitize(covars = covars, ftypes = ftypes)
   # Sanatize the transforms
-  transforms <- rcguts::trans_make(ftypes = ftypes, transforms = transforms)
+  transforms <- trans_make(ftypes = ftypes, transforms = transforms)
 
   # The index of the base pars
-  ft_index <- rcguts::ftype_index(ftypes = ftypes)
+  ft_index <- ftype_index(ftypes = ftypes)
   # The index of the covars
   cv_index <- covar_index(covars = covars, ftypes = ftypes)
 

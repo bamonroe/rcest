@@ -19,15 +19,15 @@ make_parsed <- function(estimates = NULL, covmat = NULL, ftypes = list(), covars
   if (is.null(covmat))    stop("You need to pass the covmat given by the calc_hessian")
 
   # Sanatize the ftypes
-  ftypes <- rcguts::ftype_sanitize(ftypes = ftypes)
+  ftypes <- ftype_sanitize(ftypes = ftypes)
   # Sanatize the transforms
   transforms <- trans_sanitize(ftypes, transforms = transforms)
   # Fetch the transform objects
-  made_transforms <- rcguts::trans_make(ftypes = ftypes, transforms = transforms)
+  made_transforms <- trans_make(ftypes = ftypes, transforms = transforms)
   # Sanatize the covariates
   covars <- covar_sanitize(covars = covars, ftypes = ftypes)
   # The index of the base pars
-  ft_index <- rcguts::ftype_index(ftypes = ftypes)
+  ft_index <- ftype_index(ftypes = ftypes)
   # The index of the covars
   cv_index <- covar_index(covars = covars, ftypes = ftypes)
 

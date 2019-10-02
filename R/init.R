@@ -7,9 +7,9 @@
 #' @export mkinit
 mkinit <- function(ftypes, init = list(), transforms = list()) {
   # Sanatize the initial values
-  init <- rcguts::init_sanitize(ftypes = ftypes, init = init)
+  init <- init_sanitize(ftypes = ftypes, init = init)
   # Sanatize the transforms
-  transforms <- rcguts::trans_make(ftypes = ftypes, transforms = transforms)
+  transforms <- trans_make(ftypes = ftypes, transforms = transforms)
   init_out <- lapply(names(init), function(ft) {
     ii <- init[[ft]]
     if (length(ii) == 0) return()
@@ -33,11 +33,11 @@ mkinit <- function(ftypes, init = list(), transforms = list()) {
 #' @export mkcovars
 mkcovars <- function(ftypes, init = list(), covars = list(), transforms = list()) {
   # Sanatize the initial values
-  init <- rcguts::init_sanitize(ftypes = ftypes, init = init)
+  init <- init_sanitize(ftypes = ftypes, init = init)
   # Sanatize the covariates
   covars <- covar_sanitize(covars = covars, ftypes = ftypes)
   # Sanatize the transforms
-  transforms <- rcguts::trans_make(ftypes = ftypes, transforms = transforms)
+  transforms <- trans_make(ftypes = ftypes, transforms = transforms)
   covars_out <- lapply(names(covars), function(ft) {
     # Get the covariates for this ftype
     ct <- covars[[ft]]
