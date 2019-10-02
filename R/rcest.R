@@ -96,7 +96,6 @@ lfun_wrap <- function(par, lfun, wrap_opts, sum_res = TRUE, ...) {
   for (ft in names(ft_index)) {
     # Par index bits for this ftype
     fi  <- ft_index[[ft]]
-    lfi <- length(fi)
 
     # If the index is zero, there are no parameters here
     if (fi[1] == 0) next
@@ -110,7 +109,7 @@ lfun_wrap <- function(par, lfun, wrap_opts, sum_res = TRUE, ...) {
     ilcf <- is.list(cf)
 
     # Go through each parameter for function type ft
-    for (i in 1:lfi) {
+    for (i in seq_along(fi)) {
       # The index value for base parater i for function type ft
       bi <- fi[i]
       # Check if there are covars for this ft, if not, just move along

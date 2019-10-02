@@ -29,9 +29,9 @@ num_2_covar <- function(cvar, ci) {
 
 
 #' @title Covariate Sanitizer
-#' 
-#' @description
-#' Make a simple covar initial list into a full covar initial list
+#'
+#' @description Make a simple covar initial list into a full covar initial list
+#'
 #' @param covars the simple covar list
 #' @param ft_index the ftindex of the full estimated model
 #' @param ftypes the ftypes of the full estimated model
@@ -55,7 +55,7 @@ covar_sanitize <- function(covars, ft_index = NA, ftypes = NA) {
         stop("In covars, you've set a list with fewer elements than parameters")
       }
 
-      cvar_index[[cn]] <- lapply(1:length(cvar), function(cv) {
+      cvar_index[[cn]] <- lapply(seq_along(cvar), function(cv) {
         cval <- cvar[[cv]]
         if (all(is.character(cval))) {
           out <- char_2_covar(cval, cvar_index[[cn]][[cv]])
@@ -76,9 +76,9 @@ covar_sanitize <- function(covars, ft_index = NA, ftypes = NA) {
 }
 
 #' @title Covar Index
-#' 
-#' @description
-#' ft_index-like list indexing the covars
+#'
+#' @description ft_index-like list indexing the covars
+#'
 #' @param covars the simple covar list
 #' @param ft_index the ftindex of the full estimated model
 #' @param ftypes the ftypes of the full estimated model
@@ -100,7 +100,7 @@ covar_index <- function(covars, ft_index = NA, ftypes = NA) {
   start_cvars <- max(unlist(ft_index))
   index <- covars
 
-  cvi <- 1:length(unlist(covars)) + start_cvars
+  cvi <- seq_along(unlist(covars)) + start_cvars
 
   count <- 1
   # Loop through each covar ftype
@@ -108,7 +108,7 @@ covar_index <- function(covars, ft_index = NA, ftypes = NA) {
     cvar <- covars[[cn]]
     # If this ftype has multiple parameters (is a list), loop through each parameter
     if (is.list(cvar)) {
-      for (i in 1:length(cvar)) {
+      for (i in seq_along(cvar)) {
         # Get this parameter, so we can know how many covars were attached to it.
         cvar_i <- cvar[[i]]
         lcvi <- length(cvar_i)
@@ -132,9 +132,9 @@ covar_index <- function(covars, ft_index = NA, ftypes = NA) {
 }
 
 #' @title Covar Names
-#' 
-#' @description
-#' A list giving the names of the covariates for a full covar list
+#'
+#' @description A list giving the names of the covariates for a full covar list
+#'
 #' @param covars the simple covar list
 #' @param ft_index the ftindex of the full estimated model
 #' @param ftypes the ftypes of the full estimated model
@@ -156,7 +156,7 @@ covar_names <- function(covars, ft_index = NA, ftypes = NA) {
   for (cn in names(covars)) {
     cvar <- covars[[cn]]
     if (is.list(cvar)) {
-      for (i in 1:length(cvar)) {
+      for (i in seq_along(cvar)) {
         cnames[[cn]][[i]] <- names(cvar[[i]])
       }
     } else {

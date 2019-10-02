@@ -60,11 +60,11 @@ calc_hessian <- function(opt_res = NULL, inst = NULL, lfun = NULL,
 
   # The variable to cluser on
   cluster_var <- inst$ID
-  UIDs <- unique(cluster_var)
-  clusters <- length(UIDs)
+  UIDs        <- unique(cluster_var)
+  clusters    <- length(UIDs)
 
-
-  # Implement a Sandwich, Huber & White clustered estimator for the covariance matrix
+  # Implement a Sandwich, Huber & White clustered estimator for the covariance
+  # matrix
   # Bread %*% Meat %*% Bread
   # The Bread is the inverse of the hessian over the whole likelihood function
   # The Meat is the summed crossproduct of the gradient at each cluster
