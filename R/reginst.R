@@ -13,7 +13,7 @@ get_option <- function(re, text) {
 #' @param layout list of regex/varnames of important instrument properties
 #' @param covars optional covar ftype list to make a covars entry
 #' @export reginst
-reginst <- function(inst, layout, covars = NULL) {
+reginst <- function(inst, layout, covars = NULL, ftypes = list()) {
   # Either passing through a layout list or a profile name
   profile <- get_regex_profile(layout)
 

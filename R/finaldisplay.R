@@ -89,6 +89,7 @@ make_parsed <- function(estimates = NULL, covmat = NULL, ftypes = list(), covars
         delta_parsed(g = ng, mu = c(ee, cv), sigma = cmat)
       })
       omat <- as.data.frame(do.call(rbind, omat))
+      if (nrow(omat) == 0) return(NULL)
       omat$par <- names(fp)[bi]
       omat$covar <- cn
       omat
@@ -102,6 +103,7 @@ make_parsed <- function(estimates = NULL, covmat = NULL, ftypes = list(), covars
   cnames <- colnames(out)
   fvars <- c("par", "covar")
   out <- out[, c(fvars, cnames[which(!cnames %in% fvars)])]
+
 
   return(out)
 }

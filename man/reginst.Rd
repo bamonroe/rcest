@@ -4,7 +4,7 @@
 \alias{reginst}
 \title{Register the instrument}
 \usage{
-reginst(inst, layout, covars = NULL)
+reginst(inst, layout, covars = NULL, ftypes = list())
 }
 \arguments{
 \item{inst}{the dataframe containing the choice data}

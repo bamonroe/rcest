@@ -93,16 +93,11 @@ lfun_wrap <- function(par, lfun, wrap_opts, sum_res = TRUE, ...) {
   pmat <- matrix(par, nrow = length(inst$ID), ncol = length(par), byrow = TRUE)
 
   # Adjust the pmat for the covars
-  for (ft in names(ft_index)) {
+  for (ft in names(covars)) {
     # Par index bits for this ftype
     fi  <- ft_index[[ft]]
-
     # If the index is zero, there are no parameters here
     if (fi[1] == 0) next
-
-    # Transforms for this ftype
-    tf <- transforms[[ft]]
-
     # Covar bits for this ftype
     cf   <- cv_index[[ft]]
     lcf  <- length(cf)
@@ -112,27 +107,42 @@ lfun_wrap <- function(par, lfun, wrap_opts, sum_res = TRUE, ...) {
     for (i in seq_along(fi)) {
       # The index value for base parater i for function type ft
       bi <- fi[i]
-      # Check if there are covars for this ft, if not, just move along
-      if (lcf > 0) {
-        # The index values for covars associated with base parameter i for function type ft
-        if (ilcf) {
-          ci <- cf[[i]]
-          cn <- names(covars[[ft]][[i]])
-        } else {
-          ci <- cf
-          cn <- names(covars[[ft]])
-        }
-        if (length(cn) > 1) {
-          pmat[, bi] <- pmat[, bi] + rowSums(pmat[, ci] * inst$covars[, cn])
-        } else {
-          pmat[, bi] <- pmat[, bi] + pmat[, ci] * inst$covars[, cn]
-        }
+
+      if (ilcf) {
+        ci <- cf[[i]]
+        cn <- names(covars[[ft]][[i]])
+      } else {
+        ci <- cf
+        cn <- names(covars[[ft]])
       }
-      # Add the transformation to the now summed parameter
-      ti <- tf[[i]]
-      pmat[, bi] <- ti$g(pmat[, bi])
+
+      # If this base parameter doesn't have covars, move on
+      if (is.null(ci)) next
+
+      if (length(cn) > 1) {
+        pmat[, bi] <- pmat[, bi] + rowSums(pmat[, ci] * inst$covars[, cn])
+      } else {
+        pmat[, bi] <- pmat[, bi] + pmat[, ci] * inst$covars[, cn]
+      }
+
     }
   }
+
+  # Add the transformation to the now summed parameter
+  for (ft in names(ft_index)) {
+    # Par index bits for this ftype
+    fi  <- ft_index[[ft]]
+    # If the index is 0, there are no parameters so move along
+    if (fi[1] == 0) next
+    # Transforms for this ftype
+    tf <- transforms[[ft]]
+    for (i in seq_along(fi)) {
+      # The index value for base parater i for function type ft
+      ti <- tf[[i]]
+      pmat[, fi[i]] <- ti$g(pmat[, fi[i]])
+    }
+  }
+
   bpars <- unique(unlist(ft_index))
   bpars <- length(which(bpars > 0))
   pmat <- pmat[, 1:bpars]
