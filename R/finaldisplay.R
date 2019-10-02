@@ -67,6 +67,9 @@ make_parsed <- function(estimates = NULL, covmat = NULL, ftypes = list(), covars
     cv_out <- lapply(seq_along(bp_ests), function(bi) {
       # Transforms for this parameter
       tr <- made_transforms[[ft]][[bi]]
+      # Get the raw index of this particular parameter
+      fibi <- fi[bi]
+
       if (is.list(cvi)) {
         ce <- cvi[[bi]]
         cn <- names(ci[[bi]])
@@ -76,32 +79,26 @@ make_parsed <- function(estimates = NULL, covmat = NULL, ftypes = list(), covars
       }
       omat <- lapply(ce, function(ci) {
         cv <- estimates[ci]
-        ee <- estimates[fi]
-
+        ee <- estimates[fibi]
         ng <- function(par) {
           tr$g(sum(par)) - tr$g(par[1])
         }
-
-        cmat <- matrix(c(covmat[fi, fi], covmat[fi, ci],
-                         covmat[ci, fi], covmat[ci, ci]),
+        cmat <- matrix(c(covmat[fibi, fibi], covmat[fibi, ci],
+                         covmat[ci,   fibi], covmat[ci,   ci]),
                        byrow = T, nrow = 2, ncol = 2)
         delta_parsed(g = ng, mu = c(ee, cv), sigma = cmat)
-
       })
       omat <- as.data.frame(do.call(rbind, omat))
-      omat$par <- names(fp)
+      omat$par <- names(fp)[bi]
       omat$covar <- cn
-
       omat
     })
     cv_out <- do.call(rbind, cv_out)
     cv_out
   })
   out_cv <- do.call(rbind, out_cv)
-
   out <- rbind(out_base, out_cv)
   rownames(out) <- NULL
-
   cnames <- colnames(out)
   fvars <- c("par", "covar")
   out <- out[, c(fvars, cnames[which(!cnames %in% fvars)])]

@@ -52,8 +52,10 @@ est_ftypes <- function(estimates, ftypes, covars = list(), transforms = list(), 
       tr <- transforms[[ft]][[bi]]
       if (is.list(cvi)) {
         ce <- cvi[[bi]]
+        cn <- names(ci[[bi]])
       } else {
         ce <- cvi
+        cn <- names(ci)
       }
       ovec <- sapply(ce, function(ci) {
         cv <- estimates[ci]
@@ -64,9 +66,10 @@ est_ftypes <- function(estimates, ftypes, covars = list(), transforms = list(), 
           cv
         }
       })
-      names(ovec) <- names(ci)
+      names(ovec) <- cn
       ovec
     })
+    names(cv_out) <- ft_names[[ft]]
     if (length(cv_out) == 1) cv_out <- cv_out[[1]]
     cv_out
   })
