@@ -20,13 +20,13 @@ rcest <- function(inst, init, lfun,
                   method, optopt, ...) {
 
   # Sanatize the ftypes
-  ftypes <- rcguts::ftype_sanitize(ftypes = ftypes)
+  ftypes <- ftype_sanitize(ftypes = ftypes)
   # Sanatize the transforms
   transforms <- trans_sanitize(ftypes, transforms = transforms)
   # Fetch the transform objects
-  made_transforms <- rcguts::trans_make(ftypes = ftypes, transforms = transforms)
+  made_transforms <- trans_make(ftypes = ftypes, transforms = transforms)
   # Sanatize the initial values
-  init <- rcguts::init_sanitize(ftypes = ftypes, init = init)
+  init <- init_sanitize(ftypes = ftypes, init = init)
   # Apply transforms to initial values
   made_init <- mkinit(ftypes, init = init, transforms = transforms)
   # Sanatize the covariates
@@ -34,7 +34,7 @@ rcest <- function(inst, init, lfun,
   # Apply the transforms to initial covariate values
   made_covars <- mkcovars(ftypes, init = init, covars = covars, transforms = transforms)
   # The index of the base pars
-  ft_index <- rcguts::ftype_index(ftypes = ftypes)
+  ft_index <- ftype_index(ftypes = ftypes)
   # The index of the covars
   cv_index <- covar_index(covars = covars, ftypes = ftypes)
 
@@ -51,8 +51,14 @@ rcest <- function(inst, init, lfun,
                     cv_index = cv_index,
                     transforms = made_transforms)
 
- opt$fn(pars = pars, lfun = lfun, wrap_opts = wrap_opts, optopt = optopt, ...)
-
+  opt_out <- opt$fn(pars = pars, lfun = lfun,
+                    wrap_opts = wrap_opts,
+                    optopt = optopt, ...)
+  opt_out$ftypes     <- ftypes
+  opt_out$covars     <- covars
+  opt_out$transforms <- transforms
+  opt_out$method     <- method
+  opt_out
 }
 
 
