@@ -32,7 +32,12 @@ deriv_wrap <- function(deriv_type, par, lfun, wrap_opts, ...) {
 #' @param ... the ... passed to rcest
 #'
 #' @export calc_hessian
-calc_hessian <- function(opt_res, inst, lfun, ftypes, covars, report = TRUE, ...) {
+calc_hessian <- function(opt_res = NULL, inst = NULL, lfun = NULL,
+                         ftypes = list(), covars = list(), report = TRUE, ...) {
+
+  if (is.null(opt_res)) stop("You need to pass in the result of the rcest function")
+  if (is.null(inst))    stop("You need to pass in the instrument used in the rcest function")
+  if (is.null(lfun))    stop("You need to pass in the lfun used in the rcest function")
 
   # Sanatize the ftypes
   ftypes <- rcguts::ftype_sanitize(ftypes = ftypes)

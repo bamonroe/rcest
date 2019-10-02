@@ -12,7 +12,10 @@
 #' @param method the method used for the optimizer
 #' @param ... named variables passed directly to the likelihood function
 #' @export make_parsed
-make_parsed <- function(ftypes = list(), covars = list(), estimates, covmat) {
+make_parsed <- function(estimates = NULL, covmat = NULL, ftypes = list(), covars = list()) {
+
+  if (is.null(estimates)) stop("You need to pass the estimates given by the rcest function")
+  if (is.null(covmat))    stop("You need to pass the covmat given by the calc_hessian")
 
   # Sanatize the ftypes
   ftypes <- rcguts::ftype_sanitize(ftypes = ftypes)
