@@ -127,11 +127,18 @@ lfun_wrap <- function(par, lfun, wrap_opts, sum_res = TRUE) {
   bpars <- length(which(bpars > 0))
   pmat <- pmat[, 1:bpars]
   # Run the user-supplied likelihood funciton
+  dargs <- list()
   if (length(dot_args) > 1) {
-    ll <- lfun(pmat, inst, ftypes, ft_index, unlist(dot_args, recursive = FALSE))
-  } else {
-    ll <- lfun(pmat, inst, ftypes, ft_index)
+    dargs <- dot_args
   }
+
+  dargs$pmat <- pmat
+  dargs$inst <- inst
+  dargs$ftypes <- ftypes
+  dargs$ft_index <- ft_index
+
+  ll <- do.call(lfun, dargs)
+
   if (sum_res) {
     ll <- sum(ll)
   }
