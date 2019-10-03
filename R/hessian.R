@@ -32,7 +32,7 @@ deriv_wrap <- function(deriv_type, par, lfun, wrap_opts, ...) {
 #' @param ... the ... passed to rcest
 #'
 #' @export calc_hessian
-calc_hessian <- function(opt_res = NULL, inst = NULL, lfun = NULL,
+calc_hessian <- function(opt_res = NULL, inst = NULL, par_var = "cluster", lfun = NULL,
                          ftypes = list(), covars = list(), transforms = list(),
                          report = TRUE, ...) {
 
@@ -40,24 +40,12 @@ calc_hessian <- function(opt_res = NULL, inst = NULL, lfun = NULL,
   if (is.null(inst))    stop("You need to pass in the instrument used in the rcest function")
   if (is.null(lfun))    stop("You need to pass in the lfun used in the rcest function")
 
-  # Sanatize the ftypes
-  ftypes <- ftype_sanitize(ftypes = ftypes)
-  # Sanatize the covariates
-  covars <- covar_sanitize(covars = covars, ftypes = ftypes)
-  # Sanatize the transforms
-  transforms <- trans_make(ftypes = ftypes, transforms = transforms)
-
-  # The index of the base pars
-  ft_index <- ftype_index(ftypes = ftypes)
-  # The index of the covars
-  cv_index <- covar_index(covars = covars, ftypes = ftypes)
-
-  wrap_opts <- list(inst       = inst,
-                    ftypes     = ftypes,
-                    ft_index   = ft_index,
-                    covars     = covars,
-                    cv_index   = cv_index,
-                    transforms = transforms)
+  wrap_opts <- get_wrap_opts(inst = inst,
+                             par_var = par_var,
+                             ftypes = ftypes,
+                             covars = covars,
+                             transforms = transforms,
+                             init = init, ...)
 
   # The variable to cluser on
   cluster_var <- inst$ID

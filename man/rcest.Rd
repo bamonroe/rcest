@@ -8,8 +8,8 @@ This function is meant to be called from another function which does the
 necessary prep to make sure that the layout is acceptable, and especially
 that the ftypes of the pars and covars or acceptable.}
 \usage{
-rcest(inst, init, lfun, ftypes = list(), covars = list(),
-  transforms = list(), method, optopt, ...)
+rcest(inst, init, lfun, par_var = "cluster", ftypes = list(),
+  covars = list(), transforms = list(), method, optopt, ...)
 }
 \arguments{
 \item{inst}{a data.frame or list with relavant data. Must have elements "ID", and "covars"}

@@ -44,11 +44,11 @@ covar_sanitize <- function(covars, ftypes = list()) {
 
   if (!is.list(covars)) stop("'covars' needs to be a ftype list")
 
-  name_check <- names(covars) %in% names(ftypes)
-  bad_names <- names(covars)[which(!name_check)]
-  if (length(bad_names) > 0) {
-    stop(paste0("ftypes '", paste(bad_names, sep = ","),
-                "' are in the covars, but not in ftypes."))
+  for (fn in names(ft_index)) {
+    if ((ft_index[[fn]][1] == 0) & (fn %in% names(covars))) {
+      stop(paste0("ftype '", fn, "' is in the covars, but the '",
+                  ftypes[[fn]], "' function doesn't have any parameters."))
+    }
   }
 
   cvar_index <- ft_index
