@@ -51,13 +51,8 @@ rcest <- function(inst, init, lfun, par_var = "cluster",
 #'
 #' @param par the raw parameter vector
 #' @param lfun the user supplied function to maximize
-#' @param inst a data.frame or list with relavant data. Must have elements "ID", and "covars"
-#' @param ftypes the ftype list
-#' @param ft_index the index list of the ftypes
-#' @param covars a list of ftypes with sets of covariates
-#' @param cv_index the list of the indexes of the covariates in the full par vector
-#' @param transforms a numeric vector of transforms for the base parameters,
-#' again, rcguts style
+#' @param wrap_opts the wrapped options
+#' @param sum_res Does the function need to be summed?
 #' @param ... named variables passed directly to the likelihood function
 #' @export lfun_wrap
 lfun_wrap <- function(par, lfun, wrap_opts, sum_res = TRUE) {
@@ -83,12 +78,10 @@ lfun_wrap <- function(par, lfun, wrap_opts, sum_res = TRUE) {
     cf   <- cv_index[[ft]]
     lcf  <- length(cf)
     ilcf <- is.list(cf)
-
     # Go through each parameter for function type ft
     for (i in seq_along(fi)) {
       # The index value for base parater i for function type ft
       bi <- fi[i]
-
       if (ilcf) {
         ci <- cf[[i]]
         cn <- names(covars[[ft]][[i]])
@@ -96,16 +89,13 @@ lfun_wrap <- function(par, lfun, wrap_opts, sum_res = TRUE) {
         ci <- cf
         cn <- names(covars[[ft]])
       }
-
       # If this base parameter doesn't have covars, move on
       if (is.null(ci)) next
-
       if (length(cn) > 1) {
         pmat[, bi] <- pmat[, bi] + rowSums(pmat[, ci] * inst$covars[, cn])
       } else {
         pmat[, bi] <- pmat[, bi] + pmat[, ci] * inst$covars[, cn]
       }
-
     }
   }
 

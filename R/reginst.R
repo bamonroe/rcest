@@ -3,8 +3,8 @@
 #' @param inst the dataframe containing the choice data
 #' @param layout list of regex/varnames of important instrument properties
 #' @param covars optional covar ftype list to make a covars entry
-#' @export nreginst
-nreginst <- function(inst, layout, ...) {
+#' @export reginst
+reginst <- function(inst, layout, ...) {
   # Either passing through a layout list or a profile name
   profile <- get_reginst_profile(layout)
 

@@ -15,18 +15,9 @@ lfun_wrap(par, lfun, wrap_opts, sum_res = TRUE)
 
 \item{lfun}{the user supplied function to maximize}
 
-\item{inst}{a data.frame or list with relavant data. Must have elements "ID", and "covars"}
+\item{wrap_opts}{the wrapped options}
 
-\item{ftypes}{the ftype list}
-
-\item{ft_index}{the index list of the ftypes}
-
-\item{covars}{a list of ftypes with sets of covariates}
-
-\item{cv_index}{the list of the indexes of the covariates in the full par vector}
-
-\item{transforms}{a numeric vector of transforms for the base parameters,
-again, rcguts style}
+\item{sum_res}{Does the function need to be summed?}
 
 \item{...}{named variables passed directly to the likelihood function}
 }
