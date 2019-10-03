@@ -1,159 +1,43 @@
-#' get the unique list of options from an inst
-get_option <- function(re, text) {
-  opts <- lapply(text, function(i) {
-    gsub(pattern = re, replacement = "\\1", x = i)
-  })
-  unique(unlist(opts))
-}
-
-
 #' @title Register the instrument
 #'
 #' @param inst the dataframe containing the choice data
 #' @param layout list of regex/varnames of important instrument properties
 #' @param covars optional covar ftype list to make a covars entry
-#' @export reginst
-reginst <- function(inst, layout, covars = NULL, ftypes = list()) {
+#' @export nreginst
+nreginst <- function(inst, layout, ...) {
   # Either passing through a layout list or a profile name
-  profile <- get_regex_profile(layout)
+  profile <- get_reginst_profile(layout)
 
-  if (is.null(profile)) {
-    stop("You need to choose a registered profile")
-  }
+  cnames <- colnames(inst)
 
-  # The names of the passed through data.frame
-  ninst <- names(inst)
-
-  # Get the names of everything in the instrument
-  inst_names <- grep(profile[["inst_regex"]], ninst)
-  inst_names <- ninst[inst_names]
-
-  option_names <- get_option(profile[["opt_regex"]], inst_names)
-
-  # Store the important stuff in list elements
-  fields <- c("outcomes", "probabilities", "times")
-  out_inst <- lapply(fields, function(fn) {
-    field <- lapply(option_names, function(on) {
-      if      (fn == "outcomes")      re <- profile[["out_regex"]]
-      else if (fn == "probabilities") re <- profile[["prob_regex"]]
-      else if (fn == "times")         re <- profile[["time_regex"]]
-      opt_names <- inst_names[grep(pattern = on, x = inst_names)]
-      fnames <- opt_names[grep(pattern = re, x = opt_names)]
-      as.matrix(inst[, fnames])
-    })
-    names(field) <- option_names
-    field
+  out <- lapply(names(profile), function(pn) {
+    profile[[pn]](inst = inst, fname = pn, layout = layout, ...)
   })
-  names(out_inst) <- fields
+  names(out) <- names(profile)
 
-  # The names of all the variables from inst now captured in a reginst
-  inst_names <- lapply(out_inst, function(f) {
-    unique(unlist(lapply(f, colnames)))
-  })
-  inst_names <- unique(unlist(inst_names))
+  return(out)
+}
 
-  # Fill in some fields if they're empty in the instrment.
-  for (oname in names(out_inst[["outcomes"]])) {
-    oout  <- out_inst[["outcomes"]][[oname]]
-    # If the outcomes are NA replace them with 1
-    out_inst[["outcomes"]][[oname]] <- ifelse(is.na(oout), 1, oout)
-    # Fill in missing probabilities
-    while (ncol(oout) > ncol(out_inst[["probabilities"]][[oname]])) {
-      out_inst[["probabilities"]][[oname]] <- cbind(out_inst[["probabilities"]][[oname]], 0)
-    }
-    # If the probabilities are NA replace them with 0
-    out_inst[["probabilities"]][[oname]] <- ifelse(is.na(out_inst[["probabilities"]][[oname]]),
-                                                   0, out_inst[["probabilities"]][[oname]])
+reg_checker <- function(rinst) {
 
-    while (ncol(oout) > ncol(out_inst[["times"]][[oname]])) {
-      out_inst[["times"]][[oname]] <- cbind(out_inst[["times"]][[oname]], 0)
-    }
-    # If the times are NA replace them with 0
-    out_inst[["times"]][[oname]] <- ifelse(is.na(out_inst[["times"]][[oname]]),
-                                           0, out_inst[["times"]][[oname]])
+  check_names <- c("outcomes", "probabilities", "cluster", "choice")
+  cn_in_rn <- check_names %in% names(rinst)
+  if (! all(cn_in_rn)) {
+    stop(paste0("Elements '",
+                paste(check_names[!cn_in_rn], sep = ", "),
+                "' are not in the passed 'rinst' and need to be"))
   }
 
-  ## Get the other bits
-  out_inst$ID <- inst[, profile[["id_var"]]]
-
-  if (! profile[["choice_var"]] %in% colnames(inst)) {
-    inst[[profile[["choice_var"]]]] <- NA
-  }
-  out_inst$choice <- unlist(inst[, profile[["choice_var"]]], use.names = FALSE)
-
-  if (! profile[["task_var"]] %in% colnames(inst)) {
-    inst[[profile[["task_var"]]]] <- NA
-  }
-  out_inst$task <- unlist(inst[, profile[["task_var"]]], use.names = FALSE)
-
-  all_names <- c(profile[["id_var"]],
-                 profile[["choice_var"]],
-                 profile[["task_var"]],
-                 inst_names,
-                 "Max",
-                 "Min")
-  out_inst$Other_Vars <- inst[, (! names(inst) %in% all_names)]
-
-  out_inst <- new_rank(out_inst)
-
-  if (! is.null(covars)) {
-    covars <- covar_sanitize(covars = covars, ftypes = ftypes)
-    ucnames <- unique(unlist(gnames(covars)))
-    out_inst$covars <- as.matrix(out_inst$Other_Vars[, ucnames])
-    colnames(out_inst$covars) <- ucnames
-  }
+  out_inst <- rank_inst(out_inst)
 
   return(out_inst)
 }
 
-
-#' @title Un-Register the instrument
-#' @export unreginst
-unreginst <- function(inst) {
-  nopts <- length(inst[["outcomes"]])
-  out_num  <- ncol(inst[["outcomes"]][[1]])
-
-  inst[["outcomes"]] <- lapply(seq_along(inst[["outcomes"]]), function(oi) {
-    out <- inst[["outcomes"]][[oi]]
-    colnames(out) <- paste0("opt", oi, "_out", seq_len(out_num))
-    out
-  })
-  inst[["probabilities"]] <- lapply(seq_along(inst[["probabilities"]]), function(oi) {
-    out <- inst[["probabilities"]][[oi]]
-    colnames(out) <- paste0("opt", oi, "_prob", seq_len(out_num))
-    out
-  })
-  inst[["times"]] <- lapply(seq_along(inst[["times"]]), function(oi) {
-    out <- inst[["times"]][[oi]]
-    colnames(out) <- paste0("opt", oi, "_time", seq_len(out_num))
-    out
-  })
-
-  outs <- do.call(cbind, inst[["outcomes"]])
-  prob <- do.call(cbind, inst[["probabilities"]])
-  time <- do.call(cbind, inst[["times"]])
-
-  out        <- as.data.frame(cbind(outs, prob, time))
-  out$ID     <- inst$ID
-  if ("choice" %in% names(inst)) {
-    out$choice <- inst$choice
-  } else {
-    out$choice <- NA
-  }
-  out$task   <- inst$task
-  out$Max <- inst[["Max_Min"]][, 1]
-  out$Min <- inst[["Max_Min"]][, 2]
-  out <- cbind(out, inst$Other_Vars)
-  rownames(out) <- NULL
-  out
-}
-
-
 #' @title Rank the instrument
 #'
 #' @param inst from reginst
-#' @export new_rank
-new_rank <- function(inst) {
+#' @export rank_inst
+rank_inst <- function(inst) {
 
   outcomes      <- inst[["outcomes"]]
   probabilities <- inst[["probabilities"]]
@@ -182,13 +66,13 @@ new_rank <- function(inst) {
     non_zero_mat[, start:end] <- ifelse(probabilities[[opt]] != 0, outcomes[[opt]], NA)
   }
 
-  Max <- apply(non_zero_mat, 1, max, na.rm = TRUE)
-  Min <- apply(non_zero_mat, 1, min, na.rm = TRUE)
+  max_val <- apply(non_zero_mat, 1, max, na.rm = TRUE)
+  min_val <- apply(non_zero_mat, 1, min, na.rm = TRUE)
 
   inst[["outcomes"]]      <- outcomes
   inst[["probabilities"]] <- probabilities
   inst[["times"]]         <- times
-  inst[["Max_Min"]]       <- cbind(Max, Min)
+  inst[["Max_Min"]]       <- cbind(max_val, min_val)
 
   return(inst)
 }
@@ -238,77 +122,58 @@ layout_convert <- function(inst, layout) {
 #' @title Set up Regex Profile
 #'
 #' @param name the name of this profile
-#' @param inst_regex regex that caputres all outcomes, probabilities, and times
-#' @param out_regex regex that caputres just outcomes
-#' @param prob_regex regext that captures just the probabilities
-#' @param time_regex regext that captures just the times
-#' @param opt_regex regex that differentiates options
-#' @param choice_var the choice variable
-#' @param task_var the variable that differentiates tasks
-#' @param id_var the variable that differentiates subject ids
-#' @export set_regex_profile
-set_regex_profile <- function(name, inst_regex, out_regex, prob_regex, time_regex, opt_regex,
-                              choice_var, task_var, id_var) {
-  outlist <- list(
-    inst_regex = inst_regex,
-    out_regex  = out_regex,
-    prob_regex = prob_regex,
-    time_regex = time_regex,
-    opt_regex  = opt_regex,
-    choice_var = choice_var,
-    task_var   = task_var,
-    id_var     = id_var
-  )
-  regex_profile_env[[name]] <- outlist
+#' @param ... named functions that are performed on the instrument
+#' @export set_reginst_profile
+set_reginst_profile <- function(name, ...) {
+  dotargs <- list(...)
+  if (name %in% ls(envir = regex_profile_env)) {
+    rprof <- get_reginst_profile(name)
+    for (oname in names(dotargs)) {
+      rprof[[oname]] <- dotargs[[oname]]
+    }
+  } else {
+    rprof <- dotargs
+  }
+  regex_profile_env[[name]] <- rprof
 }
 
-# Some layouts are used so often that we can predefine the regex here
-# and just call it by a named reference
 
+#' @title Delete a Regex Profile
+#'
+#' @param name the name of this profile
+#' @export del_reginst_profile
+del_reginst_profile <- function(name) {
+  if (name %in% ls(envir = regex_profile_env)) {
+    regex_profile_env[[name]] <- NULL
+    TRUE
+  } else {
+    FALSE
+  }
+}
+
+#' @title Delete a Regex Profile Element
+#'
+#' @param name the name of this profile
+#' @param ... named functions to delete from this profile
+#' @export del_reginst_element
+del_reginst_element <- function(name, ...) {
+  dotargs <- list(...)
+  rprof <- get_reginst_profile(name)
+  for (n in names(dotargs)) {
+    if (n %in% name(rprof)) {
+      regex_profile_env[[name]] <- NULL
+    }
+  }
+}
 
 #' @title Get Regex Profile
 #'
 #' @param name the name of the profile
-#' @export get_regex_profile
-get_regex_profile <- function(name = "AB") {
+#' @export get_reginst_profile
+get_reginst_profile <- function(name) {
+  if (! name %in% ls(envir = regex_profile_env)) {
+    stop(paste0("Profile name '", name, "' is not a set profile name"))
+  }
   return(regex_profile_env[[name]])
-}
-
-std_profile_opt <- function(inames) {
-  opt_regex <- "opt[0-9]+_"
-  inames <- inames[grep(opt_regex, inames)]
-  inames <- strsplit(inames, "_")
-  inames <- lapply(inames, function(x) {x[1]})
-  inames <- do.call(c, inames)
-  inames <- unique(inames)
-  inames <- paste0(inames, "_")
-}
-
-#' @title Clean a Registered Instrument
-#' @description  Drop from a reginst any option which has all 0 probabilities
-#' @param inst the dataframe containing the choice data
-#' @export reginst_clean
-reginst_clean <- function(inst) {
-
-  fields <- c("outcomes", "probabilities", "times")
-
-  probfield <- lapply(inst[["probabilities"]], function(x) {
-    all(x ==  0)
-  })
-  probfield <- which(do.call(what = c, probfield))
-
-  for (field in fields) {
-    inst[[field]][probfield] <- NULL
-  }
-  inst
-}
-
-
-gnames <- function(i) {
-  if (is.list(i)) {
-    lapply(i, gnames)
-  } else {
-    names(i)
-  }
 }
 
