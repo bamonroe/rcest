@@ -75,6 +75,7 @@ lfun_wrap <- function(par, lfun, wrap_opts, sum_res = TRUE) {
     fi  <- ft_index[[ft]]
     if (fi[1] == 0) next
     # Covar bits for this ftype
+    cvft <- covars[[ft]]
     cf   <- cv_index[[ft]]
     lcf  <- length(cf)
     ilcf <- is.list(cf)
@@ -84,10 +85,10 @@ lfun_wrap <- function(par, lfun, wrap_opts, sum_res = TRUE) {
       bi <- fi[i]
       if (ilcf) {
         ci <- cf[[i]]
-        cn <- names(covars[[ft]][[i]])
+        cn <- names(cvft[[i]])
       } else {
         ci <- cf
-        cn <- names(covars[[ft]])
+        cn <- names(cvft)
       }
       # If this base parameter doesn't have covars, move on
       if (is.null(ci)) next
