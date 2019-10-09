@@ -7,17 +7,29 @@ reginst_setup_fn <- function(inst, fname, layout, ...) {
   if (layout == "standard") {
     option_reg <- "opt[0-9]+_.*"
     uopts <- "opt([0-9]+)_.*"
+    if (fname == "outcomes") {
+      val <- "_out"
+    } else if (fname == "probabilities") {
+      val <- "_prob"
+    } else if (fname == "times") {
+      val <- "_time"
+    }
     pat_fun <- function(opt, val) {
       paste0("^opt", opt, val)
     }
-  }
-
-  if (fname == "outcomes") {
-    val <- "_out"
-  } else if (fname == "probabilities") {
-    val <- "_prob"
-  } else if (fname == "times") {
-    val <- "_time"
+  } else if (layout == "AB") {
+    option_reg <- "p*[AB][0-9]+"
+    uopts <- "p*([AB])[0-9]+"
+    if (fname == "outcomes") {
+      val <- ""
+    } else if (fname == "probabilities") {
+      val <- "p"
+    } else if (fname == "times") {
+      val <- "t"
+    }
+    pat_fun <- function(opt, val) {
+      paste0(val, opt)
+    }
   }
 
   onames <- cnames[grep(pattern = option_reg, x = cnames)]
@@ -26,7 +38,31 @@ reginst_setup_fn <- function(inst, fname, layout, ...) {
     reg <- grep(pattern = pat_fun(opt, val), x = cnames)
     inst[, reg]
   })
-  names(out) <- paste0("opt", opts)
+  names(out) <- opts
+  out
+}
+
+AB_reginst_setup_fn <- function(inst, fname, layout, ...) {
+  cnames <- colnames(inst)
+
+  option_reg <- "p*[AB][0-9]+"
+  uopts <- "p*([AB])[0-9]+"
+  if (fname == "outcomes") {
+    val <- "^"
+  } else if (fname == "probabilities") {
+    val <- "^p"
+  } else if (fname == "times") {
+    val <- "^t"
+  }
+
+  onames <- cnames[grep(pattern = option_reg, x = cnames)]
+  opts <- unique(gsub(pattern = uopts, replacement = "\\1", x = onames))
+
+  out <- lapply(opts, function(opt) {
+    reg <- grep(pattern = paste0(val, opt, "[0-9]+$"), x = cnames, perl = TRUE)
+    inst[, reg]
+  })
+  names(out) <- opts
   out
 }
 

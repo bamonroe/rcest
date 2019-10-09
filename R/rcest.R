@@ -5,8 +5,8 @@
 #' that the ftypes of the pars and covars or acceptable.
 #'
 #' @param inst a data.frame or list with relavant data. Must have elements "ID", and "covars"
-#' @param init the initial parameters of each ftype
 #' @param lfun the user defined function to maximize
+#' @param init the initial parameters of each ftype
 #' @param ftypes the list of function types
 #' @param covars a list of ftypes with sets of covariates
 #' @param transforms a numeric vector of transforms for the base parameters,
@@ -15,8 +15,8 @@
 #' @param optopt options for use with the optimizer
 #' @param ... named variables passed directly to the likelihood function
 #' @export rcest
-rcest <- function(inst, init, lfun, par_var = "cluster",
-                  ftypes = list(), covars = list(), transforms = list(),
+rcest <- function(inst,  lfun, par_var = "cluster",
+                  init = list(), ftypes = list(), covars = list(), transforms = list(),
                   method, optopt, ...) {
 
   wrap_opts <- get_wrap_opts(inst = inst,

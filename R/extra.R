@@ -51,16 +51,38 @@ optim_fn <- function(pars, lfun, wrap_opts, method, optopt) {
                 gi   = function(x) {log(x)},
                 gp   = function(x) {exp(x)})
 
-# Set some regex
-set_reginst_profile(
-  name = "standard",
-  outcomes = reginst_setup_fn,
-  probabilities = reginst_setup_fn,
-  times  = reginst_setup_fn,
-  covars = reginst_setup_covar_fn,
-  choice  = function(inst, fname, layout, ...) { inst$choice },
-  task    = function(inst, fname, layout, ...) { inst$task },
-  cluster = function(inst, fname, layout, ...) { matrix(inst$ID, ncol = 1) }
-)
+  # Set some regex
+  set_reginst_profile(
+    name = "standard",
+    outcomes = reginst_setup_fn,
+    probabilities = reginst_setup_fn,
+    times  = reginst_setup_fn,
+    covars = reginst_setup_covar_fn,
+    choice  = function(inst, fname, layout, ...) { inst$choice },
+    task    = function(inst, fname, layout, ...) {
+      if ("task" %in% names(inst)) {
+        inst$task
+      } else {
+        rep(NA, nrow(inst))
+      }
+    },
+    cluster = function(inst, fname, layout, ...) { matrix(inst$ID, ncol = 1) }
+  )
 
+  set_reginst_profile(
+    name = "AB",
+    outcomes = AB_reginst_setup_fn,
+    probabilities = AB_reginst_setup_fn,
+    times  = AB_reginst_setup_fn,
+    covars = reginst_setup_covar_fn,
+    choice  = function(inst, fname, layout, ...) { inst$choice },
+    task    = function(inst, fname, layout, ...) {
+      if ("task" %in% names(inst)) {
+        inst$task
+      } else {
+        rep(NA, nrow(inst))
+      }
+    },
+    cluster = function(inst, fname, layout, ...) { matrix(inst$ID, ncol = 1) }
+  )
 }

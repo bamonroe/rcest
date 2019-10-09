@@ -96,8 +96,16 @@ trans_make <- function(ftypes, transforms = list()) {
 #' @export init_sanitize
 init_sanitize <- function(ftypes, init = NULL) {
   ftypes <- ftype_sanitize(ftypes)
+
+  if (is.null(init)) {
+    init <- list()
+  } else if (is.list(init)) {
+    for (ft in names(init)) {
+      if (is.null(init[[ft]])) init[[ft]] <- NULL
+    }
+  }
+
   out_init <- list()
-  if (is.null(init)) init <- list()
   for (ft in names(ftypes)) {
     fn <- ftypes[[ft]]
     fte <- parser_env[[ft]]

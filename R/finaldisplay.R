@@ -37,7 +37,7 @@ make_parsed <- function(estimates = NULL, covmat = NULL,
 
     val <- lapply(seq_along(fp), function(fi) {
       tr <- made_transforms[[ft]][[fi]]
-      est <- res$estimates[ft_index[[ft]][fi]]
+      est <- estimates[ft_index[[ft]][fi]]
       delta_parsed(tr$g, est, sigma = covmat[fi, fi], gp = tr$gp)
     })
     val <- as.data.frame(do.call(rbind, val))

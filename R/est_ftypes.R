@@ -47,9 +47,11 @@ est_ftypes <- function(estimates, ftypes, covars = list(), transforms = list(), 
     bp_ests <- estimates[fi]
     # The index in the full par vector
     cvi <- cv_index[[ft]]
+
     cv_out <- lapply(seq_along(bp_ests), function(bi) {
       # Transforms for this parameter
       tr <- transforms[[ft]][[bi]]
+
       if (is.list(cvi)) {
         ce <- cvi[[bi]]
         cn <- names(ci[[bi]])
@@ -57,18 +59,22 @@ est_ftypes <- function(estimates, ftypes, covars = list(), transforms = list(), 
         ce <- cvi
         cn <- names(ci)
       }
+
       ovec <- sapply(ce, function(ci) {
         cv <- estimates[ci]
-        ee <- estimates[fi]
+        ee <- estimates[fi[bi]]
         if (! no_trans) {
-          tr$g(cv + ee) - tr$g(ee)
+          out <- tr$g(cv + ee) - tr$g(ee)
         } else {
-          cv
+          out <- cv
         }
+        out
       })
       names(ovec) <- cn
       ovec
     })
+
+
     names(cv_out) <- ft_names[[ft]]
     if (length(cv_out) == 1) cv_out <- cv_out[[1]]
     cv_out

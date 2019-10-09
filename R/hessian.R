@@ -45,10 +45,10 @@ calc_hessian <- function(opt_res = NULL, inst = NULL, par_var = "cluster", lfun 
                              ftypes = ftypes,
                              covars = covars,
                              transforms = transforms,
-                             init = init, ...)
+                             init = list(), ...)
 
   # The variable to cluser on
-  cluster_var <- inst$ID
+  cluster_var <- inst[[par_var]]
   UIDs        <- unique(cluster_var)
   clusters    <- length(UIDs)
 
