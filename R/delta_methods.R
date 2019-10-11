@@ -14,12 +14,12 @@ delta_se <- function(g, mu, sigma, gp = NULL, ...) {
   }
   val <- 0
   sigma <- as.matrix(sigma)
-  for (j in 1:nrow(sigma)) {
-    for (k in 1:ncol(sigma)) {
+  for (j in seq_len(nrow(sigma))) {
+    for (k in seq_len(ncol(sigma))) {
       val <- val + (gp[j] * gp[k] * sigma[j, k])
     }
   }
-  val 
+  val
 }
 
 #' @title Get Two-Tailed p-Value of Statistic Using Delta Method
@@ -27,7 +27,7 @@ delta_se <- function(g, mu, sigma, gp = NULL, ...) {
 #' @param g function to transform parameters
 #' @param mu vector of parameters used to derive statistic
 #' @param sigma covariance matrix of parameters used to derive statistic
-#' @param h0 Null hypothesis value 
+#' @param h0 Null hypothesis value
 #' @param ... aditional arguments to g function
 #' @export delta_pval
 delta_pval <- function(g, mu, sigma, gp = NULL, h0 = 0, ...) {
