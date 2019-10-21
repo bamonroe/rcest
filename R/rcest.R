@@ -119,7 +119,7 @@ lfun_wrap <- function(par, lfun, wrap_opts, sum_res = TRUE) {
   pmat <- pmat[, 1:bpars]
   # Run the user-supplied likelihood funciton
   dargs <- list()
-  if (length(dot_args) > 1) {
+  if (length(dot_args) > 0) {
     dargs <- dot_args
   }
 
