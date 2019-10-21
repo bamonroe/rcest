@@ -144,7 +144,8 @@ set_parser <- function(ftype, fname,
   # names allowed fdefault tells you what is the default fname for thie ftype
   # ftclone tells you if this ftype is actually a clone of another ftype, in
   # which case, just use the other ftype listed as the ftype and proceed.
-  if (! exists(ftype, envir = parser_env)) {
+
+  if (! ftype %in% ls(envir = parser_env)) {
     parser_env[[ftype]] <- list(fmaps    = list(),
                                 foptions = list(),
                                 fdefault = NA,

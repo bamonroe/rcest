@@ -47,10 +47,6 @@ calc_hessian <- function(opt_res = NULL, inst = NULL, par_var = "cluster", lfun 
                              transforms = transforms,
                              init = list(), ...)
 
-  # The variable to cluser on
-  cluster_var <- inst[[par_var]]
-  UIDs        <- unique(cluster_var)
-  clusters    <- length(UIDs)
 
   # Implement a Sandwich, Huber & White clustered estimator for the covariance
   # matrix
@@ -69,10 +65,15 @@ calc_hessian <- function(opt_res = NULL, inst = NULL, par_var = "cluster", lfun 
   covmat <- tryCatch(solve(-hessian), error = function(e) { NA })
   if (report & is.na(covmat[1])) {
     cat("Hessian not positive semi-definite\n")
-    return(list(hessian = hessian, covmat = covmat, clusters = clusters))
+    return(list(hessian = hessian, covmat = NA, clusters = NA))
   }
 
-  if (! is.null(cluster_var)) {
+
+  if (! is.null(par_var)) {
+    # The variable to cluser on
+    cluster_var <- inst[[par_var]]
+    UIDs        <- unique(cluster_var)
+    clusters    <- length(UIDs)
     if (report) cat("Clustering by ID\n")
     # Implement a sandwich estimator
     # Calculate the Jacobian for the full dataset
