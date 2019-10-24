@@ -32,8 +32,8 @@ deriv_wrap <- function(deriv_type, par, lfun, wrap_opts, ...) {
 #' @param ... the ... passed to rcest
 #'
 #' @export calc_hessian
-calc_hessian <- function(opt_res = NULL, inst = NULL, par_var = "cluster", lfun = NULL,
-                         ftypes = list(), covars = list(), transforms = list(),
+calc_hessian <- function(opt_res = NULL, inst = NULL, par_var = "cluster", cluster = "cluster",
+                         lfun = NULL, ftypes = list(), covars = list(), transforms = list(),
                          report = TRUE, ...) {
 
   if (is.null(opt_res)) stop("You need to pass in the result of the rcest function")
@@ -59,7 +59,7 @@ calc_hessian <- function(opt_res = NULL, inst = NULL, par_var = "cluster", lfun 
   cat("Calculating Hessian\n")
 
   hessian <- deriv_wrap(deriv_type = "hessian", par = opt_res$estimates,
-                        lfun = lfun, wrap_opts = wrap_opts, ...)
+                        lfun = lfun, wrap_opts = wrap_opts)
 
   # Inverse of the hessian (Also the non-corrected standard errors)
   covmat <- tryCatch(solve(-hessian), error = function(e) { NA })
@@ -69,9 +69,9 @@ calc_hessian <- function(opt_res = NULL, inst = NULL, par_var = "cluster", lfun 
   }
 
 
-  if (! is.null(par_var)) {
+  if (! is.null(cluster)) {
     # The variable to cluser on
-    cluster_var <- inst[[par_var]]
+    cluster_var <- inst[[cluster]]
     UIDs        <- unique(cluster_var)
     clusters    <- length(UIDs)
     if (report) cat("Clustering by ID\n")
@@ -80,7 +80,7 @@ calc_hessian <- function(opt_res = NULL, inst = NULL, par_var = "cluster", lfun 
     if (report) cat("Solving Jacobian\n")
 
     jacobian <- deriv_wrap(deriv_type = "jacobian", par = opt_res$estimates,
-                          lfun = lfun, wrap_opts = wrap_opts, ...)
+                          lfun = lfun, wrap_opts = wrap_opts)
 
     # Now for each cluster, reduce the jabobian to the gradient, just a colsum
     Meat <- lapply(UIDs, function(uid) {
@@ -112,6 +112,8 @@ calc_hessian <- function(opt_res = NULL, inst = NULL, par_var = "cluster", lfun 
     # 100 clusters.
     #
     #M <- length(UIDs) n$covmat  <- n$covmat * (M / (M - 1))
+    return(list(hessian = hessian, covmat = covmat, clusters = clusters))
+  } else {
+    return(list(hessian = hessian, covmat = covmat, clusters = 1))
   }
-  return(list(hessian = hessian, covmat = covmat, clusters = clusters))
 }
