@@ -18,47 +18,38 @@ reginst <- function(inst, layout, ...) {
   return(out)
 }
 
-reg_checker <- function(rinst) {
-
-  check_names <- c("outcomes", "probabilities", "cluster", "choice")
-  cn_in_rn <- check_names %in% names(rinst)
-  if (! all(cn_in_rn)) {
-    stop(paste0("Elements '",
-                paste(check_names[!cn_in_rn], sep = ", "),
-                "' are not in the passed 'rinst' and need to be"))
-  }
-
-  out_inst <- rank_inst(out_inst)
-
-  return(out_inst)
-}
-
 #' @title Rank the instrument
 #'
 #' @param inst from reginst
 #' @export rank_inst
-rank_inst <- function(inst) {
+rank_inst <- function(inst, layout, ...) {
 
-  outcomes      <- inst[["outcomes"]]
-  probabilities <- inst[["probabilities"]]
-  times         <- inst[["times"]]
+  profile <- reginst(inst, layout, ...)
+
+
+  outcomes      <- profile[["outcomes"]]
+  probabilities <- profile[["probabilities"]]
+  times         <- profile[["times"]]
 
   non_zero_mat <- matrix(NA,
-                         nrow = nrow(outcomes[[1]]),
-                         ncol = (ncol(outcomes[[1]]) * length(outcomes)))
+                         nrow = nrow(inst[, profile$outcomes[[1]]]),
+                         ncol = (length(outcomes[[1]]) * length(outcomes)))
 
   # Go through every option
   for (opt in seq_along(outcomes)) {
     # For every row, order outcomes from greatest to least,
     # Put probabilities and times in the same order
-    out_num  <- ncol(outcomes[[opt]])
-    opt_rank <- apply(outcomes[[opt]], 1, order, decreasing = TRUE)
+    out_num  <- ncol(inst[, outcomes[[opt]]])
+    opt_rank <- apply(inst[, outcomes[[opt]]], 1, order, decreasing = TRUE)
     nrank    <- opt_rank + sort(rep(seq(from = 0, to = ((ncol(opt_rank) - 1) * nrow(opt_rank)),
                                         by = nrow(opt_rank)), nrow(opt_rank)))
 
-    outcomes[[opt]]      <- matrix(t(outcomes[[opt]])[nrank], ncol = out_num, byrow = T)
-    probabilities[[opt]] <- matrix(t(probabilities[[opt]])[nrank], ncol = out_num, byrow = T)
-    times[[opt]]         <- matrix(t(times[[opt]])[nrank], ncol = out_num, byrow = T)
+    outcomes[[opt]]      <- matrix(t(inst[, outcomes[[opt]]])[nrank],
+                                   ncol = out_num, byrow = T)
+    probabilities[[opt]] <- matrix(t(inst[, probabilities[[opt]]])[nrank],
+                                   ncol = out_num, byrow = T)
+    times[[opt]]         <- matrix(t(inst[, times[[opt]]])[nrank],
+                                   ncol = out_num, byrow = T)
 
     start <- (opt - 1) * out_num + 1
     end   <- opt * out_num
@@ -69,10 +60,13 @@ rank_inst <- function(inst) {
   max_val <- apply(non_zero_mat, 1, max, na.rm = TRUE)
   min_val <- apply(non_zero_mat, 1, min, na.rm = TRUE)
 
-  inst[["outcomes"]]      <- outcomes
-  inst[["probabilities"]] <- probabilities
-  inst[["times"]]         <- times
-  inst[["Max_Min"]]       <- cbind(max_val, min_val)
+  for (opt in seq_along(outcomes)) {
+    inst[, profile$outcomes[[opt]]] <- outcomes[[opt]]
+    inst[, profile$probabilities[[opt]]] <- probabilities[[opt]]
+    inst[, profile$times[[opt]]] <- times[[opt]]
+    inst[, "Max"] <- max_val
+    inst[, "Min"] <- min_val
+  }
 
   return(inst)
 }

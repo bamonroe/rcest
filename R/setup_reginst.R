@@ -35,8 +35,7 @@ reginst_setup_fn <- function(inst, fname, layout, ...) {
   onames <- cnames[grep(pattern = option_reg, x = cnames)]
   opts <- unique(gsub(pattern = uopts, replacement = "\\1", x = onames))
   out <- lapply(opts, function(opt) {
-    reg <- grep(pattern = pat_fun(opt, val), x = cnames)
-    inst[, reg]
+    grep(pattern = pat_fun(opt, val), x = cnames)
   })
   names(out) <- opts
   out

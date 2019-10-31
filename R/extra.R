@@ -57,16 +57,9 @@ optim_fn <- function(pars, lfun, wrap_opts, method, optopt) {
     outcomes = reginst_setup_fn,
     probabilities = reginst_setup_fn,
     times  = reginst_setup_fn,
-    covars = reginst_setup_covar_fn,
-    choice  = function(inst, fname, layout, ...) { inst$choice },
-    task    = function(inst, fname, layout, ...) {
-      if ("task" %in% names(inst)) {
-        inst$task
-      } else {
-        rep(NA, nrow(inst))
-      }
-    },
-    cluster = function(inst, fname, layout, ...) { matrix(inst$ID, ncol = 1) }
+    choice = function(inst, fname, layout, ...) {which(colnames(inst) == "choice")},
+    task   = function(inst, fname, layout, ...) {which(colnames(inst) == "task")},
+    ID     = function(inst, fname, layout, ...) {which(colnames(inst) == "ID")}
   )
 
   set_reginst_profile(
