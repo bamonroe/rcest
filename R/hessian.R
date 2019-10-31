@@ -27,18 +27,33 @@ deriv_wrap <- function(deriv_type, par, lfun, wrap_opts, ...) {
 #' @param opt_res the result of the rcest optimization
 #' @param inst the inst passed to rcest
 #' @param lfun the lfun passed to rcest
-#' @param ftypes the ftypes passed to rcest
-#' @param covars the covars passed to rcest
 #' @param ... the ... passed to rcest
 #'
 #' @export calc_hessian
 calc_hessian <- function(opt_res = NULL, inst = NULL, par_var = "cluster", cluster = "cluster",
-                         lfun = NULL, ftypes = list(), covars = list(), transforms = list(),
-                         report = TRUE, ...) {
+                         lfun = NULL, report = TRUE, ...) {
 
   if (is.null(opt_res)) stop("You need to pass in the result of the rcest function")
   if (is.null(inst))    stop("You need to pass in the instrument used in the rcest function")
   if (is.null(lfun))    stop("You need to pass in the lfun used in the rcest function")
+
+  if ("ftypes" %in% names(opt_res)) {
+    ftypes <- opt_res$ftypes
+  } else {
+    stop("You need to pass a 'res' argument that contains an 'ftypes' list")
+  }
+
+  if ("covars" %in% names(opt_res)) {
+    covars <- opt_res$covars
+  } else {
+    stop("You need to pass a 'res' argument that contains an 'covars' list")
+  }
+
+  if ("transforms" %in% names(opt_res)) {
+    transforms <- opt_res$transforms
+  } else {
+    stop("You need to pass a 'res' argument that contains an 'transforms' list")
+  }
 
   wrap_opts <- get_wrap_opts(inst = inst,
                              par_var = par_var,
