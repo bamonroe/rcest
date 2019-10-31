@@ -93,9 +93,9 @@ lfun_wrap <- function(par, lfun, wrap_opts, sum_res = TRUE) {
       # If this base parameter doesn't have covars, move on
       if (is.null(ci)) next
       if (length(cn) > 1) {
-        pmat[, bi] <- pmat[, bi] + rowSums(pmat[, ci] * inst$covars[, cn])
+        pmat[, bi] <- pmat[, bi] + rowSums(pmat[, ci] * inst[[cn]])
       } else {
-        pmat[, bi] <- pmat[, bi] + pmat[, ci] * inst$covars[, cn]
+        pmat[, bi] <- pmat[, bi] + pmat[, ci] * inst[[cn]]
       }
     }
   }
@@ -123,9 +123,9 @@ lfun_wrap <- function(par, lfun, wrap_opts, sum_res = TRUE) {
     dargs <- dot_args
   }
 
-  dargs$pmat <- pmat
-  dargs$inst <- inst
-  dargs$ftypes <- ftypes
+  dargs$pmat     <- pmat
+  dargs$inst     <- inst
+  dargs$ftypes   <- ftypes
   dargs$ft_index <- ft_index
 
   ll <- do.call(lfun, dargs)
