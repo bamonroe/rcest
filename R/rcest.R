@@ -93,9 +93,9 @@ lfun_wrap <- function(par, lfun, wrap_opts, sum_res = TRUE) {
       # If this base parameter doesn't have covars, move on
       if (is.null(ci)) next
       if (length(cn) > 1) {
-        pmat[, bi] <- pmat[, bi] + rowSums(pmat[, ci] * inst[[cn]])
+        pmat[, bi] <- pmat[, bi] + rowSums(pmat[, ci] * inst[, cn])
       } else {
-        pmat[, bi] <- pmat[, bi] + pmat[, ci] * inst[[cn]]
+        pmat[, bi] <- pmat[, bi] + pmat[, ci] * inst[, cn]
       }
     }
   }
