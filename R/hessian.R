@@ -30,7 +30,7 @@ deriv_wrap <- function(deriv_type, par, lfun, wrap_opts, ...) {
 #' @param ... the ... passed to rcest
 #'
 #' @export calc_hessian
-calc_hessian <- function(opt_res = NULL, inst = NULL, par_var = "cluster", cluster = "cluster",
+calc_hessian <- function(opt_res = NULL, inst = NULL, cluster = "cluster",
                          lfun = NULL, report = TRUE, ...) {
 
   if (is.null(opt_res)) stop("You need to pass in the result of the rcest function")
@@ -56,7 +56,6 @@ calc_hessian <- function(opt_res = NULL, inst = NULL, par_var = "cluster", clust
   }
 
   wrap_opts <- get_wrap_opts(inst = inst,
-                             par_var = par_var,
                              ftypes = ftypes,
                              covars = covars,
                              transforms = transforms,

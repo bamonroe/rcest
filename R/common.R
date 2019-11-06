@@ -1,19 +1,4 @@
-get_lpvar <- function(inst, par_var) {
-  if (! par_var %in% names(inst)) {
-    stop("par_var '", par_var, "' is not in the inst")
-  } else {
-    pvar <- inst[[par_var]]
-    if (is.vector(pvar)) {
-      lpvar <- length(pvar)
-    } else {
-      lpvar <- nrow(pvar)
-    }
-  }
-  lpvar
-}
-
 get_wrap_opts <- function(inst,
-                          par_var = "cluster",
                           ftypes = list(),
                           covars = list(),
                           transforms = list(),
@@ -21,7 +6,7 @@ get_wrap_opts <- function(inst,
                           ...) {
 
   # Get the number of rows of "par" we're going to make
-  lpvar <- get_lpvar(inst, par_var)
+  lpvar <- nrow(inst)
   # Sanatize the ftypes
   ftypes <- ftype_sanitize(ftypes = ftypes)
   # Sanatize the transforms
@@ -42,7 +27,6 @@ get_wrap_opts <- function(inst,
   cv_index <- covar_index(covars = covars, ftypes = ftypes)
 
   wrap_opts <- list(inst = inst,
-                    lpvar = lpvar,
                     init = init,
                     made_init = made_init,
                     ftypes = ftypes,

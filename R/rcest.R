@@ -15,12 +15,15 @@
 #' @param optopt options for use with the optimizer
 #' @param ... named variables passed directly to the likelihood function
 #' @export rcest
-rcest <- function(inst,  lfun, par_var = "cluster",
+rcest <- function(inst,  lfun,
                   init = list(), ftypes = list(), covars = list(), transforms = list(),
                   method, optopt, ...) {
 
+  if (! is.data.frame(inst)) {
+    stop("'inst' must be a data.frame containing all covars")
+  }
+
   wrap_opts <- get_wrap_opts(inst = inst,
-                             par_var = par_var,
                              ftypes = ftypes,
                              covars = covars,
                              transforms = transforms,
@@ -58,7 +61,6 @@ rcest <- function(inst,  lfun, par_var = "cluster",
 lfun_wrap <- function(par, lfun, wrap_opts, sum_res = TRUE) {
 
   inst       <- wrap_opts$inst
-  lpvar      <- wrap_opts$lpvar
   ftypes     <- wrap_opts$ftypes
   ft_index   <- wrap_opts$ft_index
   covars     <- wrap_opts$covars
@@ -67,7 +69,7 @@ lfun_wrap <- function(par, lfun, wrap_opts, sum_res = TRUE) {
   dot_args   <- wrap_opts$dot_args
 
   # Switch major parameters to a matrix
-  pmat <- matrix(par, nrow = lpvar, ncol = length(par), byrow = TRUE)
+  pmat <- matrix(par, nrow = nrow(inst), ncol = length(par), byrow = TRUE)
 
   # Adjust the pmat for the covars
   for (ft in names(covars)) {
