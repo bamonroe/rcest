@@ -24,35 +24,46 @@ deriv_wrap <- function(deriv_type, par, lfun, wrap_opts, ...) {
 
 #' @title Calculate hessian
 #'
-#' @param opt_res the result of the rcest optimization
+#' @param res the result of the rcest optimization
 #' @param inst the inst passed to rcest
 #' @param lfun the lfun passed to rcest
+#' @param cluster the variable to cluster on
 #' @param ... the ... passed to rcest
 #'
 #' @export calc_hessian
-calc_hessian <- function(opt_res = NULL, inst = NULL, cluster = "cluster",
-                         lfun = NULL, report = TRUE, ...) {
+calc_hessian <- function(res = NULL, inst = NULL, lfun = NULL,
+                         cluster = "cluster", ...) {
 
-  if (is.null(opt_res)) stop("You need to pass in the result of the rcest function")
-  if (is.null(inst))    stop("You need to pass in the instrument used in the rcest function")
-  if (is.null(lfun))    stop("You need to pass in the lfun used in the rcest function")
+  if (is.null(res))  stop("You need to pass in the result of the rcest function")
+  if (is.null(inst)) stop("You need to pass in the instrument used in the rcest function")
+  if (is.null(lfun)) stop("You need to pass in the lfun used in the rcest function")
 
-  if ("ftypes" %in% names(opt_res)) {
-    ftypes <- opt_res$ftypes
+  if ("ftypes" %in% names(res)) {
+    ftypes <- res$ftypes
   } else {
     stop("You need to pass a 'res' argument that contains an 'ftypes' list")
   }
 
-  if ("covars" %in% names(opt_res)) {
-    covars <- opt_res$covars
+  if ("covars" %in% names(res)) {
+    covars <- res$covars
   } else {
     stop("You need to pass a 'res' argument that contains an 'covars' list")
   }
 
-  if ("transforms" %in% names(opt_res)) {
-    transforms <- opt_res$transforms
+  if ("transforms" %in% names(res)) {
+    transforms <- res$transforms
   } else {
     stop("You need to pass a 'res' argument that contains an 'transforms' list")
+  }
+
+  if (! is.data.frame(inst)) {
+    stop("'inst' needs to be a data.frame, not a '", class(inst), "'")
+  }
+
+  if (! is.null(cluster)) {
+    if (! cluster %in% colnames(inst)) {
+      stop(paste0("cluster variable '", cluster, "' is not in the inst"))
+    }
   }
 
   wrap_opts <- get_wrap_opts(inst = inst,
@@ -72,12 +83,12 @@ calc_hessian <- function(opt_res = NULL, inst = NULL, cluster = "cluster",
   # Some Reports
   cat("Calculating Hessian\n")
 
-  hessian <- deriv_wrap(deriv_type = "hessian", par = opt_res$estimates,
+  hessian <- deriv_wrap(deriv_type = "hessian", par = res$estimates,
                         lfun = lfun, wrap_opts = wrap_opts)
 
   # Inverse of the hessian (Also the non-corrected standard errors)
   covmat <- tryCatch(solve(-hessian), error = function(e) { NA })
-  if (report & is.na(covmat[1])) {
+  if (is.na(covmat[1])) {
     cat("Hessian not positive semi-definite\n")
     return(list(hessian = hessian, covmat = NA, clusters = NA))
   }
@@ -88,12 +99,11 @@ calc_hessian <- function(opt_res = NULL, inst = NULL, cluster = "cluster",
     cluster_var <- inst[[cluster]]
     UIDs        <- unique(cluster_var)
     clusters    <- length(UIDs)
-    if (report) cat("Clustering by ID\n")
+    cat(paste0("Clustering by '", cluster, "'. Solving Jacobian\n"))
     # Implement a sandwich estimator
     # Calculate the Jacobian for the full dataset
-    if (report) cat("Solving Jacobian\n")
 
-    jacobian <- deriv_wrap(deriv_type = "jacobian", par = opt_res$estimates,
+    jacobian <- deriv_wrap(deriv_type = "jacobian", par = res$estimates,
                           lfun = lfun, wrap_opts = wrap_opts)
 
     # Now for each cluster, reduce the jabobian to the gradient, just a colsum
