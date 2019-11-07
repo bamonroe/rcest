@@ -1,16 +1,37 @@
 #' @title Parse results to give familita looking output
 #'
-#' @param estimates the estimates of the rcest
+#' @param res the results of a rcest optimization
 #' @param covmat the covariance matrix given by calc_hessian
-#' @param ftypes the ftypes passed to rcest
-#' @param covars the covars passed to rcest
-#' @param transforms the transforms passed to rcest
 #' @export make_parsed
-make_parsed <- function(estimates = NULL, covmat = NULL,
-                        ftypes = list(), covars = list(), transforms = list()) {
+make_parsed <- function(res, covmat) {
 
-  if (is.null(estimates)) stop("You need to pass the estimates given by the rcest function")
-  if (is.null(covmat))    stop("You need to pass the covmat given by the calc_hessian")
+  if (! is.list(res))      stop("'res' needs to be a list containing all the usual elements")
+  if (! is.matrix(covmat)) stop("'covmat' needs to be a matrix")
+
+  if ("estimates" %in% names(res)) {
+    estimates <- res$estimates
+  } else {
+    stop("You need to pass a 'res' argument that contains an 'estimates' vector")
+  }
+
+  if ("ftypes" %in% names(res)) {
+    ftypes <- res$ftypes
+  } else {
+    stop("You need to pass a 'res' argument that contains an 'ftypes' list")
+  }
+
+  if ("covars" %in% names(res)) {
+    covars <- res$covars
+  } else {
+    stop("You need to pass a 'res' argument that contains an 'covars' list")
+  }
+
+  if ("transforms" %in% names(res)) {
+    transforms <- res$transforms
+  } else {
+    stop("You need to pass a 'res' argument that contains an 'transforms' list")
+  }
+
 
   # Sanatize the ftypes
   ftypes <- ftype_sanitize(ftypes = ftypes)
