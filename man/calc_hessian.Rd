@@ -4,20 +4,17 @@
 \alias{calc_hessian}
 \title{Calculate hessian}
 \usage{
-calc_hessian(opt_res = NULL, inst = NULL, par_var = "cluster",
-  lfun = NULL, ftypes = list(), covars = list(),
-  transforms = list(), report = TRUE, ...)
+calc_hessian(res = NULL, inst = NULL, lfun = NULL,
+  cluster = "cluster", ...)
 }
 \arguments{
-\item{opt_res}{the result of the rcest optimization}
+\item{res}{the result of the rcest optimization}
 
 \item{inst}{the inst passed to rcest}
 
 \item{lfun}{the lfun passed to rcest}
 
-\item{ftypes}{the ftypes passed to rcest}
-
-\item{covars}{the covars passed to rcest}
+\item{cluster}{the variable to cluster on}
 
 \item{...}{the ... passed to rcest}
 }

@@ -37,9 +37,9 @@ optim_fn <- function(pars, lfun, wrap_opts, method, optopt) {
 .onLoad <- function(libname, pkgname) {
   # Set some optimizers that use the build-in optim function
   set_opt(method = c("Nelder-Mead"), type = "ml", fn = optim_fn)
-  set_opt(method = c("BFGS"), type = "ml", fn = optim_fn)
-  set_opt(method = c("CG"), type = "ml", fn = optim_fn)
-  set_opt(method = c("SANN"), type = "ml", fn = optim_fn)
+  set_opt(method = c("BFGS"),        type = "ml", fn = optim_fn)
+  set_opt(method = c("CG"),          type = "ml", fn = optim_fn)
+  set_opt(method = c("SANN"),        type = "ml", fn = optim_fn)
 
   set_transform(name = "none",
                 g    = function(x) {x},

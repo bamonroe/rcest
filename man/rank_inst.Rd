@@ -4,7 +4,7 @@
 \alias{rank_inst}
 \title{Rank the instrument}
 \usage{
-rank_inst(inst)
+rank_inst(inst, layout, ...)
 }
 \arguments{
 \item{inst}{from reginst}
