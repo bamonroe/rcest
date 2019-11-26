@@ -1,24 +1,91 @@
 deriv_wrap <- function(deriv_type, par, lfun, wrap_opts, ...) {
+  deriv_prov <- getOption("rcest_deriv", default = "numDeriv")
   if (deriv_type == "grad") {
-    deriv_fun <- numDeriv::grad
+    if (deriv_prov == "numDeriv")    deriv_fun <- numDeriv::grad
+    else if (deriv_prov == "pracma") deriv_fun <- pracma::grad
     sum_res <- TRUE
   } else if (deriv_type == "hessian") {
-    deriv_fun <- numDeriv::hessian
+    if (deriv_prov == "numDeriv")    deriv_fun <- numDeriv::hessian
+    else if (deriv_prov == "pracma") deriv_fun <- pracma::hessian
     sum_res <- TRUE
   } else if (deriv_type == "jacobian") {
-    deriv_fun <- numDeriv::jacobian
+    if (deriv_prov == "numDeriv")    deriv_fun <- numDeriv::jacobian
+    else if (deriv_prov == "pracma") deriv_fun <- pracma::jacobian
     sum_res <- FALSE
   } else {
     stop(paste0("'", deriv_type, "' was passed as a deriv type and this doesn't make sense."))
   }
-  deriv_out <- deriv_fun(
-                  func        = lfun_wrap,
-                  x           = par,
-                  method      = "Richardson",
-                  lfun        = lfun,
-                  wrap_opts   = wrap_opts,
-                  sum_res     = sum_res,
-                  ...)
+
+  if (deriv_prov == "numDeriv") {
+    deriv_out <- deriv_fun(func        = lfun_wrap,
+                           x           = par,
+                           method      = "Richardson",
+                           lfun        = lfun,
+                           wrap_opts   = wrap_opts,
+                           sum_res     = sum_res,
+                           ...)
+  } else if (deriv_prov == "pracma") {
+    deriv_out <- deriv_fun(f = lfun_wrap,
+                           x0 = par,
+                           lfun = lfun,
+                           wrap_opts = wrap_opts,
+                           sum_res = sum_res,
+                           ...)
+  }
+  deriv_out
+}
+
+#' @title Calculate Numeric Derivitives of Likelihood Function
+#'
+#' @param res the result of the rcest optimization
+#' @param inst the inst passed to rcest
+#' @param lfun the lfun passed to rcest
+#' @param deriv the type of derivitive, "grad", "jacobian", or "hessian"
+#' @param ... the ... passed to rcest
+#'
+#' @export calc_deriv
+calc_deriv <- function(res = NULL, inst = NULL, lfun = NULL, deriv = "grad", ...) {
+
+  if (is.null(res))  stop("You need to pass in the result of the rcest function")
+  if (is.null(inst)) stop("You need to pass in the instrument used in the rcest function")
+  if (is.null(lfun)) stop("You need to pass in the lfun used in the rcest function")
+
+  if ("ftypes" %in% names(res)) {
+    ftypes <- res$ftypes
+  } else {
+    stop("You need to pass a 'res' argument that contains an 'ftypes' list")
+  }
+
+  if ("covars" %in% names(res)) {
+    covars <- res$covars
+  } else {
+    stop("You need to pass a 'res' argument that contains an 'covars' list")
+  }
+
+  if ("transforms" %in% names(res)) {
+    transforms <- res$transforms
+  } else {
+    stop("You need to pass a 'res' argument that contains an 'transforms' list")
+  }
+
+  if (! is.data.frame(inst)) {
+    stop("'inst' needs to be a data.frame, not a '", class(inst), "'")
+  }
+
+  if (! deriv %in% c("grad", "jacobian", "hessian")) {
+    stop("'derive' must be one of 'grad', 'jacobian', or 'hessian'")
+  }
+
+  wrap_opts <- get_wrap_opts(inst = inst,
+                             ftypes = ftypes,
+                             covars = covars,
+                             transforms = transforms,
+                             init = list(), ...)
+
+  out_deriv <- deriv_wrap(deriv_type = deriv, par = res$estimates,
+                        lfun = lfun, wrap_opts = wrap_opts)
+
+  out_deriv
 
 }
 
