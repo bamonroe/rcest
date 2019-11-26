@@ -27,23 +27,26 @@ ftype_index <- function(ftypes) {
   fpars_len  <- lapply(fpars, length)
 
   index <- fpars_len
-  if (fpars_len[[1]] > 0) {
-    index[[1]] <- 1:fpars_len[[1]]
-  } else {
-    index[[1]] <- 0
-  }
 
-  for (i in 2:length(fpars_len)) {
-    j <- index[[i - 1]]
-    index[[i]] <- max(j)
-    if (fpars_len[[i]] > 0) {
-      index[[i]] <- max(j) + 1:fpars_len[[i]]
+  for (i in seq_len(length(fpars_len))) {
+    if (i == 1) {
+      if (fpars_len[[1]] > 0) {
+        index[[1]] <- 1:fpars_len[[1]]
+      } else {
+        index[[1]] <- 0
+      }
     } else {
+      j <- index[[i - 1]]
       index[[i]] <- max(j)
+      if (fpars_len[[i]] > 0) {
+        index[[i]] <- max(j) + 1:fpars_len[[i]]
+      } else {
+        index[[i]] <- max(j)
+      }
     }
   }
 
-  for (i in 1:length(fpars_len)) {
+  for (i in seq_len(length(fpars_len))) {
     if (fpars_len[[i]] == 0) {
       index[[i]] <- 0
     }
