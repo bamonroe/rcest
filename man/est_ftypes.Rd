@@ -4,8 +4,13 @@
 \alias{est_ftypes}
 \title{Return estimates of parameters as ftype and covars list}
 \usage{
-est_ftypes(estimates, ftypes, covars = list(), transforms = list(),
-  no_trans = FALSE)
+est_ftypes(
+  estimates,
+  ftypes,
+  covars = list(),
+  transforms = list(),
+  no_trans = FALSE
+)
 }
 \arguments{
 \item{estimates}{the estimates of a rcest model}

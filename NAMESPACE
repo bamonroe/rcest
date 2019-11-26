@@ -2,6 +2,7 @@
 
 export(avail_functions)
 export(avail_transform)
+export(calc_deriv)
 export(calc_hessian)
 export(covar_index)
 export(covar_names)

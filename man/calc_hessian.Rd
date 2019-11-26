@@ -4,8 +4,7 @@
 \alias{calc_hessian}
 \title{Calculate hessian}
 \usage{
-calc_hessian(res = NULL, inst = NULL, lfun = NULL,
-  cluster = "cluster", ...)
+calc_hessian(res = NULL, inst = NULL, lfun = NULL, cluster = "cluster", ...)
 }
 \arguments{
 \item{res}{the result of the rcest optimization}

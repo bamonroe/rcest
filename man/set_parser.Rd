@@ -4,9 +4,17 @@
 \alias{set_parser}
 \title{Set ftype parser}
 \usage{
-set_parser(ftype, fname, transforms = NA, def_pars = NA,
-  par_names = NA, description = NA, clone = NA, inherits = NA,
-  set_default = FALSE)
+set_parser(
+  ftype,
+  fname,
+  transforms = NA,
+  def_pars = NA,
+  par_names = NA,
+  description = NA,
+  clone = NA,
+  inherits = NA,
+  set_default = FALSE
+)
 }
 \arguments{
 \item{ftype}{the name of the new ftype}
