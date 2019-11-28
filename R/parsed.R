@@ -5,52 +5,27 @@
 #' @export make_parsed
 make_parsed <- function(res, covmat) {
 
-  if (! is.list(res))      stop("'res' needs to be a list containing all the usual elements")
+  # Check the res obj
+  res_check(res)
+  # Check the inst obj
+  inst_check(inst)
+
   if (! is.matrix(covmat)) stop("'covmat' needs to be a matrix")
 
-  if ("estimates" %in% names(res)) {
-    estimates <- res$estimates
-  } else {
-    stop("You need to pass a 'res' argument that contains an 'estimates' vector")
-  }
-
-  if ("ftypes" %in% names(res)) {
-    ftypes <- res$ftypes
-  } else {
-    stop("You need to pass a 'res' argument that contains an 'ftypes' list")
-  }
-
-  if ("covars" %in% names(res)) {
-    covars <- res$covars
-  } else {
-    stop("You need to pass a 'res' argument that contains an 'covars' list")
-  }
-
-  if ("transforms" %in% names(res)) {
-    transforms <- res$transforms
-  } else {
-    stop("You need to pass a 'res' argument that contains an 'transforms' list")
-  }
-
-
   # Sanatize the ftypes
-  ftypes <- ftype_sanitize(ftypes = ftypes)
+  ftypes <- ftype_sanitize(ftypes = res$ftypes)
   # Sanatize the transforms
-  transforms <- trans_sanitize(ftypes, transforms = transforms)
+  transforms <- trans_sanitize(ftypes, transforms = res$transforms)
   # Fetch the transform objects
   made_transforms <- trans_make(ftypes = ftypes, transforms = transforms)
   # Sanatize the covariates
-  covars <- covar_sanitize(covars = covars, ftypes = ftypes)
+  covars <- covar_sanitize(covars = res$covars, ftypes = ftypes)
   # The index of the base pars
   ft_index <- ftype_index(ftypes = ftypes)
   # The index of the covars
   cv_index <- covar_index(covars = covars, ftypes = ftypes)
 
-  nftypes <- est_ftypes(estimates = estimates,
-                        ftypes = ftypes,
-                        covars = covars,
-                        transforms = transforms,
-                        no_trans = TRUE)
+  nftypes <- est_ftypes(res)
 
   out_base <- lapply(names(nftypes$init), function(ft) {
     fp <- nftypes$init[[ft]]
@@ -58,7 +33,7 @@ make_parsed <- function(res, covmat) {
 
     val <- lapply(seq_along(fp), function(fi) {
       tr <- made_transforms[[ft]][[fi]]
-      est <- estimates[ft_index[[ft]][fi]]
+      est <- res$estimates[ft_index[[ft]][fi]]
       delta_parsed(tr$g, est, sigma = covmat[fi, fi], gp = tr$gp)
     })
     val <- as.data.frame(do.call(rbind, val))
@@ -76,7 +51,7 @@ make_parsed <- function(res, covmat) {
     # The index of the base_par
     fi <- ft_index[[ft]]
     # The base_par estimates
-    bp_ests <- estimates[fi]
+    bp_ests <- res$estimates[fi]
     # The index in the full par vector
     cvi <- cv_index[[ft]]
     cv_out <- lapply(seq_along(bp_ests), function(bi) {
@@ -93,14 +68,14 @@ make_parsed <- function(res, covmat) {
         cn <- names(ci)
       }
       omat <- lapply(ce, function(ci) {
-        cv <- estimates[ci]
-        ee <- estimates[fibi]
+        cv <- res$estimates[ci]
+        ee <- res$estimates[fibi]
         ng <- function(par) {
           tr$g(sum(par)) - tr$g(par[1])
         }
         cmat <- matrix(c(covmat[fibi, fibi], covmat[fibi, ci],
                          covmat[ci,   fibi], covmat[ci,   ci]),
-                       byrow = T, nrow = 2, ncol = 2)
+                         byrow = T, nrow = 2, ncol = 2)
         delta_parsed(g = ng, mu = c(ee, cv), sigma = cmat)
       })
       omat <- as.data.frame(do.call(rbind, omat))
@@ -118,7 +93,6 @@ make_parsed <- function(res, covmat) {
   cnames <- colnames(out)
   fvars <- c("par", "covar")
   out <- out[, c(fvars, cnames[which(!cnames %in% fvars)])]
-
 
   return(out)
 }

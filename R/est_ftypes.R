@@ -3,18 +3,16 @@
 #' @param res the result of the rcest optimization
 #' @export est_ftypes
 est_ftypes <- function(res) {
-
   # Check the res obj
   res_check(res)
-
   # Sanatize the ftypes
-  ftypes <- ftype_sanitize(ftypes = est$ftypes)
+  ftypes <- ftype_sanitize(ftypes = res$ftypes)
   # Get the names
   ft_names <- ftype_parnames(ftypes)
   # Sanatize the covariates
-  covars <- covar_sanitize(covars = est$covars, ftypes = ftypes)
+  covars <- covar_sanitize(covars = res$covars, ftypes = ftypes)
   # Sanatize the transforms
-  transforms <- trans_make(ftypes = ftypes, transforms = est$transforms)
+  transforms <- trans_make(ftypes = ftypes, transforms = res$transforms)
   # The index of the base pars
   ft_index <- ftype_index(ftypes = ftypes)
   # The index of the covars
@@ -24,7 +22,7 @@ est_ftypes <- function(res) {
   init <- lapply(names(ftypes), function(ft) {
     fi <- ft_index[[ft]]
     if (fi[1] == 0) return()
-    ests <- estimates[fi]
+    ests <- res$estimates[fi]
     pnames <- ft_names[[ft]]
     for (ei in seq_along(ests)) {
       tr <- transforms[[ft]][[ei]]
@@ -42,7 +40,7 @@ est_ftypes <- function(res) {
     # The index of the base_par
     fi <- ft_index[[ft]]
     # The base_par estimates
-    bp_ests <- estimates[fi]
+    bp_ests <- res$estimates[fi]
     # The index in the full par vector
     cvi <- cv_index[[ft]]
 
@@ -59,8 +57,8 @@ est_ftypes <- function(res) {
       }
 
       ovec <- sapply(ce, function(ci) {
-        cv <- estimates[ci]
-        ee <- estimates[fi[bi]]
+        cv <- res$estimates[ci]
+        ee <- res$estimates[fi[bi]]
         out <- tr$g(cv + ee) - tr$g(ee)
         out
       })
