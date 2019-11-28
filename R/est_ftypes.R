@@ -1,20 +1,20 @@
 #' @title Return estimates of parameters as ftype and covars list
 #'
-#' @param estimates the estimates of a rcest model
-#' @param ftypes the ftype list
-#' @param covars a list of ftypes with sets of covariates
-#' @param no_trans option to skip applying the transforms
+#' @param res the result of the rcest optimization
 #' @export est_ftypes
-est_ftypes <- function(estimates, ftypes, covars = list(), transforms = list(), no_trans = FALSE) {
+est_ftypes <- function(res) {
+
+  # Check the res obj
+  res_check(res)
 
   # Sanatize the ftypes
-  ftypes <- ftype_sanitize(ftypes = ftypes)
+  ftypes <- ftype_sanitize(ftypes = est$ftypes)
   # Get the names
   ft_names <- ftype_parnames(ftypes)
   # Sanatize the covariates
-  covars <- covar_sanitize(covars = covars, ftypes = ftypes)
+  covars <- covar_sanitize(covars = est$covars, ftypes = ftypes)
   # Sanatize the transforms
-  transforms <- trans_make(ftypes = ftypes, transforms = transforms)
+  transforms <- trans_make(ftypes = ftypes, transforms = est$transforms)
   # The index of the base pars
   ft_index <- ftype_index(ftypes = ftypes)
   # The index of the covars
@@ -28,9 +28,7 @@ est_ftypes <- function(estimates, ftypes, covars = list(), transforms = list(), 
     pnames <- ft_names[[ft]]
     for (ei in seq_along(ests)) {
       tr <- transforms[[ft]][[ei]]
-      if (! no_trans) {
-        ests[ei] <- tr$g(ests[ei])
-      }
+      ests[ei] <- tr$g(ests[ei])
     }
     names(ests) <- pnames
     ests
@@ -63,17 +61,12 @@ est_ftypes <- function(estimates, ftypes, covars = list(), transforms = list(), 
       ovec <- sapply(ce, function(ci) {
         cv <- estimates[ci]
         ee <- estimates[fi[bi]]
-        if (! no_trans) {
-          out <- tr$g(cv + ee) - tr$g(ee)
-        } else {
-          out <- cv
-        }
+        out <- tr$g(cv + ee) - tr$g(ee)
         out
       })
       names(ovec) <- cn
       ovec
     })
-
 
     names(cv_out) <- ft_names[[ft]]
     if (length(cv_out) == 1) cv_out <- cv_out[[1]]

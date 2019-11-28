@@ -46,44 +46,27 @@ deriv_wrap <- function(deriv_type, par, lfun, wrap_opts, ...) {
 #' @export calc_deriv
 calc_deriv <- function(res = NULL, inst = NULL, lfun = NULL, deriv = "grad", ...) {
 
-  if (is.null(res))  stop("You need to pass in the result of the rcest function")
-  if (is.null(inst)) stop("You need to pass in the instrument used in the rcest function")
+  # Check the res obj
+  res_check(res)
+  # Check the inst obj
+  inst_check(inst)
+
   if (is.null(lfun)) stop("You need to pass in the lfun used in the rcest function")
-
-  if ("ftypes" %in% names(res)) {
-    ftypes <- res$ftypes
-  } else {
-    stop("You need to pass a 'res' argument that contains an 'ftypes' list")
-  }
-
-  if ("covars" %in% names(res)) {
-    covars <- res$covars
-  } else {
-    stop("You need to pass a 'res' argument that contains an 'covars' list")
-  }
-
-  if ("transforms" %in% names(res)) {
-    transforms <- res$transforms
-  } else {
-    stop("You need to pass a 'res' argument that contains an 'transforms' list")
-  }
-
-  if (! is.data.frame(inst)) {
-    stop("'inst' needs to be a data.frame, not a '", class(inst), "'")
-  }
 
   if (! deriv %in% c("grad", "jacobian", "hessian")) {
     stop("'derive' must be one of 'grad', 'jacobian', or 'hessian'")
   }
 
   wrap_opts <- get_wrap_opts(inst = inst,
-                             ftypes = ftypes,
-                             covars = covars,
-                             transforms = transforms,
+                             ftypes = res$ftypes,
+                             covars = res$covars,
+                             transforms = res$transforms,
                              init = list(), ...)
 
-  out_deriv <- deriv_wrap(deriv_type = deriv, par = res$estimates,
-                        lfun = lfun, wrap_opts = wrap_opts)
+  out_deriv <- deriv_wrap(deriv_type = deriv,
+                          par = res$estimates,
+                          lfun = lfun,
+                          wrap_opts = wrap_opts)
 
   out_deriv
 
@@ -101,31 +84,12 @@ calc_deriv <- function(res = NULL, inst = NULL, lfun = NULL, deriv = "grad", ...
 calc_hessian <- function(res = NULL, inst = NULL, lfun = NULL,
                          cluster = "cluster", ...) {
 
-  if (is.null(res))  stop("You need to pass in the result of the rcest function")
-  if (is.null(inst)) stop("You need to pass in the instrument used in the rcest function")
+  # Check the res obj
+  res_check(res)
+  # Check the inst obj
+  inst_check(inst)
+
   if (is.null(lfun)) stop("You need to pass in the lfun used in the rcest function")
-
-  if ("ftypes" %in% names(res)) {
-    ftypes <- res$ftypes
-  } else {
-    stop("You need to pass a 'res' argument that contains an 'ftypes' list")
-  }
-
-  if ("covars" %in% names(res)) {
-    covars <- res$covars
-  } else {
-    stop("You need to pass a 'res' argument that contains an 'covars' list")
-  }
-
-  if ("transforms" %in% names(res)) {
-    transforms <- res$transforms
-  } else {
-    stop("You need to pass a 'res' argument that contains an 'transforms' list")
-  }
-
-  if (! is.data.frame(inst)) {
-    stop("'inst' needs to be a data.frame, not a '", class(inst), "'")
-  }
 
   if (! is.null(cluster)) {
     if (! cluster %in% colnames(inst)) {
@@ -139,7 +103,6 @@ calc_hessian <- function(res = NULL, inst = NULL, lfun = NULL,
                              transforms = transforms,
                              init = list(), ...)
 
-
   # Implement a Sandwich, Huber & White clustered estimator for the covariance
   # matrix
   # Bread %*% Meat %*% Bread
@@ -148,8 +111,6 @@ calc_hessian <- function(res = NULL, inst = NULL, lfun = NULL,
 
   # First the bread
   # Some Reports
-  cat("Calculating Hessian\n")
-
   hessian <- deriv_wrap(deriv_type = "hessian", par = res$estimates,
                         lfun = lfun, wrap_opts = wrap_opts)
 
