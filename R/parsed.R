@@ -7,8 +7,6 @@ make_parsed <- function(res, covmat) {
 
   # Check the res obj
   res_check(res)
-  # Check the inst obj
-  inst_check(inst)
 
   if (! is.matrix(covmat)) stop("'covmat' needs to be a matrix")
 
