@@ -25,8 +25,14 @@ est_predict <- function(res, inst) {
   for (ft in names(ninit)) {
     for (bp in names(ninit[[ft]])) {
       pred_mat[, bp] <- ninit[[ft]][bp]
-      for (cn in names(ncovars[[ft]][[bp]])) {
-        pred_mat[, bp] <- pred_mat[, bp] + ncovars[[ft]][[bp]][cn] * inst[, cn]
+      # Check if list for ftypes with single parameters
+      if (is.list(ncovars[[ft]])) {
+        cobj <- ncovars[[ft]][[bp]]
+      } else {
+        cobj <- ncovars[[ft]]
+      }
+      for (cn in names(cobj)) {
+        pred_mat[, bp] <- pred_mat[, bp] + cobj[cn] * inst[, cn]
       }
     }
   }

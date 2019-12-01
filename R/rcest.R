@@ -19,9 +19,8 @@ rcest <- function(inst,  lfun,
                   init = list(), ftypes = list(), covars = list(), transforms = list(),
                   method, optopt, ...) {
 
-  if (! is.data.frame(inst)) {
-    stop("'inst' must be a data.frame containing all covars")
-  }
+  # Check the instrument
+  inst_check(inst)
 
   wrap_opts <- get_wrap_opts(inst = inst,
                              ftypes = ftypes,
