@@ -5,6 +5,7 @@
 est_ftypes <- function(res) {
   # Check the res obj
   res_check(res)
+
   # Sanatize the ftypes
   ftypes <- ftype_sanitize(ftypes = res$ftypes)
   # Get the names

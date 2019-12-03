@@ -45,11 +45,11 @@ mkcovars <- function(ftypes, init = list(), covars = list(), transforms = list()
     # Get the base parameters for this ftype
     ii <- init[[ft]]
 
-    cout <- lapply(1:length(ii), function(fi) {
+    cout <- lapply(seq_len(length(ii)), function(fi) {
       if (is.list(ct)) cf <- ct[[fi]]
       else cf <- ct
       tr <- transforms[[ft]][[fi]]
-      val <- sapply(1:length(cf), function(ci) {
+      val <- sapply(seq_len(length(cf)), function(ci) {
         tr$gi(ii[fi] + cf[ci]) - tr$gi(ii[fi])
       })
       names(val) <- names(cf)

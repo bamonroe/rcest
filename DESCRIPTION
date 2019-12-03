@@ -1,6 +1,6 @@
 Package: rcest
 Title: Wrapper functions to ease estimation with choice data
-Version: 0.5.0
+Version: 0.6.0
 Authors@R: person("Brian", "Monroe", email = "brian@bamonroe.com", role = c("aut", "cre"))
 Description: This package provides functions to estimate parameters of "function types" (ftypes), and a variety of helper functions to handle output. These functions allow for parameters to easily be made into linear functions of observable covariates, clustering standard errors around a variable, and delta method functions to do non-linear wald tests.
 Depends:
