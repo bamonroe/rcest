@@ -53,28 +53,31 @@ covar_sanitize <- function(covars, ftypes = list()) {
 
   cvar_index <- ft_index
 
-  for (cn in names(covars)) {
-    cvar <- covars[[cn]]
+  for (fn in names(covars)) {
+    cvar <- covars[[fn]]
     if (is.list(cvar)) {
-      if (length(cvar) < length(cvar_index[[cn]])) {
+      if (length(cvar) < length(cvar_index[[fn]])) {
         stop("In covars, you've set a list with fewer elements than parameters")
       }
 
-      cvar_index[[cn]] <- lapply(seq_along(cvar), function(cv) {
+      cvar_index[[fn]] <- lapply(seq_along(cvar), function(cv) {
         cval <- cvar[[cv]]
         if (all(is.character(cval))) {
-          out <- char_2_covar(cval, cvar_index[[cn]][[cv]])
+          out <- char_2_covar(cval, cvar_index[[fn]][[cv]])
         } else if (all(is.numeric(cval))) {
-          out <- num_2_covar(cval, cvar_index[[cn]][[cv]])
+          out <- num_2_covar(cval, cvar_index[[fn]][[cv]])
         } else {
           out <- c()
         }
         out
       })
     } else if (all(is.character(cvar))) {
-      cvar_index[[cn]] <- char_2_covar(cvar, cvar_index[[cn]])
+      cvar_index[[fn]] <- char_2_covar(cvar, cvar_index[[fn]])
     } else if (all(is.numeric(cvar))) {
-      cvar_index[[cn]] <- num_2_covar(cvar, cvar_index[[cn]])
+      cvar_index[[fn]] <- num_2_covar(cvar, cvar_index[[fn]])
+    } else if (is.null(cvar)) {
+      cvar_index[[fn]] <- NULL
+      covars[[fn]] <- NULL
     }
   }
   cvar_index[names(covars)]
