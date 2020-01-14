@@ -1,8 +1,8 @@
 #' @title Top level handling of generic likelihood functions
-#'
-#' This function is meant to be called from another function which does the
-#' necessary prep to make sure that the layout is acceptable, and especially
-#' that the ftypes of the pars and covars or acceptable.
+#' 
+#' @description This function is meant to be called from another function which
+#' does the necessary prep to make sure that the layout is acceptable, and
+#' especially that the ftypes of the pars and covars or acceptable.
 #'
 #' @param inst a data.frame or list with relavant data. Must have elements "ID", and "covars"
 #' @param lfun the user defined function to maximize

@@ -2,11 +2,7 @@
 % Please edit documentation in R/rcest.R
 \name{rcest}
 \alias{rcest}
-\title{Top level handling of generic likelihood functions
-
-This function is meant to be called from another function which does the
-necessary prep to make sure that the layout is acceptable, and especially
-that the ftypes of the pars and covars or acceptable.}
+\title{Top level handling of generic likelihood functions}
 \usage{
 rcest(
   inst,
@@ -41,9 +37,7 @@ again, rcguts style}
 \item{...}{named variables passed directly to the likelihood function}
 }
 \description{
-Top level handling of generic likelihood functions
-
-This function is meant to be called from another function which does the
-necessary prep to make sure that the layout is acceptable, and especially
-that the ftypes of the pars and covars or acceptable.
+This function is meant to be called from another function which
+does the necessary prep to make sure that the layout is acceptable, and
+especially that the ftypes of the pars and covars or acceptable.
 }
