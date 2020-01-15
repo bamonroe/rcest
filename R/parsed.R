@@ -28,14 +28,13 @@ make_parsed <- function(res, covmat) {
   out_base <- lapply(names(nftypes$init), function(ft) {
     fp <- nftypes$init[[ft]]
     if (length(fp) == 0) return()
-
     val <- lapply(seq_along(fp), function(fi) {
-      tr <- made_transforms[[ft]][[fi]]
+      tr  <- made_transforms[[ft]][[fi]]
       est <- res$estimates[ft_index[[ft]][fi]]
-      delta_parsed(tr$g, est, sigma = covmat[fi, fi], gp = tr$gp)
+      i   <- ft_index[[ft]][fi]
+      delta_parsed(tr$g, est, sigma = covmat[i, i], gp = tr$gp)
     })
     val <- as.data.frame(do.call(rbind, val))
-
     val$par <- names(fp)
     val$covar <- "_constant"
     val
