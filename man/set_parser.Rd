@@ -11,8 +11,6 @@ set_parser(
   def_pars = NA,
   par_names = NA,
   description = NA,
-  clone = NA,
-  inherits = NA,
   set_default = FALSE
 )
 }
@@ -28,12 +26,6 @@ set_parser(
 \item{par_names}{a vector or names for the parameters in the function}
 
 \item{description}{an optional description applied to all fnames}
-
-\item{clone}{an optional name of another ftype that this one clones. Changes
-to to parent are reflected here.}
-
-\item{inherits}{an optional name of another ftype that this one copies.
-Changes to the parent are not reflected here.}
 }
 \description{
 Return the functions available to use

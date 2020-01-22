@@ -42,14 +42,14 @@ optim_fn <- function(pars, lfun, wrap_opts, method, optopt) {
   set_opt(method = c("SANN"),        type = "ml", fn = optim_fn)
 
   set_transform(name = "none",
-                g    = function(x) {x},
-                gi   = function(x) {x},
-                gp   = function(x) {1})
+                g    = function(x) x,
+                gi   = function(x) x,
+                gp   = function(x) 1)
 
   set_transform(name = "exp",
-                g    = function(x) {exp(x)},
-                gi   = function(x) {log(x)},
-                gp   = function(x) {exp(x)})
+                g    = function(x) exp(x),
+                gi   = function(x) log(x),
+                gp   = function(x) exp(x))
 
   # Set some regex
   set_reginst_profile(
@@ -57,9 +57,9 @@ optim_fn <- function(pars, lfun, wrap_opts, method, optopt) {
     outcomes = reginst_setup_fn,
     probabilities = reginst_setup_fn,
     times  = reginst_setup_fn,
-    choice = function(inst, fname, layout, ...) {which(colnames(inst) == "choice")},
-    task   = function(inst, fname, layout, ...) {which(colnames(inst) == "task")},
-    ID     = function(inst, fname, layout, ...) {which(colnames(inst) == "ID")}
+    choice = function(inst, fname, layout, ...) which(colnames(inst) == "choice"),
+    task   = function(inst, fname, layout, ...) which(colnames(inst) == "task"),
+    ID     = function(inst, fname, layout, ...) which(colnames(inst) == "ID")
   )
 
   set_reginst_profile(
@@ -68,7 +68,7 @@ optim_fn <- function(pars, lfun, wrap_opts, method, optopt) {
     probabilities = AB_reginst_setup_fn,
     times  = AB_reginst_setup_fn,
     covars = reginst_setup_covar_fn,
-    choice  = function(inst, fname, layout, ...) { inst$choice },
+    choice  = function(inst, fname, layout, ...) inst$choice,
     task    = function(inst, fname, layout, ...) {
       if ("task" %in% names(inst)) {
         inst$task
@@ -76,6 +76,6 @@ optim_fn <- function(pars, lfun, wrap_opts, method, optopt) {
         rep(NA, nrow(inst))
       }
     },
-    cluster = function(inst, fname, layout, ...) { matrix(inst$ID, ncol = 1) }
+    cluster = function(inst, fname, layout, ...) matrix(inst$ID, ncol = 1)
   )
 }

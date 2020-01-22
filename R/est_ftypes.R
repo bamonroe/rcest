@@ -8,8 +8,6 @@ est_ftypes <- function(res) {
 
   # Sanatize the ftypes
   ftypes <- ftype_sanitize(ftypes = res$ftypes)
-  # Get the names
-  ft_names <- ftype_parnames(ftypes)
   # Sanatize the covariates
   covars <- covar_sanitize(covars = res$covars, ftypes = ftypes)
   # Sanatize the transforms
@@ -24,12 +22,14 @@ est_ftypes <- function(res) {
     fi <- ft_index[[ft]]
     if (fi[1] == 0) return()
     ests <- res$estimates[fi]
-    pnames <- ft_names[[ft]]
+
+    pobj <- get_parser(ftype = ft, fname = ftype[[ft]])
+
     for (ei in seq_along(ests)) {
       tr <- transforms[[ft]][[ei]]
       ests[ei] <- tr$g(ests[ei])
     }
-    names(ests) <- pnames
+    names(ests) <- pobj$par_names
     ests
   })
   names(init) <- names(ftypes)

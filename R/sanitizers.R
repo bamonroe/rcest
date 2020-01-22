@@ -13,7 +13,7 @@ ftype_sanitize <- function(ftypes) {
     } else {
       fn <- parser_env[[ft]]$fdefault
     }
-    fetched      <- fetch_parser(ft, fn)
+    fetched      <- get_parser(ft, fn)
     ftypes[[ft]] <- fetched$fname
   }
   return(ftypes)
@@ -30,7 +30,7 @@ trans_sanitize <- function(ftypes, transforms = list()) {
 
   # First grab the default transforms
   out_trans <- lapply(names(ftypes), function(ft) {
-    pe <- fetch_parser(ft, ftypes[[ft]])
+    pe <- get_parser(ft, ftypes[[ft]])
     tf <- pe$transforms
     names(tf) <- pe$par_names
     tf
@@ -61,7 +61,7 @@ trans_sanitize <- function(ftypes, transforms = list()) {
 
   # First grab the default transforms
   out_trans <- lapply(names(out_trans), function(ft) {
-    pe <- fetch_parser(ft, ftypes[[ft]])
+    pe <- get_parser(ft, ftypes[[ft]])
     tf <- out_trans[[ft]]
     names(tf) <- pe$par_names
     tf
