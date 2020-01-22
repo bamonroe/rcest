@@ -1,4 +1,6 @@
 ## RC Estimation
+[![Build Status](https://drone.bamonroe.com/api/badges/rdev/rcest/status.svg)](https://drone.bamonroe.com/rdev/rcest)
+
 
 This package provides functions to the direct estimation of "ftypes", a format I've developed to aid the estimation of structural models. Generic functions to do any maximum likelihood estimate, and delta method functions to do non-linear wald tests are also provided.
 
@@ -9,5 +11,10 @@ The delta methods were derived because the nlWaldtest package didn't allow for a
 - [x] Allow for parameters to be made linear functions of observable covariates.
 - [x] Create generic function to use in other packages so work isn't duplicated elsewhere.
 - [x] Create API to allow users to add any optimizer
+	- Base-R optimizers are pre-built into the package, so work can begin out of the box.
 - [x] Create API to allow users to provide arbitrary parameter transformations.
-- [x] Base R for everything except numDeriv
+	- "none", and "exp" transforms are pre-built for non-constrained and positive-constrained parameters.
+- [x] Provide Delta Method functions for arbitrary parameter transformations.
+- [ ] Clean way of correcting covariance matrix for clusters in the data.
+- [x] Minimize Dependencies
+	- Currently only numDeriv as a dependency
