@@ -3,3 +3,4 @@
 .RData
 tags
 README.html
+tests/Rlib

@@ -1,0 +1,18 @@
+kind: pipeline
+type: docker
+name: main
+
+steps:
+- name: compile
+  image: r-arch
+  pull: never
+  commands:
+  - cd tests
+  - R -f "compile.R"
+  - R CMD INSTALL $(git rev-parse --show-toplevel)
+- name: transforms
+  image: r-arch
+  pull: never
+  commands:
+  - cd tests
+  - R -f "testthat.R"
