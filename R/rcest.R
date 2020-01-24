@@ -1,5 +1,5 @@
 #' @title Top level handling of generic likelihood functions
-#' 
+#'
 #' @description This function is meant to be called from another function which
 #' does the necessary prep to make sure that the layout is acceptable, and
 #' especially that the ftypes of the pars and covars or acceptable.
@@ -32,7 +32,7 @@ rcest <- function(inst,  lfun,
   pars <- c(unlist(wrap_opts$made_init), unlist(wrap_opts$made_covars))
   names(pars) <- NULL
 
-  opt <- get_opt(method)
+  opt <- get_optimizer(method)
 
   opt_out <- opt$fn(pars = pars, lfun = lfun, wrap_opts = wrap_opts,
                     method = method, optopt = optopt)

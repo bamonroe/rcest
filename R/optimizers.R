@@ -30,12 +30,12 @@ set_opt <- function(method, type = "ml", fn = NULL) {
   }
   fn <- compiler::cmpfun(fn)
 
-  assign(x = method, value = list(type = type, fn = fn), envir = optimizer_env)
+  for (m in method) {
+    assign(x = m, value = list(type = type, fn = fn), envir = optimizer_env)
+  }
 }
 
-#' @title Get optimizer method
-#' @export get_opt
-get_opt <- function(method) {
+get_optimizer <- function(method) {
   if (! method %in% ls(envir = optimizer_env)) {
     stop("The method '", method, "' is not avaialable. Did you forget to set it?")
   }

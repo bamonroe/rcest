@@ -1,3 +1,41 @@
+#' Main parameter index for different fun types
+#'
+#' @param ftypes list of ufun, pfun, sfun, tfun, dfun
+#' @export ftype_index
+ftype_index <- function(ftypes) {
+  ftypes     <- ftype_parser(ftypes)
+  fpars      <- ftype_initial(ftypes)
+  fpars_len  <- lapply(fpars, length)
+
+  index <- fpars_len
+
+  for (i in seq_len(length(fpars_len))) {
+    if (i == 1) {
+      if (fpars_len[[1]] > 0) {
+        index[[1]] <- 1:fpars_len[[1]]
+      } else {
+        index[[1]] <- 0
+      }
+    } else {
+      j <- index[[i - 1]]
+      index[[i]] <- max(j)
+      if (fpars_len[[i]] > 0) {
+        index[[i]] <- max(j) + 1:fpars_len[[i]]
+      } else {
+        index[[i]] <- max(j)
+      }
+    }
+  }
+
+  for (i in seq_len(length(fpars_len))) {
+    if (fpars_len[[i]] == 0) {
+      index[[i]] <- 0
+    }
+  }
+
+  return(index)
+}
+
 #' @title Set ftype parser
 #'
 #' @description Return the functions available to use

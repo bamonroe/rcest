@@ -10,21 +10,21 @@ regex_profile_env <- new.env()
 
 # An optimizer based on the optim function shipped with base R
 optim_fn <- function(pars, lfun, wrap_opts, method, optopt) {
-  if (!"iterations" %in% names(optopt)) {
-    optopt$iterations <- 1000
-  }
-  if (! "report" %in% names(optopt)) {
-    optopt$report <- TRUE
-  }
-  if (optopt$report) {
-    trace <- 1
-  } else {
-    trace <- 0
-  }
+
+  if (!"iterations" %in% names(optopt)) optopt$iterations <- 1000
+  if (! "report"    %in% names(optopt)) optopt$report     <- TRUE
+  if (! "lower"     %in% names(optopt)) optopt$lower      <- -Inf
+  if (! "upper"     %in% names(optopt)) optopt$upper      <- Inf
+
+  if (optopt$report) trace <- 1
+  else               trace <- 0
+
   controls <- list(fnscale = -1, trace = trace, maxit = optopt$iterations)
   opt_res <- optim(par = pars,
                    fn = lfun_wrap,
                    method = method,
+                   lower = optopt$lower,
+                   upper = optopt$upper,
                    hessian = FALSE,
                    lfun = lfun,
                    wrap_opts = wrap_opts,
@@ -34,12 +34,21 @@ optim_fn <- function(pars, lfun, wrap_opts, method, optopt) {
   list(estimates = opt_res$par, likelihood = opt_res$value)
 }
 
+runonce_fn <- function(pars, lfun, wrap_opts, method, optopt) {
+  out <- lfun_wrap(par = pars, lfun = lfun, wrap_opts = wrap_opts, sum_res = TRUE)
+  list(estimates = pars, likelihood = out)
+}
+
 .onLoad <- function(libname, pkgname) {
   # Set some optimizers that use the build-in optim function
-  set_opt(method = c("Nelder-Mead"), type = "ml", fn = optim_fn)
-  set_opt(method = c("BFGS"),        type = "ml", fn = optim_fn)
-  set_opt(method = c("CG"),          type = "ml", fn = optim_fn)
-  set_opt(method = c("SANN"),        type = "ml", fn = optim_fn)
+  set_opt(method = c("Nelder-Mead", "nelder-mead"), type = "ml", fn = optim_fn)
+  set_opt(method = c("BFGS", "bfgs"),               type = "ml", fn = optim_fn)
+  set_opt(method = c("CG", "cg"),                   type = "ml", fn = optim_fn)
+  set_opt(method = c("SANN", "sann"),               type = "ml", fn = optim_fn)
+  set_opt(method = c("Brent", "brent"),             type = "ml", fn = optim_fn)
+  set_opt(method = c("L-BFGS-B", "l-bfgs-b"),       type = "ml", fn = optim_fn)
+
+  set_opt(method = c("runonce", "RUN_ONCE"),        type = "ml", fn = runonce_fn)
 
   set_transform(name = "none",
                 g    = function(x) x,
