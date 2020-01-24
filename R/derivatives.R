@@ -72,16 +72,19 @@ calc_deriv <- function(res = NULL, inst = NULL, lfun = NULL, deriv = "grad", ...
 
 }
 
-#' @title Calculate hessian
+#' @title Calculate the Covariance Matrix
+#'
+#' @description Calculate the covariance matrix of a set of estimates,
+#' optionally clustering on multiple variables.
 #'
 #' @param res the result of the rcest optimization
 #' @param inst the inst passed to rcest
 #' @param lfun the lfun passed to rcest
-#' @param cluster the variable to cluster on
+#' @param cluster the variables to cluster on
 #' @param ... the ... passed to rcest
 #'
-#' @export calc_hessian
-calc_hessian <- function(res = NULL, inst = NULL, lfun = NULL,
+#' @export calc_covmat
+calc_covmat <- function(res = NULL, inst = NULL, lfun = NULL,
                          cluster = "cluster", ...) {
 
   # Check the res obj

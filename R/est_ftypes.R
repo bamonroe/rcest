@@ -23,7 +23,7 @@ est_ftypes <- function(res) {
     if (fi[1] == 0) return()
     ests <- res$estimates[fi]
 
-    pobj <- get_parser(ftype = ft, fname = ftype[[ft]])
+    pobj <- get_parser(ftype = ft, fname = ftypes[[ft]])
 
     for (ei in seq_along(ests)) {
       tr <- transforms[[ft]][[ei]]
@@ -67,7 +67,10 @@ est_ftypes <- function(res) {
       ovec
     })
 
-    names(cv_out) <- ft_names[[ft]]
+    # The parser object gives the names of the parameters
+    pobj <- get_parser(ftype = ft, fname = ftypes[[ft]])
+
+    names(cv_out) <- pobj$par_names
     if (length(cv_out) == 1) cv_out <- cv_out[[1]]
     cv_out
   })
