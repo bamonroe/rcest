@@ -87,8 +87,7 @@ trans_make <- function(ftypes, transforms = list()) {
   tform_out
 }
 
-
-#' Init the ftypes
+#' @title Init the ftypes
 #' 
 #' @description Generate an init ftype list. A list with sanitized initial values.
 #' 

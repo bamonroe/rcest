@@ -3,8 +3,8 @@
 #' @param ftypes list of ufun, pfun, sfun, tfun, dfun
 #' @export ftype_index
 ftype_index <- function(ftypes) {
-  ftypes     <- ftype_parser(ftypes)
-  fpars      <- ftype_initial(ftypes)
+  ftypes     <- ftype_sanitize(ftypes)
+  fpars      <- init_sanitize(ftypes)
   fpars_len  <- lapply(fpars, length)
 
   index <- fpars_len

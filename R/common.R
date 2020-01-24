@@ -5,8 +5,6 @@ get_wrap_opts <- function(inst,
                           init = list(),
                           ...) {
 
-  # Get the number of rows of "par" we're going to make
-  lpvar <- nrow(inst)
   # Sanatize the ftypes
   ftypes <- ftype_sanitize(ftypes = ftypes)
   # Sanatize the transforms
