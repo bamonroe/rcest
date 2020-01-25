@@ -83,11 +83,12 @@ set_parser <- function(ftype, fname,
                                 fdefault = NA)
   }
   # Fill out foptions as if it's good to go
-  foptions <- list(fname       = fname[1],
-                  transforms   = transforms,
-                  def_pars     = def_pars,
-                  par_names    = par_names,
-                  description  = description)
+  foptions <- list(ftype       = ftype,
+                   fname       = fname[1],
+                   transforms  = transforms,
+                   def_pars    = def_pars,
+                   par_names   = par_names,
+                   description = description)
 
   # Check if a default function is set
   if (is.na(parser_env[[ftype]][["fdefault"]])) {
