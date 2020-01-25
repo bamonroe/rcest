@@ -28,6 +28,16 @@ set_opt <- function(method, type = "ml", fn = NULL) {
   if (! type %in% opt_types) {
     stop("The 'type' argument must be either 'ml' for Maximum Likelihood, or 'bayes' for Baysian")
   }
+  if (! is.function(fn)) stop("'fn' must be a function")
+
+  # Check that the optim function has all the necessary parameters defined
+  rec_args <- c("pars", "lfun", "wrap_opts", "method", "optopt")
+  nformals <- names(formals(fn))
+  if (! all(nformals %in%  rec_args)) {
+    missing_vals <- paste("'", rec_args[! rec_args %in% nformals], "'", sep = "", collapse = ", ")
+    stop(paste0("'fn' is missing arguments: ", missing_vals))
+  }
+
   fn <- compiler::cmpfun(fn)
 
   for (m in method) {
