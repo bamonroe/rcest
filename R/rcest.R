@@ -1,8 +1,9 @@
-#' @title Top level handling of generic likelihood functions
+#' @title Maximize a function using ftypes
 #'
-#' @description This function is meant to be called from another function which
-#' does the necessary prep to make sure that the layout is acceptable, and
-#' especially that the ftypes of the pars and covars or acceptable.
+#' @description This function takes an data.frame (inst) a objective function
+#' (lfun), and a method and returns the value of the method's function,
+#' typically the parameters that maximize the function. Most usefully employed
+#' to subsequently estimate a covariance matrix.
 #'
 #' @param inst a data.frame or list with relavant data. Must have elements
 #' "ID", and "covars"
@@ -22,6 +23,10 @@ rcest <- function(inst,  lfun,
 
   # Check the instrument
   inst_check(inst)
+
+  # Check the lfun
+  req_args <- c("pmat", "inst", "ftypes", "ft_index")
+  fn_check(lfun, req_args, "lfun")
 
   wrap_opts <- get_wrap_opts(inst = inst,
                              ftypes = ftypes,

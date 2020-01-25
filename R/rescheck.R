@@ -21,3 +21,12 @@ inst_check <- function(inst = NULL) {
     stop("'inst' needs to be a data.frame, not a '", class(inst), "'")
   }
 }
+
+# check the arguments of a function
+fn_check <- function(fn, req_args, fn_name = "fn") {
+  nformals <- names(formals(fn))
+  if (! all(req_args %in% nformals)) {
+    missing_vals <- paste("'", req_args[! req_args %in% nformals], "'", sep = "", collapse = ", ")
+    stop(paste0("'", fn_name, "' is missing arguments: ", missing_vals))
+  }
+}

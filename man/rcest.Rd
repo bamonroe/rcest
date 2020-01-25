@@ -2,7 +2,7 @@
 % Please edit documentation in R/rcest.R
 \name{rcest}
 \alias{rcest}
-\title{Top level handling of generic likelihood functions}
+\title{Maximize a function using ftypes}
 \usage{
 rcest(
   inst,
@@ -38,7 +38,8 @@ again, rcguts style}
 \item{...}{named variables passed directly to the likelihood function}
 }
 \description{
-This function is meant to be called from another function which
-does the necessary prep to make sure that the layout is acceptable, and
-especially that the ftypes of the pars and covars or acceptable.
+This function takes an data.frame (inst) a objective function
+(lfun), and a method and returns the value of the method's function,
+typically the parameters that maximize the function. Most usefully employed
+to subsequently estimate a covariance matrix.
 }

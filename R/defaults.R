@@ -39,13 +39,13 @@ runonce_fn <- function(pars, lfun, wrap_opts, method, optopt) {
 set_rcdefault <- function() {
 
   # Set some optimizers that use the build-in optim function
-  set_opt(method = c("Nelder-Mead", "nelder-mead"), type = "ml", fn = optim_fn)
-  set_opt(method = c("BFGS", "bfgs"),               type = "ml", fn = optim_fn)
-  set_opt(method = c("CG", "cg"),                   type = "ml", fn = optim_fn)
-  set_opt(method = c("SANN", "sann"),               type = "ml", fn = optim_fn)
-  set_opt(method = c("Brent", "brent"),             type = "ml", fn = optim_fn)
-  set_opt(method = c("L-BFGS-B", "l-bfgs-b"),       type = "ml", fn = optim_fn)
-  set_opt(method = c("runonce", "RUN_ONCE"),        type = "ml", fn = runonce_fn)
+  set_optimizer(method = c("Nelder-Mead", "nelder-mead"), type = "ml", fn = optim_fn)
+  set_optimizer(method = c("BFGS", "bfgs"),               type = "ml", fn = optim_fn)
+  set_optimizer(method = c("CG", "cg"),                   type = "ml", fn = optim_fn)
+  set_optimizer(method = c("SANN", "sann"),               type = "ml", fn = optim_fn)
+  set_optimizer(method = c("Brent", "brent"),             type = "ml", fn = optim_fn)
+  set_optimizer(method = c("L-BFGS-B", "l-bfgs-b"),       type = "ml", fn = optim_fn)
+  set_optimizer(method = c("runonce", "RUN_ONCE"),        type = "ml", fn = runonce_fn)
 
   set_transform(name = "none",
                 g    = function(x) x,
