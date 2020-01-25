@@ -1,5 +1,5 @@
 ## RC Estimation
-[![Build Status](https://drone.bamonroe.com/api/badges/rdev/rcest/status.svg?ref=refs/heads/tests)](https://drone.bamonroe.com/rdev/rcest)
+[![Build Status](https://drone.bamonroe.com/api/badges/rdev/rcest/status.svg?ref=refs/heads/master)](https://drone.bamonroe.com/rdev/rcest)
 
 This package provides functions to the direct estimation of "ftypes", a format I've developed to aid the estimation of structural models. Generic functions to do any maximum likelihood estimate, and delta method functions to do non-linear wald tests are also provided.
 
