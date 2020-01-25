@@ -1,11 +1,11 @@
 #' Sanitize the ftypes
-#' 
+#'
 #' @description Generate a new ftype list, that replaces ftypes with default
 #' when empty, and with the first name when not.
-#' 
+#'
 #' @param ftypes list of function types
 #' @export ftype_sanitize
-ftype_sanitize <- function(ftypes) {
+ftype_sanitize <- function(ftypes = list()) {
   function_types <- ls(envir = parser_env)
   for (ft in function_types) {
     if (ft %in% names(ftypes)) {
@@ -25,7 +25,7 @@ ftype_sanitize <- function(ftypes) {
 #' @param ftypes the ftypes
 #' @param transforms the ftype list of transforms
 #' @export trans_sanitize
-trans_sanitize <- function(ftypes, transforms = list()) {
+trans_sanitize <- function(ftypes = list(), transforms = list()) {
   ftypes <- ftype_sanitize(ftypes)
 
   # First grab the default transforms
@@ -71,14 +71,13 @@ trans_sanitize <- function(ftypes, transforms = list()) {
   return(out_trans)
 }
 
-
 #' @title Make the list of transform names a list of transform objects
 #'
 #' @description Conduct checks on the transforms list and get it set up.
 #' @param ftypes the ftypes
 #' @param transforms the ftype list of transforms
 #' @export trans_make
-trans_make <- function(ftypes, transforms = list()) {
+trans_make <- function(ftypes = list(), transforms = list()) {
   transforms <- trans_sanitize(ftypes, transforms)
   tform_out <- lapply(transforms, function(tf) {
     lapply(tf, get_transform)
@@ -88,12 +87,13 @@ trans_make <- function(ftypes, transforms = list()) {
 }
 
 #' @title Init the ftypes
-#' 
-#' @description Generate an init ftype list. A list with sanitized initial values.
-#' 
+#'
+#' @description Generate an init ftype list. A list with sanitized initial
+#' values.
+#'
 #' @param ftypes list of function types
 #' @export init_sanitize
-init_sanitize <- function(ftypes, init = NULL) {
+init_sanitize <- function(ftypes = list(), init = NULL) {
   ftypes <- ftype_sanitize(ftypes)
 
   if (is.null(init)) {
@@ -129,9 +129,8 @@ init_sanitize <- function(ftypes, init = NULL) {
   return(out_init)
 }
 
-
 #' @title Sanatize std layout instrument
-#' 
+#'
 #' @param inst a registered instrument in standard layout
 #' @export sanitize_stdinst
 sanitize_stdinst <- function(inst) {
@@ -141,7 +140,8 @@ sanitize_stdinst <- function(inst) {
     max_field <- lapply(inst[[field]], get_suffix)
     max_field <- do.call(c, max_field)
     max_field <- unique(max_field)
-    inst[[field]] <- lapply(opt_names, new_sanatized_names, field = field, max_field = max_field, inst = inst)
+    inst[[field]] <- lapply(opt_names, new_sanatized_names, field = field,
+                            max_field = max_field, inst = inst)
     names(inst[[field]]) <- opt_names
   }
   inst

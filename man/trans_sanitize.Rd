@@ -4,7 +4,7 @@
 \alias{trans_sanitize}
 \title{Sanitize the transforms list}
 \usage{
-trans_sanitize(ftypes, transforms = list())
+trans_sanitize(ftypes = list(), transforms = list())
 }
 \arguments{
 \item{ftypes}{the ftypes}

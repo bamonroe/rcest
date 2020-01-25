@@ -4,7 +4,8 @@
 #' does the necessary prep to make sure that the layout is acceptable, and
 #' especially that the ftypes of the pars and covars or acceptable.
 #'
-#' @param inst a data.frame or list with relavant data. Must have elements "ID", and "covars"
+#' @param inst a data.frame or list with relavant data. Must have elements
+#' "ID", and "covars"
 #' @param lfun the user defined function to maximize
 #' @param init the initial parameters of each ftype
 #' @param ftypes the list of function types
@@ -16,8 +17,8 @@
 #' @param ... named variables passed directly to the likelihood function
 #' @export rcest
 rcest <- function(inst,  lfun,
-                  init = list(), ftypes = list(), covars = list(), transforms = list(),
-                  method, optopt, ...) {
+                  init = list(), ftypes = list(), covars = list(),
+                  transforms = list(), method, optopt, ...) {
 
   # Check the instrument
   inst_check(inst)
@@ -78,7 +79,6 @@ lfun_wrap <- function(par, lfun, wrap_opts, sum_res = TRUE) {
     # Covar bits for this ftype
     cvft <- covars[[ft]]
     cf   <- cv_index[[ft]]
-    lcf  <- length(cf)
     ilcf <- is.list(cf)
     # Go through each parameter for function type ft
     for (i in seq_along(fi)) {

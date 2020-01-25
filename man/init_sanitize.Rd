@@ -4,11 +4,12 @@
 \alias{init_sanitize}
 \title{Init the ftypes}
 \usage{
-init_sanitize(ftypes, init = NULL)
+init_sanitize(ftypes = list(), init = NULL)
 }
 \arguments{
 \item{ftypes}{list of function types}
 }
 \description{
-Generate an init ftype list. A list with sanitized initial values.
+Generate an init ftype list. A list with sanitized initial
+values.
 }

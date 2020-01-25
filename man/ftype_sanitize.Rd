@@ -4,7 +4,7 @@
 \alias{ftype_sanitize}
 \title{Sanitize the ftypes}
 \usage{
-ftype_sanitize(ftypes)
+ftype_sanitize(ftypes = list())
 }
 \arguments{
 \item{ftypes}{list of function types}

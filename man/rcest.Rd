@@ -17,7 +17,8 @@ rcest(
 )
 }
 \arguments{
-\item{inst}{a data.frame or list with relavant data. Must have elements "ID", and "covars"}
+\item{inst}{a data.frame or list with relavant data. Must have elements
+"ID", and "covars"}
 
 \item{lfun}{the user defined function to maximize}
 

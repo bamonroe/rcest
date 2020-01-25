@@ -4,7 +4,7 @@
 \alias{trans_make}
 \title{Make the list of transform names a list of transform objects}
 \usage{
-trans_make(ftypes, transforms = list())
+trans_make(ftypes = list(), transforms = list())
 }
 \arguments{
 \item{ftypes}{the ftypes}
