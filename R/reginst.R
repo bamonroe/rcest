@@ -120,7 +120,7 @@ layout_convert <- function(inst, layout) {
 #' @export set_reginst_profile
 set_reginst_profile <- function(name, ...) {
   dotargs <- list(...)
-  if (name %in% ls(envir = regex_profile_env)) {
+  if (name %in% ls(envir = top_env$regex_profile_env)) {
     rprof <- get_reginst_profile(name)
     for (oname in names(dotargs)) {
       rprof[[oname]] <- dotargs[[oname]]
@@ -128,7 +128,7 @@ set_reginst_profile <- function(name, ...) {
   } else {
     rprof <- dotargs
   }
-  regex_profile_env[[name]] <- rprof
+  top_env$regex_profile_env[[name]] <- rprof
 }
 
 
@@ -137,8 +137,8 @@ set_reginst_profile <- function(name, ...) {
 #' @param name the name of this profile
 #' @export del_reginst_profile
 del_reginst_profile <- function(name) {
-  if (name %in% ls(envir = regex_profile_env)) {
-    regex_profile_env[[name]] <- NULL
+  if (name %in% ls(envir = top_env$regex_profile_env)) {
+    top_env$regex_profile_env[[name]] <- NULL
     TRUE
   } else {
     FALSE
@@ -155,7 +155,7 @@ del_reginst_element <- function(name, ...) {
   rprof <- get_reginst_profile(name)
   for (n in names(dotargs)) {
     if (n %in% name(rprof)) {
-      regex_profile_env[[name]] <- NULL
+      top_env$regex_profile_env[[name]] <- NULL
     }
   }
 }
@@ -165,9 +165,9 @@ del_reginst_element <- function(name, ...) {
 #' @param name the name of the profile
 #' @export get_reginst_profile
 get_reginst_profile <- function(name) {
-  if (! name %in% ls(envir = regex_profile_env)) {
+  if (! name %in% ls(envir = top_env$regex_profile_env)) {
     stop(paste0("Profile name '", name, "' is not a set profile name"))
   }
-  return(regex_profile_env[[name]])
+  return(top_env$regex_profile_env[[name]])
 }
 

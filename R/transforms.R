@@ -22,7 +22,7 @@ set_transform <- function(name, g, gi, gp = NULL) {
   }
 
   glist <-  list(name = name, g = g, gi = gi, gp = gp)
-  assign(x = name, value = glist, envir = trans_env)
+  assign(x = name, value = glist, envir = top_env$trans_env)
 }
 
 #' @title Get a transform function for parameters
@@ -35,8 +35,8 @@ get_transform <- function(name) {
   if (! is.character(name))
     stop("The 'name' of the transform must be a string")
 
-  if (name %in% ls(envir = trans_env)) {
-    get(x = name, envir = trans_env)
+  if (name %in% ls(envir = top_env$trans_env)) {
+    get(x = name, envir = top_env$trans_env)
   } else {
     stop(paste0("Transform '", name,
                 "' not in trans_env. Did you forget to set it with set_transform()?"))
@@ -61,5 +61,5 @@ get_transform_set <- function(transforms) {
 #'
 #' @export avail_transform
 avail_transform <- function() {
-  ls(envir = trans_env)
+  ls(envir = top_env$trans_env)
 }

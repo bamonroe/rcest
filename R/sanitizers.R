@@ -6,12 +6,12 @@
 #' @param ftypes list of function types
 #' @export ftype_sanitize
 ftype_sanitize <- function(ftypes = list()) {
-  function_types <- ls(envir = parser_env)
+  function_types <- ls(envir = top_env$parser_env)
   for (ft in function_types) {
     if (ft %in% names(ftypes)) {
       fn <- ftypes[[ft]]
     } else {
-      fn <- parser_env[[ft]]$fdefault
+      fn <- top_env$parser_env[[ft]]$fdefault
     }
     fetched      <- get_parser(ft, fn)
     ftypes[[ft]] <- fetched$fname
@@ -37,7 +37,7 @@ trans_sanitize <- function(ftypes = list(), transforms = list()) {
   })
   names(out_trans) <- names(ftypes)
 
-  trans_avail <- ls(envir = trans_env)
+  trans_avail <- ls(envir = top_env$trans_env)
 
   for (ft in names(ftypes)) {
     if (ft %in% names(transforms)) {
@@ -107,7 +107,7 @@ init_sanitize <- function(ftypes = list(), init = NULL) {
   out_init <- list()
   for (ft in names(ftypes)) {
     fn <- ftypes[[ft]]
-    fte <- parser_env[[ft]]
+    fte <- top_env$parser_env[[ft]]
     def_pars <- fte$foptions[[fn]]$def_pars
     par_names <- fte$foptions[[fn]]$par_names
     if (ft %in% names(init)) {

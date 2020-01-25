@@ -77,8 +77,8 @@ set_parser <- function(ftype, fname,
   # tells you which foption to actually look for because there are several
   # names allowed. fdefault tells you what is the default fname for thie ftype
 
-  if (! ftype %in% ls(envir = parser_env)) {
-    parser_env[[ftype]] <- list(fmaps    = list(),
+  if (! ftype %in% ls(envir = top_env$parser_env)) {
+    top_env$parser_env[[ftype]] <- list(fmaps    = list(),
                                 foptions = list(),
                                 fdefault = NA)
   }
@@ -91,24 +91,24 @@ set_parser <- function(ftype, fname,
                    description = description)
 
   # Check if a default function is set
-  if (is.na(parser_env[[ftype]][["fdefault"]])) {
+  if (is.na(top_env$parser_env[[ftype]][["fdefault"]])) {
     # if not, set everything
     def_name <- fname[1]
-    parser_env[[ftype]][["fmaps"]][[fname[1]]]    <- def_name
-    parser_env[[ftype]][["foptions"]][[fname[1]]] <- foptions
-    parser_env[[ftype]][["fdefault"]]             <- def_name
+    top_env$parser_env[[ftype]][["fmaps"]][[fname[1]]]    <- def_name
+    top_env$parser_env[[ftype]][["foptions"]][[fname[1]]] <- foptions
+    top_env$parser_env[[ftype]][["fdefault"]]             <- def_name
   } else {
     def_name <- fname[1]
-    parser_env[[ftype]][["fmaps"]][[fname[1]]]    <- def_name
-    parser_env[[ftype]][["foptions"]][[fname[1]]] <- foptions
+    top_env$parser_env[[ftype]][["fmaps"]][[fname[1]]]    <- def_name
+    top_env$parser_env[[ftype]][["foptions"]][[fname[1]]] <- foptions
     if (set_default) {
-      parser_env[[ftype]][["fdefault"]]           <- def_name
+      top_env$parser_env[[ftype]][["fdefault"]]           <- def_name
     }
   }
 
   # The remaining fnames map to the first one
   for (fn in fname[-1]) {
-    parser_env[[ftype]][["fmaps"]][[fn]] <- def_name
+    top_env$parser_env[[ftype]][["fmaps"]][[fn]] <- def_name
   }
 }
 
@@ -122,11 +122,11 @@ set_parser <- function(ftype, fname,
 get_parser <- function(ftype, fname) {
   if (! is.character(ftype)) stop("'ftype' arg needs to be a character string")
   if (! is.character(fname)) stop("'fname' arg needs to be a character string")
-  if (exists(ftype, envir = parser_env)) {
+  if (exists(ftype, envir = top_env$parser_env)) {
     # Check if this ftype is a clone
-    if (fname %in% names(parser_env[[ftype]][["fmaps"]])) {
-      fmap <- parser_env[[ftype]][["fmaps"]][[fname]]
-      out  <- parser_env[[ftype]][["foptions"]][[fmap]]
+    if (fname %in% names(top_env$parser_env[[ftype]][["fmaps"]])) {
+      fmap <- top_env$parser_env[[ftype]][["fmaps"]][[fname]]
+      out  <- top_env$parser_env[[ftype]][["foptions"]][[fmap]]
       return(out)
     } else {
       stop(paste0("fname '", fname, "' is not listed as an available fname for ", ftype,
