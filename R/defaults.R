@@ -57,6 +57,11 @@ set_rcdefault <- function() {
                 gi   = function(x) log(x),
                 gp   = function(x) exp(x))
 
+  set_transform(name = "logit",
+                g    = function(x) 1 / (1 + exp(-x)),
+                gi   = function(x) -log((1 / x) - 1),
+                gp   = function(x) exp(-x) / (exp(-x) + 1)^2)
+
   # Set some regex
   set_reginst_profile(
     name = "standard",

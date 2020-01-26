@@ -2,11 +2,13 @@ library(testthat)
 library(rcest)
 
 test_that("get_transform returns the default none and exp transforms", {
-  expect_is(get_transform("none"), "list")
-  expect_is(get_transform("exp"),  "list")
+  expect_is(get_transform("none"),  "list")
+  expect_is(get_transform("exp"),   "list")
+  expect_is(get_transform("logit"), "list")
 
-  expect_setequal(names(get_transform("none")), c("name", "g", "gi", "gp"))
-  expect_setequal(names(get_transform("exp")),  c("name", "g", "gi", "gp"))
+  expect_setequal(names(get_transform("none")),  c("name", "g", "gi", "gp"))
+  expect_setequal(names(get_transform("exp")),   c("name", "g", "gi", "gp"))
+  expect_setequal(names(get_transform("logit")), c("name", "g", "gi", "gp"))
 })
 
 test_that("get_transform returns correct values, and functions are correct for 'none'", {
@@ -28,6 +30,17 @@ test_that("get_transform returns correct values, and functions are correct for '
     expect_equal(none_t$g(i), exp(i))
     expect_equal(none_t$gi(none_t$g(i)), i)
     expect_equal(none_t$gp(i), exp(i))
+  }
+})
+
+test_that("get_transform returns correct values, and functions are correct for 'logit'", {
+  none_t <- get_transform("logit")
+  expect_equal(none_t$name, "logit")
+
+  for (i in -3:3) {
+    expect_equal(none_t$g(i), 1 / (1 + exp(-x)))
+    expect_equal(none_t$gi(none_t$g(i)), i)
+    expect_equal(none_t$gp(i), exp(-x) / (exp(-x) + 1)^2)
   }
 })
 
@@ -89,6 +102,6 @@ test_that("A NULL gp will return the derivitive of 'g'", {
 })
 
 test_that("avail_transform gives the names of the transforoms available", {
-  trans <- c("exp", "none", "test_1")
+  trans <- c("exp", "none", "logit", "test_1")
   expect_setequal(trans, avail_transform())
 })
