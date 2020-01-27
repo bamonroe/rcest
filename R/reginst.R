@@ -26,7 +26,6 @@ rank_inst <- function(inst, layout, ...) {
 
   profile <- reginst(inst, layout, ...)
 
-
   outcomes      <- profile[["outcomes"]]
   probabilities <- profile[["probabilities"]]
   times         <- profile[["times"]]
