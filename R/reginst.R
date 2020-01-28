@@ -3,18 +3,15 @@
 #' @param inst the dataframe containing the choice data
 #' @param layout list of regex/varnames of important instrument properties
 #' @param covars optional covar ftype list to make a covars entry
-#' @export reginst
-reginst <- function(inst, layout, ...) {
+#' @export profile_inst
+profile_inst <- function(inst, layout, ...) {
   # Either passing through a layout list or a profile name
-  profile <- get_reginst_profile(layout)
-
-  cnames <- colnames(inst)
-
+  profile <- get_profile(layout)
+  cnames  <- colnames(inst)
   out <- lapply(names(profile), function(pn) {
     profile[[pn]](inst = inst, fname = pn, layout = layout, ...)
   })
   names(out) <- names(profile)
-
   return(out)
 }
 
@@ -24,8 +21,7 @@ reginst <- function(inst, layout, ...) {
 #' @export rank_inst
 rank_inst <- function(inst, layout, ...) {
 
-  profile <- reginst(inst, layout, ...)
-
+  profile <- profile_inst(inst, layout, ...)
 
   outcomes      <- profile[["outcomes"]]
   probabilities <- profile[["probabilities"]]
@@ -117,57 +113,40 @@ layout_convert <- function(inst, layout) {
 #'
 #' @param name the name of this profile
 #' @param ... named functions that are performed on the instrument
-#' @export set_reginst_profile
-set_reginst_profile <- function(name, ...) {
+#' @export set_profile
+set_profile <- function(name, ...) {
   dotargs <- list(...)
-  if (name %in% ls(envir = top_env$regex_profile_env)) {
-    rprof <- get_reginst_profile(name)
+  if (name %in% ls(envir = top_env$profile_env)) {
+    rprof <- get_profile(name)
     for (oname in names(dotargs)) {
       rprof[[oname]] <- dotargs[[oname]]
     }
   } else {
     rprof <- dotargs
   }
-  top_env$regex_profile_env[[name]] <- rprof
-}
-
-
-#' @title Delete a Regex Profile
-#'
-#' @param name the name of this profile
-#' @export del_reginst_profile
-del_reginst_profile <- function(name) {
-  if (name %in% ls(envir = top_env$regex_profile_env)) {
-    top_env$regex_profile_env[[name]] <- NULL
-    TRUE
-  } else {
-    FALSE
-  }
-}
-
-#' @title Delete a Regex Profile Element
-#'
-#' @param name the name of this profile
-#' @param ... named functions to delete from this profile
-#' @export del_reginst_element
-del_reginst_element <- function(name, ...) {
-  dotargs <- list(...)
-  rprof <- get_reginst_profile(name)
-  for (n in names(dotargs)) {
-    if (n %in% name(rprof)) {
-      top_env$regex_profile_env[[name]] <- NULL
-    }
-  }
+  top_env$profile_env[[name]] <- rprof
 }
 
 #' @title Get Regex Profile
 #'
 #' @param name the name of the profile
-#' @export get_reginst_profile
-get_reginst_profile <- function(name) {
-  if (! name %in% ls(envir = top_env$regex_profile_env)) {
+#' @export get_profile
+get_profile <- function(name) {
+  if (! name %in% ls(envir = top_env$profile_env)) {
     stop(paste0("Profile name '", name, "' is not a set profile name"))
   }
-  return(top_env$regex_profile_env[[name]])
+  return(top_env$profile_env[[name]])
 }
 
+#' @title Delete a Regex Profile
+#'
+#' @param name the name of this profile
+#' @export del_profile
+del_profile <- function(name) {
+  if (name %in% ls(envir = top_env$profile_env)) {
+    top_env$profile_env[[name]] <- NULL
+    TRUE
+  } else {
+    FALSE
+  }
+}

@@ -58,22 +58,22 @@ set_rcdefault <- function() {
                 gp   = function(x) exp(x))
 
   # Set some regex
-  set_reginst_profile(
+  set_profile(
     name = "standard",
-    outcomes = reginst_setup_fn,
-    probabilities = reginst_setup_fn,
-    times  = reginst_setup_fn,
+    outcomes = profile_setup_fn,
+    probabilities = profile_setup_fn,
+    times  = profile_setup_fn,
     choice = function(inst, fname, layout, ...) which(colnames(inst) == "choice"),
     task   = function(inst, fname, layout, ...) which(colnames(inst) == "task"),
     ID     = function(inst, fname, layout, ...) which(colnames(inst) == "ID")
   )
 
-  set_reginst_profile(
+  set_profile(
     name = "AB",
-    outcomes = AB_reginst_setup_fn,
-    probabilities = AB_reginst_setup_fn,
-    times  = AB_reginst_setup_fn,
-    covars = reginst_setup_covar_fn,
+    outcomes = AB_profile_setup_fn,
+    probabilities = AB_profile_setup_fn,
+    times  = AB_profile_setup_fn,
+    covars = profile_setup_covar_fn,
     choice  = function(inst, fname, layout, ...) inst$choice,
     task    = function(inst, fname, layout, ...) {
       if ("task" %in% names(inst)) {

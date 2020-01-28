@@ -1,7 +1,7 @@
 ## These functions are to setup some reginst profiles that are common in my
 ## work
 
-reginst_setup_fn <- function(inst, fname, layout, ...) {
+profile_setup_fn <- function(inst, fname, layout, ...) {
   cnames <- colnames(inst)
 
   if (layout == "standard") {
@@ -41,7 +41,7 @@ reginst_setup_fn <- function(inst, fname, layout, ...) {
   out
 }
 
-AB_reginst_setup_fn <- function(inst, fname, layout, ...) {
+AB_profile_setup_fn <- function(inst, fname, layout, ...) {
   cnames <- colnames(inst)
 
   option_reg <- "p*[AB][0-9]+"
@@ -65,7 +65,7 @@ AB_reginst_setup_fn <- function(inst, fname, layout, ...) {
   out
 }
 
-reginst_setup_covar_fn <- function(inst, fname, layout, ...) {
+profile_setup_covar_fn <- function(inst, fname, layout, ...) {
   dots <- list(...)
   # Check for covars and ftypes
   if (! "covars" %in% names(dots)) return()

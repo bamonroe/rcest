@@ -2,10 +2,10 @@
 #'
 #' @export get_rcenv
 get_rcenv <- function() {
-  list("optimizer"     = get("optimizer_env", envir = top_env),
-       "parser"        = get("parser_env", envir = top_env),
-       "trans"         = get("trans_env", envir = top_env),
-       "regex_profile" = get("regex_profile_env", envir = top_env))
+  list("optimizer" = get("optimizer_env", envir = top_env),
+       "parser"    = get("parser_env", envir = top_env),
+       "trans"     = get("trans_env", envir = top_env),
+       "profile"   = get("profile_env", envir = top_env))
 }
 
 #' @title Set the set of internal environments
@@ -13,7 +13,7 @@ get_rcenv <- function() {
 #' @export set_rcenv
 set_rcenv <- function(rcenv = list()) {
 
-  env_types <- c("optimizer", "parser", "trans", "regex_profile")
+  env_types <- c("optimizer", "parser", "trans", "profile")
 
   if (! is.list(rcenv)) stop("'rcenv' must be a list.")
   if (! all(names(rcenv) %in% env_types)) {
