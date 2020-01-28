@@ -1,3 +1,7 @@
+#' @title Generate the list that is used with a handful of rcest functions
+#'
+#' @description This will be used almost exclusively in internal functions
+#' @export get_wrap_opts
 get_wrap_opts <- function(inst,
                           ftypes = list(),
                           covars = list(),
