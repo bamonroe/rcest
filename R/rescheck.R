@@ -22,7 +22,12 @@ inst_check <- function(inst = NULL) {
   }
 }
 
-# check the arguments of a function
+#' @title Check the arguments of a function
+#'
+#' @param fn the function
+#' @param req_args the required arguments for the function
+#' @param fn_name option name to identify the function in an error message
+#' @export fn_check
 fn_check <- function(fn, req_args, fn_name = "fn") {
   nformals <- names(formals(fn))
   if (! all(req_args %in% nformals)) {
