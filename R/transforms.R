@@ -43,20 +43,6 @@ get_transform <- function(name) {
   }
 }
 
-#' @title Get a transform function for parameters
-#'
-#' @param transforms the ftype list of transform names
-#' @export get_transform_set
-get_transform_set <- function(transforms) {
-  out <- lapply(transforms, function(ft) {
-    lapply(ft, function(tn) {
-      get_transform(tn)
-    })
-  })
-  names(out) <- names(transforms)
-  out
-}
-
 #' @title Get a list of available transforms
 #'
 #' @export avail_transform

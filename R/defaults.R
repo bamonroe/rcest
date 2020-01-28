@@ -39,13 +39,13 @@ runonce_fn <- function(pars, lfun, wrap_opts, method, optopt) {
 set_rcdefault <- function() {
 
   # Set some optimizers that use the build-in optim function
-  set_opt(method = c("Nelder-Mead", "nelder-mead"), type = "ml", fn = optim_fn)
-  set_opt(method = c("BFGS", "bfgs"),               type = "ml", fn = optim_fn)
-  set_opt(method = c("CG", "cg"),                   type = "ml", fn = optim_fn)
-  set_opt(method = c("SANN", "sann"),               type = "ml", fn = optim_fn)
-  set_opt(method = c("Brent", "brent"),             type = "ml", fn = optim_fn)
-  set_opt(method = c("L-BFGS-B", "l-bfgs-b"),       type = "ml", fn = optim_fn)
-  set_opt(method = c("runonce", "RUN_ONCE"),        type = "ml", fn = runonce_fn)
+  set_optimizer(method = c("Nelder-Mead", "nelder-mead"), type = "ml", fn = optim_fn)
+  set_optimizer(method = c("BFGS", "bfgs"),               type = "ml", fn = optim_fn)
+  set_optimizer(method = c("CG", "cg"),                   type = "ml", fn = optim_fn)
+  set_optimizer(method = c("SANN", "sann"),               type = "ml", fn = optim_fn)
+  set_optimizer(method = c("Brent", "brent"),             type = "ml", fn = optim_fn)
+  set_optimizer(method = c("L-BFGS-B", "l-bfgs-b"),       type = "ml", fn = optim_fn)
+  set_optimizer(method = c("runonce", "RUN_ONCE"),        type = "ml", fn = runonce_fn)
 
   set_transform(name = "none",
                 g    = function(x) x,
@@ -57,6 +57,11 @@ set_rcdefault <- function() {
                 gi   = function(x) log(x),
                 gp   = function(x) exp(x))
 
+  set_transform(name = "logit",
+                g    = function(x) 1 / (1 + exp(-x)),
+                gi   = function(x) -log((1 / x) - 1),
+                gp   = function(x) exp(-x) / (exp(-x) + 1)^2)
+
   # Set some regex
   set_profile(
     name = "standard",
@@ -65,7 +70,9 @@ set_rcdefault <- function() {
     times  = profile_setup_fn,
     choice = function(inst, fname, layout, ...) which(colnames(inst) == "choice"),
     task   = function(inst, fname, layout, ...) which(colnames(inst) == "task"),
-    ID     = function(inst, fname, layout, ...) which(colnames(inst) == "ID")
+    ID     = function(inst, fname, layout, ...) which(colnames(inst) == "ID"),
+    Max    = function(inst, fname, layout, ...) which(colnames(inst) == "Max"),
+    Min    = function(inst, fname, layout, ...) which(colnames(inst) == "Min")
   )
 
   set_profile(
@@ -82,6 +89,8 @@ set_rcdefault <- function() {
         rep(NA, nrow(inst))
       }
     },
-    cluster = function(inst, fname, layout, ...) matrix(inst$ID, ncol = 1)
+    cluster = function(inst, fname, layout, ...) matrix(inst$ID, ncol = 1),
+    Max     = function(inst, fname, layout, ...) which(colnames(inst) == "Max"),
+    Min     = function(inst, fname, layout, ...) which(colnames(inst) == "Min")
   )
 }
