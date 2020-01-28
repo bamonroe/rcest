@@ -129,7 +129,7 @@ lfun_wrap <- function(par, lfun, wrap_opts, sum_res = TRUE) {
     dargs <- dot_args
   }
 
-  dargs$pmat     <- pmat
+  dargs$pmat     <- as.matrix(pmat)
   dargs$inst     <- inst
   dargs$ftypes   <- ftypes
   dargs$ft_index <- ft_index

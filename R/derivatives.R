@@ -118,57 +118,56 @@ calc_covmat <- function(res = NULL, inst = NULL, lfun = NULL,
                         lfun = lfun, wrap_opts = wrap_opts)
 
   # Inverse of the hessian (Also the non-corrected standard errors)
-  covmat <- tryCatch(solve(-hessian), error = function(e) { NA })
+  covmat <- tryCatch(solve(-hessian), error = function(e) NA)
   if (is.na(covmat[1])) {
     cat("Hessian not positive semi-definite\n")
-    return(list(hessian = hessian, covmat = NA, clusters = NA))
+    return(NA)
   }
-
 
   if (! is.null(cluster)) {
-    # The variable to cluser on
-    cluster_var <- inst[[cluster]]
-    UIDs        <- unique(cluster_var)
-    clusters    <- length(UIDs)
-    cat(paste0("Clustering by '", cluster, "'. Solving Jacobian\n"))
-    # Implement a sandwich estimator
-    # Calculate the Jacobian for the full dataset
+    for (c_var in cluster) {
+      # The variable to cluser on
+      cluster_var <- inst[[c_var]]
+      uids        <- unique(cluster_var)
+      clusters    <- length(uids)
+      # Implement a sandwich estimator
+      # Calculate the Jacobian for the full dataset
+      jacobian <- deriv_wrap(deriv_type = "jacobian", par = res$estimates,
+                            lfun = lfun, wrap_opts = wrap_opts)
 
-    jacobian <- deriv_wrap(deriv_type = "jacobian", par = res$estimates,
-                          lfun = lfun, wrap_opts = wrap_opts)
+      # Now for each cluster, reduce the jabobian to the gradient, just a colsum
+      meat <- lapply(uids, function(uid) {
+          # Which rows of the jacobian belong to the cluster
+          rkeep <- which(cluster_var == uid)
+          # The gradient is just the element sum of the jacobian for every observation
+          # If there is only one observation for a cluster, than the jacobian of that observation
+          # is the gradient. But I think it's probably a mistake if this occurs, so warn.
+          if (length(rkeep) == 1) {
+            warning(paste0("Cluster var has only one observation for uid: ", uid))
+            ngrad <- jacobian[rkeep, ]
+          } else {
+            ngrad <- colSums(jacobian[rkeep, ])
+          }
+          # Cross product
+          tcrossprod(-ngrad, -ngrad)
+        })
+      meat <- Reduce(f = "+", x = meat) # Sum all the cross products by element
 
-    # Now for each cluster, reduce the jabobian to the gradient, just a colsum
-    Meat <- lapply(UIDs, function(uid) {
-        # Which rows of the jacobian belong to the cluster
-        rkeep <- which(cluster_var == uid)
-        # The gradient is just the element sum of the jacobian fore every observation
-        # If there is only one observation for a cluster, than the jacobian of that observation
-        # is the gradient. But I think it's probably a mistake if this occurs, so warn.
-        if (length(rkeep) == 1) {
-          warning(paste0("Cluster var has only one observation for uid: ", uid))
-          ngrad <- jacobian[rkeep, ]
-        } else {
-          ngrad <- colSums(jacobian[rkeep, ])
-        }
-        # Cross product
-        -ngrad %*% t(-ngrad)
-      })
-    Meat <- Reduce(f = "+", x = Meat) # Sum all the cross products by element
+      # Implement the sandwich and save it so it can be used with the next cluster
+      # variable, if there is one, or returned.
+      covmat <- covmat %*% meat %*% covmat
 
-    # Implement the sandwich and save it
-    covmat <- covmat %*% Meat %*% covmat
-
-    # I'm not clear what the Stata manual reccommends as an adjustment to the
-    # covariance matrix.  It seems to suggest that the following correction
-    # should be used ONLY if "robust" standard errors are being calculated. But
-    # the robust standard error correction shouldn't be used for maximum
-    # likelihood so I'm going to leave out this adjustment for now. It changes
-    # the standard errors by a little more than 1% of their value if there are
-    # 100 clusters.
-    #
-    #M <- length(UIDs) n$covmat  <- n$covmat * (M / (M - 1))
-    return(list(hessian = hessian, covmat = covmat, clusters = clusters))
-  } else {
-    return(list(hessian = hessian, covmat = covmat, clusters = 1))
+      # I'm not clear what the Stata manual reccommends as an adjustment to the
+      # covariance matrix.  It seems to suggest that the following correction
+      # should be used ONLY if "robust" standard errors are being calculated. But
+      # the robust standard error correction shouldn't be used for maximum
+      # likelihood so I'm going to leave out this adjustment for now. It changes
+      # the standard errors by a little more than 1% of their value if there are
+      # 100 clusters.
+      #
+      # M <- length(UIDs)
+      # covmat  <- covmat * (M / (M - 1))
+    }
   }
+  return(covmat)
 }

@@ -14,6 +14,6 @@ The delta methods were derived because the nlWaldtest package didn't allow for a
 - [x] Create API to allow users to provide arbitrary parameter transformations.
 	- "none", and "exp" transforms are pre-built for non-constrained and positive-constrained parameters.
 - [x] Provide Delta Method functions for arbitrary parameter transformations.
-- [ ] Clean way of correcting covariance matrix for clusters in the data.
+- [x] Clean way of correcting covariance matrix for clusters in the data.
 - [x] Minimize Dependencies
 	- Currently only numDeriv as a dependency
