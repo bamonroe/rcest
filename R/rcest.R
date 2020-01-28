@@ -64,24 +64,12 @@ rcest <- function(inst,  lfun,
 #' @param ... named variables passed directly to the likelihood function
 #' @export lfun_wrap
 lfun_wrap <- function(par, lfun, wrap_opts, sum_res = TRUE) {
-
-  inst       <- wrap_opts$inst
-  ftypes     <- wrap_opts$ftypes
-  ft_index   <- wrap_opts$ft_index
-  covars     <- wrap_opts$covars
-  cv_index   <- wrap_opts$cv_index
-  transforms <- wrap_opts$made_transforms
-  dot_args   <- wrap_opts$dot_args
-
   # Switch major parameters to a matrix
   pmat <- matrix(par, nrow = nrow(wrap_opts$inst), ncol = length(par), byrow = TRUE)
-
   # Adjust for covariates and transforms
-  pmat <- pmat_adjust(pmat, covars, wrap_opts)
-
+  pmat <- pmat_adjust(pmat, wrap_opts)
   # Run the user-supplied likelihood funciton
   ll <- lfun_return(pmat, lfun, wrap_opts)
-
   if (sum_res) {
     ll <- sum(ll)
   }

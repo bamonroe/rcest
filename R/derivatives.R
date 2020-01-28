@@ -85,7 +85,7 @@ calc_deriv <- function(res = NULL, inst = NULL, lfun = NULL, deriv = "grad", ...
 #'
 #' @export calc_covmat
 calc_covmat <- function(res = NULL, inst = NULL, lfun = NULL,
-                         cluster = "cluster", ...) {
+                         cluster = NULL, ...) {
 
   # Check the res obj
   res_check(res)

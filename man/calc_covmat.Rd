@@ -4,7 +4,7 @@
 \alias{calc_covmat}
 \title{Calculate the Covariance Matrix}
 \usage{
-calc_covmat(res = NULL, inst = NULL, lfun = NULL, cluster = "cluster", ...)
+calc_covmat(res = NULL, inst = NULL, lfun = NULL, cluster = NULL, ...)
 }
 \arguments{
 \item{res}{the result of the rcest optimization}
