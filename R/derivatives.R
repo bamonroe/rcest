@@ -95,8 +95,10 @@ calc_covmat <- function(res = NULL, inst = NULL, lfun = NULL,
   if (is.null(lfun)) stop("You need to pass in the lfun used in the rcest function")
 
   if (! is.null(cluster)) {
-    if (! cluster %in% colnames(inst)) {
-      stop(paste0("cluster variable '", cluster, "' is not in the inst"))
+    if (! all(cluster %in% colnames(inst))) {
+      stop(paste0("cluster variable '",
+                  cluster[! cluster %in% colnames(inst)],
+                  "' is not in the inst"))
     }
   }
 
@@ -169,5 +171,6 @@ calc_covmat <- function(res = NULL, inst = NULL, lfun = NULL,
       # covmat  <- covmat * (M / (M - 1))
     }
   }
+
   return(covmat)
 }
