@@ -38,9 +38,9 @@ test_that("get_transform returns correct values, and functions are correct for '
   expect_equal(none_t$name, "logit")
 
   for (i in -3:3) {
-    expect_equal(none_t$g(i), 1 / (1 + exp(-x)))
+    expect_equal(none_t$g(i), 1 / (1 + exp(-i)))
     expect_equal(none_t$gi(none_t$g(i)), i)
-    expect_equal(none_t$gp(i), exp(-x) / (exp(-x) + 1)^2)
+    expect_equal(none_t$gp(i), exp(-i) / (exp(-i) + 1)^2)
   }
 })
 
