@@ -51,6 +51,14 @@ covar_sanitize <- function(covars = list(), ftypes = list()) {
     }
   }
 
+  # Check that covar ftypes are in ftype list
+  if (! all(names(covars) %in% names(ftypes))) {
+    not_in <- paste("'", names(covars)[! names(covars) %in% names(ftypes)], "'",
+                    sep = "", collapse = ", ")
+    msg <- paste0("ftypes ", not_in, " are in covars but not in ftypes.")
+    stop(msg)
+  }
+
   cvar_index <- ft_index
 
   for (fn in names(covars)) {
@@ -71,13 +79,18 @@ covar_sanitize <- function(covars = list(), ftypes = list()) {
         }
         out
       })
-    } else if (all(is.character(cvar))) {
-      cvar_index[[fn]] <- char_2_covar(cvar, cvar_index[[fn]])
-    } else if (all(is.numeric(cvar))) {
-      cvar_index[[fn]] <- num_2_covar(cvar, cvar_index[[fn]])
+    } else if (all(is.character(cvar)) | all(is.numeric(cvar))) {
+      if (all(is.character(cvar))) {
+        cval <- char_2_covar(cvar, cvar_index[[fn]])
+      } else {
+        cval <- num_2_covar(cvar, cvar_index[[fn]])
+      }
+      cvar_index[[fn]] <- cval
     } else if (is.null(cvar)) {
       cvar_index[[fn]] <- NULL
       covars[[fn]] <- NULL
+    } else {
+      stop("'covars' are misspecified.")
     }
   }
   cvar_index[names(covars)]
