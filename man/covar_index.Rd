@@ -4,7 +4,7 @@
 \alias{covar_index}
 \title{Covar Index}
 \usage{
-covar_index(covars, ftypes = list())
+covar_index(covars = list(), ftypes = list())
 }
 \arguments{
 \item{covars}{the simple covar list}

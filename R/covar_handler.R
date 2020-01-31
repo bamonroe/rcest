@@ -36,7 +36,7 @@ num_2_covar <- function(cvar, ci) {
 #' @param ftypes the ftypes of the full estimated model
 #' @return A covar list with every element initialized
 #' @export covar_sanitize
-covar_sanitize <- function(covars, ftypes = list()) {
+covar_sanitize <- function(covars = list(), ftypes = list()) {
   # Sanatize the ftypes
   ftypes <- ftype_sanitize(ftypes = ftypes)
   # The index of the base pars
@@ -91,7 +91,7 @@ covar_sanitize <- function(covars, ftypes = list()) {
 #' @param ftypes the ftypes of the full estimated model
 #' @return A covar list with every element initialized
 #' @export covar_index
-covar_index <- function(covars, ftypes = list()) {
+covar_index <- function(covars = list(), ftypes = list()) {
   if (length(covars) == 0) return(list())
 
   # Sanatize the ftypes
@@ -143,7 +143,7 @@ covar_index <- function(covars, ftypes = list()) {
 #' @param ftypes the ftypes of the full estimated model
 #' @return A covar list with every element initialized
 #' @export covar_names
-covar_names <- function(covars, ftypes = list()) {
+covar_names <- function(covars = list(), ftypes = list()) {
   if (length(covars) == 0) return(list())
 
   # Sanatize the ftypes
@@ -152,13 +152,20 @@ covar_names <- function(covars, ftypes = list()) {
   ft_index <- ftype_index(ftypes = ftypes)
   # Sanatize the covars
   covars <- covar_sanitize(covars, ftypes)
-
+  # Make a copy of the covars to be filled with just names
   cnames <- covars
+
   for (cn in names(covars)) {
     cvar <- covars[[cn]]
+    # If this is a multi-parameter covar, it needs special handling
     if (is.list(cvar)) {
       for (i in seq_along(cvar)) {
-        cnames[[cn]][[i]] <- names(cvar[[i]])
+        if (is.null(cvar[[i]])) {
+          in_val <- vector(mode = "character", length = 0)
+        } else {
+          in_val <- names(cvar[[i]])
+        }
+        cnames[[cn]][[i]] <- in_val
       }
     } else {
       cnames[[cn]] <- names(cvar)

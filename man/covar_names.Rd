@@ -4,7 +4,7 @@
 \alias{covar_names}
 \title{Covar Names}
 \usage{
-covar_names(covars, ftypes = list())
+covar_names(covars = list(), ftypes = list())
 }
 \arguments{
 \item{covars}{the simple covar list}

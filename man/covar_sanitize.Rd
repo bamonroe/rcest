@@ -4,7 +4,7 @@
 \alias{covar_sanitize}
 \title{Covariate Sanitizer}
 \usage{
-covar_sanitize(covars, ftypes = list())
+covar_sanitize(covars = list(), ftypes = list())
 }
 \arguments{
 \item{covars}{the simple covar list}
