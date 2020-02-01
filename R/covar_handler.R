@@ -82,6 +82,34 @@ covar_vec_check_names <- function(cvec, amsg = "") {
   }
 }
 
+check_named_numeric <- function(cvec, amsg = "") {
+  if (all(is.numeric(cvec))) {
+    if (length(names(cvec)) == 0) {
+      if (nchar(amsg) > 0) {
+        amsg <- paste0("In ", amsg, ", ")
+      }
+      msg <- paste0(amsg, "numeric vector in covars needs to be named")
+      stop(msg)
+    }
+  }
+}
+
+check_cvec_class <- function(cvec, amsg = "", fail = TRUE) {
+  ccvec <- class(cvec)
+  if ((! "NULL" %in% ccvec) & (!all(ccvec %in% c("character", "numeric")))) {
+    msg <- "covar vectors need to be numeric or character, nothing else"
+    if (nchar(amsg) > 0) {
+      msg <- paste0("In ", amsg, ", ", msg)
+    }
+    if (fail) {
+      stop(msg)
+    } else {
+      return(FALSE)
+    }
+  }
+  return(TRUE)
+}
+
 #' @title Covariate Sanitizer
 #'
 #' @description Make a simple covar initial list into a full covar initial list
@@ -117,17 +145,19 @@ covar_sanitize <- function(covars = list(), ftypes = list()) {
 
   for (fn in names(covars)) {
     cvar <- covars[[fn]]
-    if (is.list(cvar)) {
+    if ("list" %in% class(cvar)) {
       if (length(cvar) < length(cvar_index[[fn]])) {
         stop("In covars, you've set a list with fewer elements than parameters")
       }
       cvar_index[[fn]] <- lapply(seq_along(cvar), function(cv) {
         cval <- cvar[[cv]]
         # Check this covar vec
-        covar_vec_check_names(cvar, fn)
+        check_cvec_class(cval, fn, fail = TRUE)
+        covar_vec_check_names(cval, fn)
         if (all(is.character(cval))) {
           out <- char_2_covar(cval, cvar_index[[fn]][[cv]])
         } else if (all(is.numeric(cval))) {
+          check_named_numeric(cval, fn)
           out <- num_2_covar(cval, cvar_index[[fn]][[cv]])
         } else {
           out <- c()
@@ -140,6 +170,7 @@ covar_sanitize <- function(covars = list(), ftypes = list()) {
       if (all(is.character(cvar))) {
         cval <- char_2_covar(cvar, cvar_index[[fn]])
       } else {
+        check_named_numeric(cvar, fn)
         cval <- num_2_covar(cvar, cvar_index[[fn]])
       }
       cvar_index[[fn]] <- cval
