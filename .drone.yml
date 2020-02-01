@@ -10,7 +10,7 @@ steps:
   - cd tests
   - R -f "compile.R"
   - R CMD INSTALL $(git rev-parse --show-toplevel)
-- name: transforms
+- name: testthat
   image: r-arch
   pull: never
   commands:
