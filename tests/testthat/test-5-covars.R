@@ -61,4 +61,3 @@ test_that("correctly specified covar_sanitize returns sanitized covariates for e
     expect_length(cvar[["test_fun2"]][[2]], 3)
 
 })
-

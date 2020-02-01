@@ -12,6 +12,7 @@ char_2_covar <- function(cvar, ci) {
   }
   val
 }
+
 num_2_covar <- function(cvar, ci) {
   ci <- length(ci)
   if (ci > 1) {
@@ -27,6 +28,59 @@ num_2_covar <- function(cvar, ci) {
   val
 }
 
+covar_vec_check_names <- function(cvec, amsg = "") {
+  # The 'c()' function will coerce a vector with mixed element types into
+  # a vector with a single type. This can lead to problems if users specify
+  # initial values for some covars and not others within a parameter
+
+  # Check the length of the names of each element
+  nvec <- names(cvec)
+  if (is.null(nvec[1])) {
+    nam_vec <- 0
+  } else if (!is.na(nvec[1])) {
+    nam_vec <- nchar(nvec)
+  } else {
+    nam_vec <- 0
+  }
+  if (any(nam_vec == 0) & (! all(nam_vec == 0))) {
+    with_name <- which(nam_vec > 0)
+    wout_name <- which(nam_vec == 0)
+
+    with_val  <- cvec[with_name]
+    with_name <- nvec[with_name]
+    wout_name <- cvec[wout_name]
+
+    with_val_s  <- paste("'", with_val,  "'",  sep = "", collapse = ", ")
+    with_name_s <- paste("'", with_name, "'",  sep = "", collapse = ", ")
+    wout_name_s <- paste("'", wout_name, "'",  sep = "", collapse = ", ")
+
+    do_does <- "do"
+    value_a_value1 <- "have values"
+    value_a_value2 <- "values"
+    name_names <- "Names"
+
+
+    if (length(with_name) == 1) {
+      value_a_value1 <- "has a value"
+      name_names <- "Name"
+    }
+
+    if (length(wout_name) == 1) {
+      do_does <- "does"
+      value_a_value2 <- "a value"
+    }
+
+    if (nchar(amsg) > 0) {
+      name_names <- paste0("In ", amsg, ", ", tolower(name_names))
+    }
+
+    msg <- paste0(name_names, " ", with_name_s, " ", value_a_value1, " ", with_val_s,
+                  " but ", wout_name_s, " ", do_does, " not have ", value_a_value2, ". ",
+                  "Either assign values to all names or to none."
+    )
+    stop(msg)
+  }
+}
 
 #' @title Covariate Sanitizer
 #'
@@ -67,9 +121,10 @@ covar_sanitize <- function(covars = list(), ftypes = list()) {
       if (length(cvar) < length(cvar_index[[fn]])) {
         stop("In covars, you've set a list with fewer elements than parameters")
       }
-
       cvar_index[[fn]] <- lapply(seq_along(cvar), function(cv) {
         cval <- cvar[[cv]]
+        # Check this covar vec
+        covar_vec_check_names(cvar, fn)
         if (all(is.character(cval))) {
           out <- char_2_covar(cval, cvar_index[[fn]][[cv]])
         } else if (all(is.numeric(cval))) {
@@ -80,6 +135,8 @@ covar_sanitize <- function(covars = list(), ftypes = list()) {
         out
       })
     } else if (all(is.character(cvar)) | all(is.numeric(cvar))) {
+      # Check this covar vec
+      covar_vec_check_names(cvar, fn)
       if (all(is.character(cvar))) {
         cval <- char_2_covar(cvar, cvar_index[[fn]])
       } else {
