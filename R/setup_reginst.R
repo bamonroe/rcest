@@ -58,8 +58,7 @@ AB_profile_setup_fn <- function(inst, fname, layout, ...) {
   opts <- unique(gsub(pattern = uopts, replacement = "\\1", x = onames))
 
   out <- lapply(opts, function(opt) {
-    reg <- grep(pattern = paste0(val, opt, "[0-9]+$"), x = cnames, perl = TRUE)
-    inst[, reg]
+    grep(pattern = paste0(val, opt, "[0-9]+$"), x = cnames, perl = TRUE)
   })
   names(out) <- opts
   out

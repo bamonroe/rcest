@@ -80,16 +80,9 @@ set_rcdefault <- function() {
     outcomes = AB_profile_setup_fn,
     probabilities = AB_profile_setup_fn,
     times  = AB_profile_setup_fn,
-    covars = profile_setup_covar_fn,
-    choice  = function(inst, fname, layout, ...) inst$choice,
-    task    = function(inst, fname, layout, ...) {
-      if ("task" %in% names(inst)) {
-        inst$task
-      } else {
-        rep(NA, nrow(inst))
-      }
-    },
-    cluster = function(inst, fname, layout, ...) matrix(inst$ID, ncol = 1),
+    choice  = function(inst, fname, layout, ...) which(colnames(inst) == "choice"),
+    task    = function(inst, fname, layout, ...) which(colnames(inst) == "task"),
+    ID      = function(inst, fname, layout, ...) which(colnames(inst) == "ID"),
     Max     = function(inst, fname, layout, ...) which(colnames(inst) == "Max"),
     Min     = function(inst, fname, layout, ...) which(colnames(inst) == "Min")
   )
