@@ -1,5 +1,42 @@
 #' @title Get Standard Errors of Statistic Using Delta Method
 #'
+#' @param g1 function to transform parameters
+#' @param g2 function to transform parameters
+#' @param mu vector of parameters used to derive statistic
+#' @param sigma covariance matrix of parameters used to derive statistic
+#' @param gp1 optional gradient function of g, otherwise numDeriv is used
+#' @param gp2 optional gradient function of g, otherwise numDeriv is used
+#' @param ... aditional arguments to g functions
+#' @export delta_cov
+delta_cov <- function(g1, g2, mu, sigma, gp1 = NULL, gp2 = NULL, ...) {
+
+  if (is.null(gp1)) {
+    gp1 <- numDeriv::grad(func = g1, x = mu, ...)
+    gp2 <- numDeriv::grad(func = g2, x = mu, ...)
+  } else {
+    gp1 <- gp1(mu)
+    gp2 <- gp2(mu)
+  }
+
+  var1  <- 0
+  var2  <- 0
+  cov12 <- 0
+
+  sigma <- as.matrix(sigma)
+  for (j in seq_len(nrow(sigma))) {
+    for (k in seq_len(ncol(sigma))) {
+      var1  <- var1  + (gp1[j] * gp1[k] * sigma[j, k])
+      var2  <- var2  + (gp2[j] * gp2[k] * sigma[j, k])
+      cov12 <- cov12 + (gp1[j] * gp2[k] * sigma[j, k])
+    }
+  }
+  out_mat <- matrix(c(var1, cov12, cov12, var2), nrow = 2, ncol = 2)
+  out_mat
+}
+
+
+#' @title Get Standard Errors of Statistic Using Delta Method
+#'
 #' @param g function to transform parameters
 #' @param mu vector of parameters used to derive statistic
 #' @param sigma covariance matrix of parameters used to derive statistic
