@@ -42,8 +42,8 @@ delta_cov <- function(g1, g2, mu, sigma, gp1 = NULL, gp2 = NULL, ...) {
 #' @param sigma covariance matrix of parameters used to derive statistic
 #' @param gp optional gradient function of g, otherwise numDeriv is used
 #' @param ... aditional arguments to g function
-#' @export delta_se
-delta_se <- function(g, mu, sigma, gp = NULL, ...) {
+#' @export delta_var
+delta_var <- function(g, mu, sigma, gp = NULL, ...) {
   if (is.null(gp)) {
     gp <- numDeriv::grad(func = g, x = mu, ...)
   } else {
@@ -69,7 +69,7 @@ delta_se <- function(g, mu, sigma, gp = NULL, ...) {
 #' @export delta_pval
 delta_pval <- function(g, mu, sigma, gp = NULL, h0 = 0, ...) {
   gx <- g(mu, ...)
-  se <- sqrt(delta_se(g, mu, sigma, ...))
+  se <- sqrt(delta_var(g, mu, sigma, ...))
   z <- abs((gx - h0) / (se))
   pnorm(z, lower.tail = FALSE) * 2
 }
@@ -83,7 +83,7 @@ delta_pval <- function(g, mu, sigma, gp = NULL, h0 = 0, ...) {
 #' @export delta_conf
 delta_conf <- function(g, mu, sigma, gp = NULL, ...) {
   gx <- g(mu, ...)
-  se <- sqrt(delta_se(g, mu, sigma, ...))
+  se <- sqrt(delta_var(g, mu, sigma, ...))
 
   ul <- abs(qnorm((1 - .95) / 2))
 
@@ -108,7 +108,7 @@ delta_conf <- function(g, mu, sigma, gp = NULL, ...) {
 #' @export delta_parsed
 delta_parsed <- function(g, mu, sigma, h0 = 0, gp = NULL, ...) {
   gx   <- g(mu, ...)
-  se   <- sqrt(delta_se(g, mu, sigma, gp, ...))
+  se   <- sqrt(delta_var(g, mu, sigma, gp, ...))
   conf <- delta_conf(g, mu, sigma, gp, ...)
   pval <- delta_pval(g, mu, sigma, gp, h0, ...)
   val  <- data.frame(gx, se, conf[1], conf[2], h0, pval)
