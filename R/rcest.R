@@ -48,6 +48,11 @@ rcest <- function(inst,  lfun,
   opt_out$cv_index   <- wrap_opts$cv_index
   opt_out$transforms <- wrap_opts$transforms
   opt_out$method     <- method
+
+  # Run the function once at the results to get the likelihood vector
+  opt_out$like_vec <- lfun_wrap(par = opt_out$estimates, lfun = lfun,
+                                wrap_opts = wrap_opts, sum_res = FALSE)
+
   opt_out
 }
 
