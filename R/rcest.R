@@ -43,7 +43,9 @@ rcest <- function(inst,  lfun,
   opt_out <- opt$fn(pars = pars, lfun = lfun, wrap_opts = wrap_opts,
                     method = method, optopt = optopt)
   opt_out$ftypes     <- wrap_opts$ftypes
+  opt_out$ft_index   <- wrap_opts$ft_index
   opt_out$covars     <- wrap_opts$covars
+  opt_out$cv_index   <- wrap_opts$cv_index
   opt_out$transforms <- wrap_opts$transforms
   opt_out$method     <- method
   opt_out
