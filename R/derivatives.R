@@ -122,7 +122,6 @@ calc_covmat <- function(res = NULL, inst = NULL, lfun = NULL,
   # Inverse of the hessian (Also the non-corrected standard errors)
   covmat <- tryCatch(solve(-hessian), error = function(e) NA)
   if (is.na(covmat[1])) {
-    cat("Hessian not positive semi-definite\n")
     return(NA)
   }
 

@@ -14,5 +14,5 @@ steps:
   image: r-arch
   pull: never
   commands:
-  - cd tests
-  - R -f "testthat.R"
+  - R -e "devtools::install()"
+  - R -e "devtools::test()"
