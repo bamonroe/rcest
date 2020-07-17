@@ -4,32 +4,18 @@
 profile_setup_fn <- function(inst, fname, layout, ...) {
   cnames <- colnames(inst)
 
-  if (layout == "standard") {
-    option_reg <- "opt[0-9]+_.*"
-    uopts <- "opt([0-9]+)_.*"
-    if (fname == "outcomes") {
-      val <- "_out"
-    } else if (fname == "probabilities") {
-      val <- "_prob"
-    } else if (fname == "times") {
-      val <- "_time"
-    }
-    pat_fun <- function(opt, val) {
-      paste0("^opt", opt, val)
-    }
-  } else if (layout == "AB") {
-    option_reg <- "p*[AB][0-9]+"
-    uopts <- "p*([AB])[0-9]+"
-    if (fname == "outcomes") {
-      val <- ""
-    } else if (fname == "probabilities") {
-      val <- "p"
-    } else if (fname == "times") {
-      val <- "t"
-    }
-    pat_fun <- function(opt, val) {
-      paste0(val, opt)
-    }
+  option_reg <- "opt[0-9]+_.*"
+  uopts <- "opt([0-9]+)_.*"
+  if (fname == "outcomes") {
+    val <- "_out"
+  } else if (fname == "probabilities") {
+    val <- "_prob"
+  } else if (fname == "times") {
+    val <- "_time"
+  }
+
+  pat_fun <- function(opt, val) {
+    paste0("^opt", opt, val)
   }
 
   onames <- cnames[grep(pattern = option_reg, x = cnames)]
