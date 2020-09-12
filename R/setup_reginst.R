@@ -30,23 +30,24 @@ profile_setup_fn <- function(inst, fname, layout, ...) {
 AB_profile_setup_fn <- function(inst, fname, layout, ...) {
   cnames <- colnames(inst)
 
-  option_reg <- "p*[AB][0-9]+"
-  uopts <- "p*([AB])[0-9]+"
   if (fname == "outcomes") {
-    val <- "^"
+    reg  <- "^[AB][0-9]+$"
+    root <- "^([AB])[0-9]+$"
   } else if (fname == "probabilities") {
-    val <- "^p"
+    reg  <- "^p[AB][0-9]+$"
+    root <- "^(p[AB])[0-9]+$"
   } else if (fname == "times") {
-    val <- "^t"
+    reg  <- "^t[AB][0-9]+$"
+    root <- "^(t[AB])[0-9]+$"
   }
 
-  onames <- cnames[grep(pattern = option_reg, x = cnames)]
-  opts <- unique(gsub(pattern = uopts, replacement = "\\1", x = onames))
+  full_names <- cnames[grep(pattern = reg, x = cnames)]
+  root_names <- unique(gsub(pattern = root, replacement = "\\1", x = full_names))
 
-  out <- lapply(opts, function(opt) {
-    grep(pattern = paste0(val, opt, "[0-9]+$"), x = cnames, perl = TRUE)
+  out <- lapply(root_names, function(opt) {
+    grep(pattern = paste0("^", opt, "[0-9]+$"), x = cnames)
   })
-  names(out) <- opts
+  names(out) <- root_names
   out
 }
 
