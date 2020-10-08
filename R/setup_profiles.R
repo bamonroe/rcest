@@ -1,4 +1,4 @@
-## These functions are to setup some reginst profiles that are common in my
+## These functions are to setup some profiles that are common in my
 ## work
 
 profile_setup_fn <- function(inst, fname, layout, ...) {

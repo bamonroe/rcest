@@ -17,7 +17,7 @@ profile_inst <- function(inst, layout, ...) {
 
 #' @title Rank the instrument
 #'
-#' @param inst from reginst
+#' @param inst from profile_inst
 #' @export rank_inst
 rank_inst <- function(inst, layout, ...) {
 
@@ -76,7 +76,7 @@ rank_inst <- function(inst, layout, ...) {
 layout_convert <- function(inst, layout) {
 
   # breakdown the instrument given in
-  in_inst <- reginst(inst, layout)
+  in_inst <- profile_inst(inst, layout)
   in_inst <- sanitize_stdinst(in_inst)
 
   # Name all the options according to this thing
