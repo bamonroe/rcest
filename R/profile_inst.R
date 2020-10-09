@@ -35,10 +35,20 @@ rank_inst <- function(inst, layout, ...) {
   for (opt in seq_along(outcomes)) {
     # For every row, order outcomes from greatest to least,
     # Put probabilities and times in the same order
-    opt_rank             <- t(apply(inst[, outcomes[[opt]]], 1, order, decreasing = TRUE))
-    outcomes[[opt]]      <- mat_order_by_row(inst[, outcomes[[opt]]],      opt_rank)
-    probabilities[[opt]] <- mat_order_by_row(inst[, probabilities[[opt]]], opt_rank)
-    times[[opt]]         <- mat_order_by_row(inst[, times[[opt]]],         opt_rank)
+    vnc      <- ncol(inst[, outcomes[[opt]]])
+    inst_out <- inst[, outcomes[[opt]]]
+    if (!is.null(vnc)) {
+      opt_rank <- t(apply(inst_out, 1, order, decreasing = TRUE))
+    } else {
+      opt_rank <- NULL
+    }
+
+    outcomes[[opt]]      <- mat_order_by_row(inst[, outcomes[[opt]]],
+                                             opt_rank, fname = "outcomes")
+    probabilities[[opt]] <- mat_order_by_row(inst[, probabilities[[opt]]],
+                                             opt_rank, fname = "probabilities")
+    times[[opt]]         <- mat_order_by_row(inst[, times[[opt]]],
+                                             opt_rank, fname = "times")
 
     nzero <- ifelse(probabilities[[opt]] != 0, outcomes[[opt]], NA)
     non_zero_mat <- cbind(non_zero_mat, nzero)
@@ -58,7 +68,21 @@ rank_inst <- function(inst, layout, ...) {
   return(inst)
 }
 
-mat_order_by_row <- function(mat1, mat2) {
+mat_order_by_row <- function(mat1, mat2, fname) {
+
+  ncm1 <- ncol(mat1)
+  ncm2 <- ncol(mat2)
+
+  ncm1 <- ifelse(is.null(ncm1), 0, ncm1)
+  ncm2 <- ifelse(is.null(ncm2), 0, ncm2)
+
+  # The fields need to have the same number of columns in each option
+  if (ncm1 != ncm2) {
+    stop(paste0("'", fname, "' has ", ncm1, " columns and the ranking field has ", ncm2))
+  } else if (ncm1 == 0) {
+    return(as.matrix(mat1))
+  }
+
   nmat2 <- as.numeric(mat2)
   val   <- cbind(seq_len(nrow(mat2)), nmat2)
   out   <- mat1[val]
