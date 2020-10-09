@@ -29,37 +29,28 @@ rank_inst <- function(inst, layout, ...) {
 
   non_zero_mat <- matrix(NA,
                          nrow = nrow(inst[, profile$outcomes[[1]]]),
-                         ncol = (length(outcomes[[1]]) * length(outcomes)))
+                         ncol = 1)
 
   # Go through every option
   for (opt in seq_along(outcomes)) {
     # For every row, order outcomes from greatest to least,
     # Put probabilities and times in the same order
-    out_num  <- ncol(inst[, outcomes[[opt]]])
-    opt_rank <- apply(inst[, outcomes[[opt]]], 1, order, decreasing = TRUE)
-    nrank    <- opt_rank + sort(rep(seq(from = 0, to = ((ncol(opt_rank) - 1) * nrow(opt_rank)),
-                                        by = nrow(opt_rank)), nrow(opt_rank)))
+    opt_rank             <- t(apply(inst[, outcomes[[opt]]], 1, order, decreasing = TRUE))
+    outcomes[[opt]]      <- mat_order_by_row(inst[, outcomes[[opt]]],      opt_rank)
+    probabilities[[opt]] <- mat_order_by_row(inst[, probabilities[[opt]]], opt_rank)
+    times[[opt]]         <- mat_order_by_row(inst[, times[[opt]]],         opt_rank)
 
-    outcomes[[opt]]      <- matrix(t(inst[, outcomes[[opt]]])[nrank],
-                                   ncol = out_num, byrow = T)
-    probabilities[[opt]] <- matrix(t(inst[, probabilities[[opt]]])[nrank],
-                                   ncol = out_num, byrow = T)
-    times[[opt]]         <- matrix(t(inst[, times[[opt]]])[nrank],
-                                   ncol = out_num, byrow = T)
-
-    start <- (opt - 1) * out_num + 1
-    end   <- opt * out_num
-
-    non_zero_mat[, start:end] <- ifelse(probabilities[[opt]] != 0, outcomes[[opt]], NA)
+    nzero <- ifelse(probabilities[[opt]] != 0, outcomes[[opt]], NA)
+    non_zero_mat <- cbind(non_zero_mat, nzero)
   }
 
   max_val <- apply(non_zero_mat, 1, max, na.rm = TRUE)
   min_val <- apply(non_zero_mat, 1, min, na.rm = TRUE)
 
   for (opt in seq_along(outcomes)) {
-    inst[, profile$outcomes[[opt]]] <- outcomes[[opt]]
+    inst[, profile$outcomes[[opt]]]      <- outcomes[[opt]]
     inst[, profile$probabilities[[opt]]] <- probabilities[[opt]]
-    inst[, profile$times[[opt]]] <- times[[opt]]
+    inst[, profile$times[[opt]]]         <- times[[opt]]
     inst[, "Max"] <- max_val
     inst[, "Min"] <- min_val
   }
@@ -67,45 +58,60 @@ rank_inst <- function(inst, layout, ...) {
   return(inst)
 }
 
+mat_order_by_row <- function(mat1, mat2) {
+  nmat2 <- as.numeric(mat2)
+  val   <- cbind(seq_len(nrow(mat2)), nmat2)
+  out   <- mat1[val]
+  out   <- matrix(out, ncol = ncol(mat2))
+  out
+}
 
-#' @title Convert registered inst to standard layout inst
+
+#' @title Convert inst to standard layout
 #'
 #' @param inst an inst to convert to standard
 #' @param layout layout profile
 #' @export layout_convert
 layout_convert <- function(inst, layout) {
 
-  # breakdown the instrument given in
-  in_inst <- profile_inst(inst, layout)
-  in_inst <- sanitize_stdinst(in_inst)
+  # Get the instrument profile
+  in_prof <- profile_inst(inst, layout)
 
   # Name all the options according to this thing
-  nopts <- length(in_inst$outcomes)
+  nopts <- length(in_prof$outcomes)
 
-  for (opt in 1:nopts) {
-      colnum  <- ncol(in_inst$outcomes[[opt]])
-      colnames(in_inst$outcomes[[opt]])      <- paste0("opt", opt, "_out", 1:colnum)
-      colnames(in_inst$probabilities[[opt]]) <- paste0("opt", opt, "_prob", 1:colnum)
-      colnames(in_inst$times[[opt]])         <- paste0("opt", opt, "_time", 1:colnum)
+  # The column names of the instrument
+  cnames <- colnames(inst)
+
+  for (opt in seq_len(nopts)) {
+    cnum   <- seq_len(length(in_prof$outcomes[[opt]]))
+    cnames <- rename_checker(cnames, in_prof, "outcomes", opt, cnum)
+    cnames <- rename_checker(cnames, in_prof, "probabilities", opt, cnum)
+    cnames <- rename_checker(cnames, in_prof, "times", opt, cnum)
   }
 
-  outcomes      <- do.call(cbind, in_inst$outcomes)
-  probabilities <- do.call(cbind, in_inst$probabilities)
-  times         <- do.call(cbind, in_inst$times)
+  cnames[in_prof[["choice"]]] <- "choice"
+  cnames[in_prof[["task"]]]   <- "task"
+  cnames[in_prof[["ID"]]]     <- "ID"
+  cnames[in_prof[["Max"]]]    <- "Max"
+  cnames[in_prof[["Min"]]]    <- "Min"
 
-  dat <- cbind(ID      = in_inst$ID,
-               task    = in_inst$task,
-               Max_out = in_inst$Max_Min[, 1],
-               Min_out = in_inst$Max_Min[, 2],
-               choice  = in_inst$choice,
-               probabilities,
-               outcomes,
-               times,
-               in_inst$Other_Vars)
-
-  return(dat)
-
+  colnames(inst) <- cnames
+  inst
 }
+
+rename_checker <- function(cnames, profile, field, opt, cnum) {
+  if (field == "outcomes")      fval <- "out"
+  if (field == "probabilities") fval <- "prob"
+  if (field == "times")         fval <- "time"
+  if (length(profile[[field]]) > 0) {
+    if (! is.null(profile[[field]][[opt]])) {
+        cnames[profile[[field]][[opt]]] <- paste0("opt", opt, "_", fval, cnum)
+    }
+  }
+  cnames
+}
+
 
 ## Make environment containing regex profiles
 

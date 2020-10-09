@@ -2,7 +2,7 @@
 % Please edit documentation in R/profile_inst.R
 \name{layout_convert}
 \alias{layout_convert}
-\title{Convert registered inst to standard layout inst}
+\title{Convert inst to standard layout}
 \usage{
 layout_convert(inst, layout)
 }
@@ -12,5 +12,5 @@ layout_convert(inst, layout)
 \item{layout}{layout profile}
 }
 \description{
-Convert registered inst to standard layout inst
+Convert inst to standard layout
 }
