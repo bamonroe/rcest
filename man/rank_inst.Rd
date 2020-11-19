@@ -4,7 +4,7 @@
 \alias{rank_inst}
 \title{Rank the instrument}
 \usage{
-rank_inst(inst, layout, ...)
+rank_inst(inst, layout, use_times = T, ...)
 }
 \arguments{
 \item{inst}{from profile_inst}

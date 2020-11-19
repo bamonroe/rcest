@@ -19,7 +19,7 @@ profile_inst <- function(inst, layout, ...) {
 #'
 #' @param inst from profile_inst
 #' @export rank_inst
-rank_inst <- function(inst, layout, ...) {
+rank_inst <- function(inst, layout, use_times = T, ...) {
 
   profile <- profile_inst(inst, layout, ...)
 
@@ -47,8 +47,10 @@ rank_inst <- function(inst, layout, ...) {
                                              opt_rank, fname = "outcomes")
     probabilities[[opt]] <- mat_order_by_row(inst[, probabilities[[opt]]],
                                              opt_rank, fname = "probabilities")
-    times[[opt]]         <- mat_order_by_row(inst[, times[[opt]]],
+    if (use_times) {
+      times[[opt]]       <- mat_order_by_row(inst[, times[[opt]]],
                                              opt_rank, fname = "times")
+    }
 
     nzero <- ifelse(probabilities[[opt]] != 0, outcomes[[opt]], NA)
     non_zero_mat <- cbind(non_zero_mat, nzero)
@@ -60,7 +62,9 @@ rank_inst <- function(inst, layout, ...) {
   for (opt in seq_along(outcomes)) {
     inst[, profile$outcomes[[opt]]]      <- outcomes[[opt]]
     inst[, profile$probabilities[[opt]]] <- probabilities[[opt]]
-    inst[, profile$times[[opt]]]         <- times[[opt]]
+    if (use_times) {
+      inst[, profile$times[[opt]]]       <- times[[opt]]
+    }
     inst[, "Max"] <- max_val
     inst[, "Min"] <- min_val
   }
