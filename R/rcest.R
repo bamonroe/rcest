@@ -134,6 +134,7 @@ pmat_adjust <- function(pmat, wrap_opts) {
         ci <- cf
         cn <- names(cvft)
       }
+
       # If this base parameter doesn't have covars, move on
       if (is.null(ci)) next
       if (length(cn) > 1) {

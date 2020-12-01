@@ -21,6 +21,10 @@ profile_inst <- function(inst, layout, ...) {
 #' @export rank_inst
 rank_inst <- function(inst, layout, use_times = T, ...) {
 
+  if (nrow(inst) == 0) {
+    stop("The passed instrument to rank has 0 rows.")
+  }
+
   profile <- profile_inst(inst, layout, ...)
 
   outcomes      <- profile[["outcomes"]]
