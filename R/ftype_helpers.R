@@ -1,3 +1,13 @@
+# Get the parameter names of a fname
+ftype_names <- function(ft, ftypes) {
+  if (!ft %in% names(ftypes)) stop("ftype '" %+% ft %+% "' is not in the ftypes list")
+  fn        <- ftypes[[ft]]
+  fte       <- top_env$parser_env[[ft]]
+  def_pars  <- fte$foptions[[fn]]$def_pars
+  par_names <- fte$foptions[[fn]]$par_names
+  par_names
+}
+
 #' Main parameter index for different fun types
 #'
 #' @param ftypes list of ufun, pfun, sfun, tfun, dfun
@@ -35,6 +45,8 @@ ftype_index <- function(ftypes) {
 
   return(index)
 }
+
+
 
 #' @title Set ftype parser
 #'

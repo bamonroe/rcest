@@ -34,6 +34,13 @@ set_parser(ftype = "test_fun2",
            description = "This is a second test function with 1 parameter - none")
 
 ###### Start by checking ftype_sanitize ####
+test_that("ftype_names returns the names of the ftype", {
+  ftypes <- list(test_fun1 = "fun11")
+  expect_setequal(ftype_names("test_fun1", ftypes), c("p1"))
+
+  ftypes <- list(test_fun1 = "fun12")
+  expect_setequal(ftype_names("test_fun1", ftypes), c("p1", "p2"))
+})
 
 test_that("ftype_sanitize sanatizes the ftype list", {
   avail_ftypes <- c("test_fun1", "test_fun2")
