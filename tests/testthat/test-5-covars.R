@@ -17,10 +17,67 @@ set_parser(ftype = "test_fun2",
            transforms = c("exp", "none"),
            def_pars = c(1, 2),
            par_names = c("p1", "par2"),
-           description = "This is a second test function with 1 parameter - exp")
+           description = "This is a second test function with 2 parameters")
+
+set_parser(ftype = "test_fun3",
+           fname = c("fun31", "FUN31"),
+           transforms = c("none"),
+           def_pars = c(1),
+           par_names = c("p1"),
+           description = "This is a third test function with 1 parameter - exp")
+
+set_parser(ftype = "test_fun4",
+           fname = c("fun41", "FUN41"),
+           transforms = rep("none", 3),
+           def_pars = seq_len(3),
+           par_names = paste0("p", seq_len(3)),
+           description = "This is a third test function with 1 parameter - exp")
+
 
 
 ##### Check All Sanitizers other the ftype_sanitize #####
+
+# covars are ftype like lists. The names of the toplevel elements are the names
+# of ftypes. The elements themselves are either lists where each element
+# corresponds to a parameter of the ftype (named and order-agnostic or unnamed
+# and order-dependent), or a vector of covariates to be applied to every
+# parameter in the ftype.
+
+# Some internals
+test_that("vectors of cvars are turned into named numeric vectors", {
+
+  # Check character vectors are initialized at 0
+  cvar     <- c("dem1", "dem2")
+  expected <- c("dem1" = 0, "dem2" = 0)
+  have     <- rcest:::cvar_vec_to_numeric(cvar)
+  expect_equal(expected, have)
+
+  # Check numeric vectors are just passed through
+  cvar     <- c("dem1" = -1, "dem2" = .3)
+  expected <- c("dem1" = -1, "dem2" = .3)
+  have     <- rcest:::cvar_vec_to_numeric(cvar)
+  expect_equal(expected, have)
+
+  # Check mixed vectors have non-initialized elements set to 0
+  # And initialized elements correctly set
+  cvar     <- c("dem1" = 1, "dem2",     "dem3" = 2)
+  expected <- c("dem1" = 1, "dem2" = 0, "dem3" = 2)
+  have     <- rcest:::cvar_vec_to_numeric(cvar)
+  expect_equal(expected, have)
+
+  # Check empty and null vectors return null vectors
+  # And initialized elements correctly set
+  cvar     <- c()
+  expected <- c()
+  have     <- rcest:::cvar_vec_to_numeric(cvar)
+  expect_equal(expected, have)
+
+  cvar     <- vector(mode = "numeric", length = 0)
+  expected <- c()
+  have     <- rcest:::cvar_vec_to_numeric(cvar)
+  expect_equal(expected, have)
+})
+
 
 # covar_sanitize
 test_that("correctly specified covar_sanitize returns sanitized covariates for estimation.", {

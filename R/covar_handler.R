@@ -131,6 +131,37 @@ check_ftypes_covars <- function(ftypes, ft_index, covars) {
   }
 }
 
+# Ensure cvar vecs have the correct form
+cvar_vec_to_numeric <- function(cvar) {
+  all_char <- is.character(cvar) & length(names(cvar)) == 0
+  mix_char <- is.character(cvar) & length(names(cvar)) != 0
+  is_empty <- length(cvar) == 0
+  # No need to do conversion on fully named numeric vectors
+  outvec <- cvar
+
+  if (is_empty) {
+    # Empty outvecs are made NULL types
+    outvec <- NULL
+  } else if (all_char) {
+    outvec <- rep(0, length(outvec))
+    names(outvec) <- cvar
+  } else if (mix_char) {
+    # Figure out which elements were unnamed
+    ncvar <- names(cvar)
+    nname <- which(ncvar == "")
+    ncvar[nname] <- cvar[nname]
+    # Replace elements that don't initialize with 0s
+    outvec <- cvar
+    outvec[nname] <- "0"
+    # And covert to numeric
+    outvec <- as.numeric(outvec)
+    names(outvec) <- ncvar
+  }
+
+  outvec
+}
+
+
 #' @title Covariate Sanitizer
 #'
 #' @description Make a simple covar initial list into a full covar initial list
