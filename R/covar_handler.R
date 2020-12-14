@@ -170,6 +170,63 @@ cvar_vec_to_list <- function(cvar, ft, ftypes) {
   out
 }
 
+# Ensure cvar lists are expanded to full lists for a given param type
+cvar_list_to_list <- function(clist, ft, ftypes) {
+  # The names of the parameters for this ftype
+  pnames     <- ftype_names(ft, ftypes)
+  out        <- vector(mode = "list", length = length(pnames))
+  names(out) <- pnames
+
+  # Which named parameters have been declared
+  in_names <- names(clist)
+  in_names <- in_names[in_names != ""]
+  ipnames  <- in_names %in% pnames
+
+  # Check we're not accepting bad names
+  if (!all(ipnames)) {
+    bad_names <- paste(in_names[!ipnames], collapse = ", ")
+    stop("Named pars '" %+% bad_names %+%
+         "', are not parameters for function '" %+% ftypes[[ft]])
+  }
+  # Check that too many parameters haven't been specified
+  if (length(clist) > length(pnames)) {
+    lcl <- length(clist)
+    lpn <- length(pnames)
+    stop(lcl %+% " parameters were specified for '" %+%
+         ftypes[[ft]] %+% "', this function only accepts " %+% lpn)
+  }
+
+  # If we have named parameters assign them
+  if (length(in_names) > 0) {
+    enames      <- in_names[ipnames]
+    out[enames] <- clist[enames]
+  }
+
+  # Figure out the remaining initial values to distribute
+  if (is.null(in_names)) {
+    r_pars <- clist
+  } else {
+    r_pars <- clist[which(names(clist) == "")]
+  }
+
+  i <- 0
+  # Go through any remaining list elements and assign them in order of pnames
+  for (p in seq_along(pnames)) {
+    if (is.null(out[[p]])) {
+      i <- i + 1
+      if (i <= length(r_pars)) {
+        if (!is.null(r_pars[[i]])) {
+          out[[p]] <- r_pars[[i]]
+        }
+      }
+    }
+  }
+
+  # Sanitize the list of covars
+  out <- lapply(out, cvar_vec_to_numeric)
+  out
+}
+
 #' @title Covariate Sanitizer
 #'
 #' @description Make a simple covar initial list into a full covar initial list

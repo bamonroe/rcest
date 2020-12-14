@@ -33,8 +33,6 @@ set_parser(ftype = "test_fun4",
            par_names = paste0("p", seq_len(3)),
            description = "This is a third test function with 1 parameter - exp")
 
-
-
 ##### Check All Sanitizers other the ftype_sanitize #####
 
 # covars are ftype like lists. The names of the toplevel elements are the names
@@ -97,6 +95,67 @@ test_that("vector cvars are turned into lists", {
   fname    <- "test_fun3"
   expected <- list("p1"   = c("dem1" = 2, "dem2" = 1))
   have     <- rcest:::cvar_vec_to_list(covars[[fname]], fname, ftypes)
+  expect_equal(expected, have)
+
+})
+
+test_that("list cvars are expanded and given names", {
+
+  ftypes   <- list("test_fun1" = "fun12",
+                   "test_fun2" = "fun21",
+                   "test_fun3" = "fun31",
+                   "test_fun4" = "fun41")
+
+  # Test that a fully named list is filled out and expanded
+  covars   <- list("test_fun1" = list("p1" = c("dem1", "dem2"),
+                                      "p2" = c("dem3", "dem4")))
+
+  ftype    <- "test_fun1"
+  expected <- list("p1" = c("dem1" = 0, "dem2" = 0),
+                   "p2" = c("dem3" = 0, "dem4" = 0))
+  have <- rcest:::cvar_list_to_list(covars[[ftype]], ftype, ftypes)
+  expect_equal(expected, have)
+
+  # Test that a partially named list is filled out and expanded
+  covars   <- list("test_fun4" = list("p1" = c("dem1", "dem2"),
+                                             c("dem3", "dem4"),
+                                             c("dem5", "dem6")
+                                             ))
+
+  ftype    <- "test_fun4"
+  expected <- list("p1" = c("dem1" = 0, "dem2" = 0),
+                   "p2" = c("dem3" = 0, "dem4" = 0),
+                   "p3" = c("dem5" = 0, "dem6" = 0))
+  have <- rcest:::cvar_list_to_list(covars[[ftype]], ftype, ftypes)
+
+  expect_equal(expected, have)
+
+  # Test that an initialized list is filled out and expanded
+  covars   <- list("test_fun4" = list(c("dem1" = 1.1, "dem2" = 2.2),
+                                      c(),
+                                      c("dem5" = 5.5, "dem6" = 6.6)
+                                      ))
+
+  ftype    <- "test_fun4"
+  expected <- list("p1" = c("dem1" = 1.1, "dem2" = 2.2),
+                   "p2" = c(),
+                   "p3" = c("dem5" = 5.5, "dem6" = 6.6))
+  have <- rcest:::cvar_list_to_list(covars[[ftype]], ftype, ftypes)
+
+  expect_equal(expected, have)
+
+  # Test that an out-of-order initialized list is filled out and expanded
+  covars   <- list("test_fun4" = list(c(),
+                                      c("dem5" = 5.5, "dem6" = 6.6),
+                                      "p1" = c("dem1" = 1.1, "dem2" = 2.2)
+                                      ))
+
+  ftype    <- "test_fun4"
+  expected <- list("p1" = c("dem1" = 1.1, "dem2" = 2.2),
+                   "p2" = c(),
+                   "p3" = c("dem5" = 5.5, "dem6" = 6.6))
+  have <- rcest:::cvar_list_to_list(covars[[ftype]], ftype, ftypes)
+
   expect_equal(expected, have)
 
 })
