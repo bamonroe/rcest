@@ -110,22 +110,11 @@ check_cvec_class <- function(cvec, amsg = "", fail = TRUE) {
   return(TRUE)
 }
 
-#' @title Covariate Sanitizer
-#'
-#' @description Make a simple covar initial list into a full covar initial list
-#'
-#' @param covars the simple covar list
-#' @param ftypes the ftypes of the full estimated model
-#' @return A covar list with every element initialized
-#' @export covar_sanitize
-covar_sanitize <- function(covars = list(), ftypes = list()) {
-  # Sanatize the ftypes
-  ftypes <- ftype_sanitize(ftypes = ftypes)
-  # The index of the base pars
-  ft_index <- ftype_index(ftypes = ftypes)
-
+check_ftypes_covars <- function(ftypes, ft_index, covars) {
+  # Make sure covars are lists
   if (!is.list(covars)) stop("'covars' needs to be a ftype list")
 
+  # Check that covars aren't specified for non-parameters
   for (fn in names(ft_index)) {
     if ((ft_index[[fn]][1] == 0) & (fn %in% names(covars))) {
       stop(paste0("ftype '", fn, "' is in the covars, but the '",
@@ -140,6 +129,24 @@ covar_sanitize <- function(covars = list(), ftypes = list()) {
     msg <- paste0("ftypes ", not_in, " are in covars but not in ftypes.")
     stop(msg)
   }
+}
+
+#' @title Covariate Sanitizer
+#'
+#' @description Make a simple covar initial list into a full covar initial list
+#'
+#' @param covars the simple covar list
+#' @param ftypes the ftypes of the full estimated model
+#' @return A covar list with every element initialized
+#' @export covar_sanitize
+covar_sanitize <- function(covars = list(), ftypes = list()) {
+  # Sanatize the ftypes
+  ftypes <- ftype_sanitize(ftypes = ftypes)
+  # The index of the base pars
+  ft_index <- ftype_index(ftypes = ftypes)
+
+  # Check that covar ftypes are in ftype list
+  check_ftypes_covars(ftypes, ft_index, covars)
 
   cvar_index <- ft_index
 
