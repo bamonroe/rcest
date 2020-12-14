@@ -78,6 +78,28 @@ test_that("vectors of cvars are turned into named numeric vectors", {
   expect_equal(expected, have)
 })
 
+test_that("vector cvars are turned into lists", {
+
+  ftypes   <- list("test_fun1" = "fun12",
+                   "test_fun3" = "fun31")
+
+  covars   <- list("test_fun1" = c("dem1",     "dem2"),
+                   "test_fun3" = c("dem1" = 2, "dem2" = 1))
+
+  # First test that a character vec cvar is turned into a list
+  fname    <- "test_fun1"
+  expected <- list("p1" = c("dem1" = 0, "dem2" = 0),
+                   "p2" = c("dem1" = 0, "dem2" = 0))
+  have     <- rcest:::cvar_vec_to_list(covars[[fname]], fname, ftypes)
+  expect_equal(expected, have)
+
+  # Next test that a numeric vec cvar is turned into a list
+  fname    <- "test_fun3"
+  expected <- list("p1"   = c("dem1" = 2, "dem2" = 1))
+  have     <- rcest:::cvar_vec_to_list(covars[[fname]], fname, ftypes)
+  expect_equal(expected, have)
+
+})
 
 # covar_sanitize
 test_that("correctly specified covar_sanitize returns sanitized covariates for estimation.", {

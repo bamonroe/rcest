@@ -161,6 +161,14 @@ cvar_vec_to_numeric <- function(cvar) {
   outvec
 }
 
+# Ensure cvar vecs are expanded to full lists for a given param type
+cvar_vec_to_list <- function(cvar, ft, ftypes) {
+  pnames <- ftype_names(ft, ftypes)
+  out    <- cvar_vec_to_numeric(cvar)
+  out    <- lapply(pnames, function(x) out)
+  names(out) <- pnames
+  out
+}
 
 #' @title Covariate Sanitizer
 #'
