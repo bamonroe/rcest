@@ -41,7 +41,7 @@ set_parser(ftype = "test_fun5",
            description = "This is a fifth test function, one that is meant to not have covars")
 
 
-##### Check All Sanitizers other the ftype_sanitize #####
+##### Check covars functions #####
 
 # covars are ftype like lists. The names of the toplevel elements are the names
 # of ftypes. The elements themselves are either lists where each element
