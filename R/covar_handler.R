@@ -1,99 +1,3 @@
-char_2_covar <- function(cvar, ci) {
-  ci <- length(ci)
-  if (ci > 1) {
-    val <- lapply(1:ci, function(i) {
-      val <- rep(0, length(cvar))
-      names(val) <- cvar
-      val
-    })
-  } else {
-    val <- rep(0, length(cvar))
-    names(val) <- cvar
-  }
-  val
-}
-
-num_2_covar <- function(cvar, ci) {
-  ci <- length(ci)
-  if (ci > 1) {
-    val <- lapply(1:ci, function(i) {
-      val <- rep(0, length(cvar))
-      names(val) <- cvar
-      val
-      cvar
-    })
-  } else {
-    val <- cvar
-  }
-  val
-}
-
-covar_vec_check_names <- function(cvec, amsg = "") {
-  # The 'c()' function will coerce a vector with mixed element types into
-  # a vector with a single type. This can lead to problems if users specify
-  # initial values for some covars and not others within a parameter
-
-  # Check the length of the names of each element
-  nvec <- names(cvec)
-  if (is.null(nvec[1])) {
-    nam_vec <- 0
-  } else if (!is.na(nvec[1])) {
-    nam_vec <- nchar(nvec)
-  } else {
-    nam_vec <- 0
-  }
-  if (any(nam_vec == 0) & (! all(nam_vec == 0))) {
-    with_name <- which(nam_vec > 0)
-    wout_name <- which(nam_vec == 0)
-
-    with_val  <- cvec[with_name]
-    with_name <- nvec[with_name]
-    wout_name <- cvec[wout_name]
-
-    with_val_s  <- paste("'", with_val,  "'",  sep = "", collapse = ", ")
-    with_name_s <- paste("'", with_name, "'",  sep = "", collapse = ", ")
-    wout_name_s <- paste("'", wout_name, "'",  sep = "", collapse = ", ")
-
-    do_does <- "do"
-    value_a_value1 <- "have values"
-    value_a_value2 <- "values"
-    name_names <- "Names"
-
-
-    if (length(with_name) == 1) {
-      value_a_value1 <- "has a value"
-      name_names <- "Name"
-    }
-
-    if (length(wout_name) == 1) {
-      do_does <- "does"
-      value_a_value2 <- "a value"
-    }
-
-    if (nchar(amsg) > 0) {
-      name_names <- paste0("In ", amsg, ", ", tolower(name_names))
-    }
-
-    msg <- paste0(name_names, " ", with_name_s, " ", value_a_value1, " ", with_val_s,
-                  " but ", wout_name_s, " ", do_does, " not have ", value_a_value2, ". ",
-                  "Either assign values to all names or to none."
-    )
-    stop(msg)
-  }
-}
-
-check_named_numeric <- function(cvec, amsg = "") {
-  if (all(is.numeric(cvec))) {
-    if (length(names(cvec)) == 0) {
-      if (nchar(amsg) > 0) {
-        amsg <- paste0("In ", amsg, ", ")
-      }
-      msg <- paste0(amsg, "numeric vector in covars needs to be named")
-      stop(msg)
-    }
-  }
-}
-
 check_cvec_class <- function(cvec, amsg = "", fail = TRUE) {
   ccvec <- class(cvec)
   if ((! "NULL" %in% ccvec) & (!all(ccvec %in% c("character", "numeric")))) {
@@ -236,7 +140,7 @@ cvar_list_to_list <- function(clist, ft, ftypes) {
 #' @return A covar list with every element initialized
 #' @export covar_sanitize
 covar_sanitize <- function(covars = list(), ftypes = list()) {
-  # Sanatize the ftypes
+  # Sanitize the ftypes
   ftypes <- ftype_sanitize(ftypes = ftypes)
   # The index of the base pars
   ft_index <- ftype_index(ftypes = ftypes)
@@ -244,47 +148,25 @@ covar_sanitize <- function(covars = list(), ftypes = list()) {
   # Check that covar ftypes are in ftype list
   check_ftypes_covars(ftypes, ft_index, covars)
 
-  cvar_index <- ft_index
-
-  for (fn in names(covars)) {
-    cvar <- covars[[fn]]
-    if ("list" %in% class(cvar)) {
-      if (length(cvar) < length(cvar_index[[fn]])) {
-        stop("In covars, you've set a list with fewer elements than parameters")
-      }
-      cvar_index[[fn]] <- lapply(seq_along(cvar), function(cv) {
-        cval <- cvar[[cv]]
-        # Check this covar vec
-        check_cvec_class(cval, fn, fail = TRUE)
-        covar_vec_check_names(cval, fn)
-        if (all(is.character(cval))) {
-          out <- char_2_covar(cval, cvar_index[[fn]][[cv]])
-        } else if (all(is.numeric(cval))) {
-          check_named_numeric(cval, fn)
-          out <- num_2_covar(cval, cvar_index[[fn]][[cv]])
-        } else {
-          out <- c()
-        }
-        out
-      })
-    } else if (all(is.character(cvar)) | all(is.numeric(cvar))) {
-      # Check this covar vec
-      covar_vec_check_names(cvar, fn)
-      if (all(is.character(cvar))) {
-        cval <- char_2_covar(cvar, cvar_index[[fn]])
-      } else {
-        check_named_numeric(cvar, fn)
-        cval <- num_2_covar(cvar, cvar_index[[fn]])
-      }
-      cvar_index[[fn]] <- cval
-    } else if (is.null(cvar)) {
-      cvar_index[[fn]] <- NULL
-      covars[[fn]] <- NULL
+  nftypes <- names(ftypes)
+  ncvars  <- names(covars)
+  covars  <- lapply(nftypes, function(ft) {
+    # Check if this ftypehas associated covars, and parse them if so
+    if (ft %in% ncvars) {
+      cv <- covars[[ft]]
     } else {
-      stop("'covars' are misspecified.")
+      cv <- vector(mode = "numeric", length = 0)
     }
-  }
-  cvar_index[names(covars)]
+    if (is.list(cv)) {
+      out <- cvar_list_to_list(cv, ft, ftypes)
+    } else if (is.vector(cv)) {
+      out <- cvar_vec_to_list(cv, ft, ftypes)
+    }
+    out
+  })
+  names(covars) <- nftypes
+
+  covars
 }
 
 #' @title Covar Index
@@ -298,11 +180,11 @@ covar_sanitize <- function(covars = list(), ftypes = list()) {
 covar_index <- function(covars = list(), ftypes = list()) {
   if (length(covars) == 0) return(list())
 
-  # Sanatize the ftypes
+  # Sanitize the ftypes
   ftypes <- ftype_sanitize(ftypes = ftypes)
   # The index of the base pars
   ft_index <- ftype_index(ftypes = ftypes)
-  # Sanatize the covars
+  # Sanitize the covars
   covars <- covar_sanitize(covars, ftypes)
 
   start_cvars <- max(unlist(ft_index))
@@ -350,11 +232,11 @@ covar_index <- function(covars = list(), ftypes = list()) {
 covar_names <- function(covars = list(), ftypes = list()) {
   if (length(covars) == 0) return(list())
 
-  # Sanatize the ftypes
+  # Sanitize the ftypes
   ftypes <- ftype_sanitize(ftypes = ftypes)
   # The index of the base pars
   ft_index <- ftype_index(ftypes = ftypes)
-  # Sanatize the covars
+  # Sanitize the covars
   covars <- covar_sanitize(covars, ftypes)
   # Make a copy of the covars to be filled with just names
   cnames <- covars
