@@ -99,14 +99,12 @@ test_that("vector cvars are turned into lists", {
 
 })
 
-test_that("list cvars are expanded and given names", {
+ftypes   <- list("test_fun1" = "fun12",
+                  "test_fun2" = "fun21",
+                  "test_fun3" = "fun31",
+                  "test_fun4" = "fun41")
 
-  ftypes   <- list("test_fun1" = "fun12",
-                   "test_fun2" = "fun21",
-                   "test_fun3" = "fun31",
-                   "test_fun4" = "fun41")
-
-  # Test that a fully named list is filled out and expanded
+test_that("a fully named list is filled out and expanded", {
   covars   <- list("test_fun1" = list("p1" = c("dem1", "dem2"),
                                       "p2" = c("dem3", "dem4")))
 
@@ -115,8 +113,9 @@ test_that("list cvars are expanded and given names", {
                    "p2" = c("dem3" = 0, "dem4" = 0))
   have <- rcest:::cvar_list_to_list(covars[[ftype]], ftype, ftypes)
   expect_equal(expected, have)
+})
 
-  # Test that a partially named list is filled out and expanded
+test_that("a partially named list is filled out and expanded", {
   covars   <- list("test_fun4" = list("p1" = c("dem1", "dem2"),
                                              c("dem3", "dem4"),
                                              c("dem5", "dem6")
@@ -129,8 +128,21 @@ test_that("list cvars are expanded and given names", {
   have <- rcest:::cvar_list_to_list(covars[[ftype]], ftype, ftypes)
 
   expect_equal(expected, have)
+})
 
-  # Test that an initialized list is filled out and expanded
+test_that("list with fewer parameters than expected is filled out", {
+  covars   <- list("test_fun4" = list(c("dem1")))
+
+  ftype    <- "test_fun4"
+  expected <- list("p1" = c("dem1" = 0),
+                   "p2" = c(),
+                   "p3" = c())
+  have <- rcest:::cvar_list_to_list(covars[[ftype]], ftype, ftypes)
+
+  expect_equal(expected, have)
+})
+
+test_that("an initialized list is filled out and expanded", {
   covars   <- list("test_fun4" = list(c("dem1" = 1.1, "dem2" = 2.2),
                                       c(),
                                       c("dem5" = 5.5, "dem6" = 6.6)
@@ -143,8 +155,9 @@ test_that("list cvars are expanded and given names", {
   have <- rcest:::cvar_list_to_list(covars[[ftype]], ftype, ftypes)
 
   expect_equal(expected, have)
+})
 
-  # Test that an out-of-order initialized list is filled out and expanded
+test_that("an out-of-order initialized list is filled out and expanded", {
   covars   <- list("test_fun4" = list(c(),
                                       c("dem5" = 5.5, "dem6" = 6.6),
                                       "p1" = c("dem1" = 1.1, "dem2" = 2.2)
