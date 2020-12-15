@@ -42,6 +42,7 @@ test_that("ftype_names returns the names of the ftype", {
   expect_setequal(ftype_names("test_fun1", ftypes), c("p1", "p2"))
 })
 
+
 test_that("ftype_sanitize sanatizes the ftype list", {
   avail_ftypes <- c("test_fun1", "test_fun2")
   ftypes <- list(test_fun1 = "fun11")

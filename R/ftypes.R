@@ -8,6 +8,27 @@ ftype_names <- function(ft, ftypes) {
   par_names
 }
 
+#' Sanitize the ftypes
+#'
+#' @description Generate a new ftype list, that replaces ftypes with default
+#' when empty, and with the first name when not.
+#'
+#' @param ftypes list of function types
+#' @export ftype_sanitize
+ftype_sanitize <- function(ftypes = list()) {
+  function_types <- ls(envir = top_env$parser_env)
+  for (ft in function_types) {
+    if (ft %in% names(ftypes)) {
+      fn <- ftypes[[ft]]
+    } else {
+      fn <- top_env$parser_env[[ft]]$fdefault
+    }
+    fetched      <- get_parser(ft, fn)
+    ftypes[[ft]] <- fetched$fname
+  }
+  return(ftypes)
+}
+
 #' Main parameter index for different fun types
 #'
 #' @param ftypes list of ufun, pfun, sfun, tfun, dfun
@@ -45,8 +66,6 @@ ftype_index <- function(ftypes) {
 
   return(index)
 }
-
-
 
 #' @title Set ftype parser
 #'
