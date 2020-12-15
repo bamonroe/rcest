@@ -1,38 +1,50 @@
-check_cvec_class <- function(cvec, amsg = "", fail = TRUE) {
-  ccvec <- class(cvec)
-  if ((! "NULL" %in% ccvec) & (!all(ccvec %in% c("character", "numeric")))) {
-    msg <- "covar vectors need to be numeric or character, nothing else"
-    if (nchar(amsg) > 0) {
-      msg <- paste0("In ", amsg, ", ", msg)
-    }
-    if (fail) {
-      stop(msg)
-    } else {
-      return(FALSE)
-    }
-  }
-  return(TRUE)
-}
+# Error checks for covar_sanitize
+check_covar_sanitizer <- function(ftypes, ft_index, covars) {
 
-check_ftypes_covars <- function(ftypes, ft_index, covars) {
-  # Make sure covars are lists
-  if (!is.list(covars)) stop("'covars' needs to be a ftype list")
+  ncvars  <- names(covars)
+  nftypes <- names(ftypes)
 
-  # Check that covars aren't specified for non-parameters
-  for (fn in names(ft_index)) {
-    if ((ft_index[[fn]][1] == 0) & (fn %in% names(covars))) {
-      stop(paste0("ftype '", fn, "' is in the covars, but the '",
-                  ftypes[[fn]], "' function doesn't have any parameters."))
-    }
-  }
+  # Check that 'covars' is a list
+  if (class(covars) != "list") stop("'covars' needs to be a ftype list")
 
-  # Check that covar ftypes are in ftype list
-  if (! all(names(covars) %in% names(ftypes))) {
-    not_in <- paste("'", names(covars)[! names(covars) %in% names(ftypes)], "'",
+  # Check that every element of covars is named
+  if ("" %in% ncvars) stop("Every element in 'covars' must be named for an ftype")
+
+  # Check that all covar ftypes are in ftype list
+  if (! all(ncvars %in% nftypes)) {
+    not_in <- paste("'", ncvars[! ncvars %in% nftypes], "'",
                     sep = "", collapse = ", ")
-    msg <- paste0("ftypes ", not_in, " are in covars but not in ftypes.")
+    msg <- "ftypes " %+% not_in %+% " are in covars but not in ftypes"
     stop(msg)
   }
+
+  # Check that every element of covars is a list or numeric/character vector
+  # and if a list, check that every element of that list is a NULL, or numeric/character vector
+  for (ft in ncvars) {
+    cv <- covars[[ft]]
+    class_cv <- class(cv)
+
+    check0 <- class_cv %in% c("character", "list")
+    check1 <- ((class_cv == "numeric") & length(names(cv)) == length(cv))
+    check  <- check0 | check1
+
+    if (!check) {
+      msg <- "The covar for ftype '" %+% ft %+% "' is not a list, " %+%
+             "or named numeric vector or character vector"
+      stop(msg)
+    } else if (class_cv == "list") {
+      i <- 0
+      for (ele in cv) {
+        i <- i + 1
+        if (! class(ele) %in% c("character", "numeric", "NULL")) {
+          msg <- "Element " %+% i %+% " for covar ftype '" %+% ft %+%
+                  "' is not NULL, or a numeric or character vector"
+          stop(msg)
+        }
+      }
+    }
+  }
+
 }
 
 # Ensure cvar vecs have the correct form
@@ -126,6 +138,12 @@ cvar_list_to_list <- function(clist, ft, ftypes) {
     }
   }
 
+  if (length(r_pars) > i) {
+    msg <- "You've specified more parameters in the covars for ftype '" %+% ft %+%
+           "' than there are parameters for that ftype."
+    warning(msg)
+  }
+
   # Sanitize the list of covars
   out <- lapply(out, cvar_vec_to_numeric)
   out
@@ -146,7 +164,7 @@ covar_sanitize <- function(covars = list(), ftypes = list()) {
   ft_index <- ftype_index(ftypes = ftypes)
 
   # Check that covar ftypes are in ftype list
-  check_ftypes_covars(ftypes, ft_index, covars)
+  check_covar_sanitizer(ftypes, ft_index, covars)
 
   nftypes <- names(ftypes)
   ncvars  <- names(covars)

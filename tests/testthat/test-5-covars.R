@@ -182,7 +182,6 @@ test_that("an out-of-order initialized list is filled out and expanded", {
 
 # covar_sanitize
 test_that("correctly specified covar_sanitize returns sanitized covariates for estimation.", {
-
     # While complex, this is a supported covar initialization
     covars   <- list("test_fun1" = "dem1",
                      "test_fun2" = list(c("dem1" = 3)),
@@ -202,9 +201,62 @@ test_that("correctly specified covar_sanitize returns sanitized covariates for e
                                         "q2" = c())
     )
 
-    have <- covar_sanitize(covars = covars)
+    ftypes <- list(test_fun1 = "fun12",
+                   test_fun2 = "fun21",
+                   test_fun3 = "fun31",
+                   test_fun4 = "fun41",
+                   test_fun5 = "fun51")
+
+    have <- covar_sanitize(covars = covars, ftypes = ftypes)
     # Only "test_fun1" is in the covars
     expect_equal(have, expected)
+})
 
+test_that("covar_sanitize fails when covars isn't a list", {
+    # Check that non-lists fail
+    covars <- data.frame()
+    expect_error(covar_sanitize(covars), "'covars' needs to be a ftype list")
+    covars <- vector("numeric", 12)
+    expect_error(covar_sanitize(covars), "'covars' needs to be a ftype list")
+    covars <- c()
+    expect_error(covar_sanitize(covars), "'covars' needs to be a ftype list")
+})
 
+test_that("covar_sanitize fails an element of covars is unnamed", {
+    covars <- list(test_fun1 = "dem1",  "dem2")
+    # Check that non-lists fail
+    msg <- "Every element in 'covars' must be named for an ftype"
+    expect_error(covar_sanitize(covars, ftypes), msg)
+})
+
+test_that("covar_sanitize fails an ftype is in covars and not in ftypes", {
+    ftypes <- list(test_fun1 = "fun12", test_fun2 = "fun21")
+    covars <- list(test_fun1 = "dem1",  test_fun0 = "dem2")
+    # Check that non-lists fail
+    msg <- "ftypes 'test_fun0' are in covars but not in ftypes"
+    expect_error(covar_sanitize(covars, ftypes), msg)
+})
+
+test_that("covar_sanitize fails when a covar isn't a character/numeric vector or a list", {
+    ftypes <- list(test_fun1 = "fun12", test_fun2 = "fun21")
+    covars <- list(test_fun1 = c(1),       test_fun2 = "dem2")
+    # Check that non-lists fail
+    msg <- paste0("The covar for ftype 'test_fun1' is not a list,",
+                  " or named numeric vector or character vector")
+    expect_error(covar_sanitize(covars, ftypes), msg)
+
+    covars <- list(test_fun1 = T,       test_fun2 = "dem2")
+    # Check that non-lists fail
+    msg <- paste0("The covar for ftype 'test_fun1' is not a list,",
+                  " or named numeric vector or character vector")
+    expect_error(covar_sanitize(covars, ftypes), msg)
+})
+
+test_that("covar_sanitize fails when a covar is a list but it's elements are proper vectors", {
+    ftypes <- list(test_fun1 = "fun12", test_fun2 = "fun21")
+    covars <- list(test_fun1 = list(p1 = T), test_fun2 = "dem2")
+    # Check that elements are the right types
+    msg <- paste0("Element 1 for covar ftype 'test_fun1' is not NULL, ",
+                  "or a numeric or character vector")
+    expect_error(covar_sanitize(covars, ftypes), msg)
 })
