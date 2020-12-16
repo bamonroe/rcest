@@ -196,6 +196,7 @@ covar_sanitize <- function(covars = list(), ftypes = list()) {
 #' @return A covar list with every element initialized
 #' @export covar_index
 covar_index <- function(covars = list(), ftypes = list()) {
+  # Quickly return if we can
   if (length(covars) == 0) return(list())
 
   # Sanitize the ftypes
@@ -204,39 +205,28 @@ covar_index <- function(covars = list(), ftypes = list()) {
   ft_index <- ftype_index(ftypes = ftypes)
   # Sanitize the covars
   covars <- covar_sanitize(covars, ftypes)
+  out    <- covars
 
   start_cvars <- max(unlist(ft_index))
-  index <- covars
-
-  cvi <- seq_along(unlist(covars)) + start_cvars
+  cvi         <- seq_along(unlist(covars)) + start_cvars
 
   count <- 1
   # Loop through each covar ftype
-  for (cn in names(covars)) {
-    cvar <- covars[[cn]]
-    # If this ftype has multiple parameters (is a list), loop through each parameter
-    if (is.list(cvar)) {
-      for (i in seq_along(cvar)) {
-        # Get this parameter, so we can know how many covars were attached to it.
-        cvar_i <- cvar[[i]]
-        lcvi <- length(cvar_i)
-        if (lcvi > 0) {
-          # Get the cv index for the number of covars for this parameter
-          index[[cn]][[i]] <- cvi[count:(count + lcvi - 1)]
-          count <- count + lcvi
-        }
+  for (ft in names(covars)) {
+    cvar <- covars[[ft]]
+    for (i in seq_along(cvar)) {
+      # Get this parameter, so we can know how many covars were attached to it.
+      cvar_i <- cvar[[i]]
+      lcvi <- length(cvar_i)
+      if (lcvi > 0) {
+        # Get the cv index for the number of covars for this parameter
+        out[[ft]][[i]] <- cvi[count:(count + lcvi - 1)]
+        count <- count + lcvi
       }
-    } else {
-        lcvi <- length(cvar)
-        if (lcvi > 0) {
-          # Get the cv index for the number of covars for this parameter
-          index[[cn]] <- cvi[count:(count + lcvi - 1)]
-          count <- count + lcvi
-        }
     }
   }
 
-  index[names(covars)]
+  out
 }
 
 #' @title Covar Names

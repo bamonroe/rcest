@@ -262,7 +262,6 @@ test_that("covar_sanitize fails when a covar is a list but it's elements are pro
 })
 
 # covar_index
-
 test_that("covar_index returns right index with correctly specified covars", {
     ftypes <- list(test_fun1 = "fun12", test_fun2 = "fun21")
     covars <- list(test_fun1 = list(p1 = c("dem1", "dem2")),
@@ -272,6 +271,12 @@ test_that("covar_index returns right index with correctly specified covars", {
                    test_fun2 = list(p1 = c(7), par2 = c(8))
     )
 
+    have <- covar_index(covars, ftypes)
+    expect_equal(have, expect)
+
+    ftypes <- list(test_fun3 = "fun31")
+    covars <- list(test_fun3 = "dem2")
+    expect <- list(test_fun3 = list(p1 = 2))
     have <- covar_index(covars, ftypes)
     expect_equal(have, expect)
 
