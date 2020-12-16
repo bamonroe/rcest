@@ -44,7 +44,7 @@ test_that("ftype_names returns the names of the ftype", {
 
 
 test_that("ftype_sanitize sanatizes the ftype list", {
-  avail_ftypes <- c("test_fun1", "test_fun2")
+  avail_ftypes <- c("test_fun1")
   ftypes <- list(test_fun1 = "fun11")
 
   sftype <- ftype_sanitize(ftypes)

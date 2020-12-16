@@ -17,15 +17,22 @@ ftype_names <- function(ft, ftypes) {
 #' @export ftype_sanitize
 ftype_sanitize <- function(ftypes = list()) {
   function_types <- ls(envir = top_env$parser_env)
-  for (ft in function_types) {
-    if (ft %in% names(ftypes)) {
-      fn <- ftypes[[ft]]
-    } else {
-      fn <- top_env$parser_env[[ft]]$fdefault
-    }
+  nftypes        <- names(ftypes)
+
+  if (! all(nftypes %in% function_types)) {
+    nft <- nftypes[! nftypes %in% function_types]
+    nft <- paste(nft, collapse = ", ")
+    msg <- "ftypes '" %+% nft %+%
+      "' are in the ftype list, but not in the environment, did you forget to set them?"
+    stop(msg)
+  }
+
+  for (ft in nftypes) {
+    fn <- ftypes[[ft]]
     fetched      <- get_parser(ft, fn)
     ftypes[[ft]] <- fetched$fname
   }
+
   return(ftypes)
 }
 

@@ -269,7 +269,8 @@ test_that("covar_index returns right index with correctly specified covars", {
                    test_fun2 = "dem2")
 
     expect <- list(test_fun1 = list(p1 = c(5, 6), p2 = c()),
-                   test_fun2 = list(p1 = c(7), par2 = c(8)))
+                   test_fun2 = list(p1 = c(7), par2 = c(8))
+    )
 
     have <- covar_index(covars, ftypes)
     expect_equal(have, expect)
