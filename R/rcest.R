@@ -68,7 +68,6 @@ rcest <- function(inst,  lfun,
 #' @param lfun the user supplied function to maximize
 #' @param wrap_opts the wrapped options
 #' @param sum_res Does the function need to be summed?
-#' @param ... named variables passed directly to the likelihood function
 #' @export lfun_wrap
 lfun_wrap <- function(par, lfun, wrap_opts, sum_res = TRUE) {
   # Switch major parameters to a matrix
@@ -107,12 +106,10 @@ lfun_return <- function(pmat, lfun, wrap_opts) {
 pmat_adjust <- function(pmat, wrap_opts) {
 
   inst       <- wrap_opts$inst
-  ftypes     <- wrap_opts$ftypes
   ft_index   <- wrap_opts$ft_index
   covars     <- wrap_opts$covars
   cv_index   <- wrap_opts$cv_index
   transforms <- wrap_opts$made_transforms
-  dot_args   <- wrap_opts$dot_args
 
   # Adjust the pmat for the covars
   for (ft in names(covars)) {
@@ -120,28 +117,25 @@ pmat_adjust <- function(pmat, wrap_opts) {
     fi  <- ft_index[[ft]]
     if (fi[1] == 0) next
     # Covar bits for this ftype
-    cvft <- covars[[ft]]
-    cf   <- cv_index[[ft]]
-    ilcf <- is.list(cf)
+    clist <- covars[[ft]]
+    cvar_index <- cv_index[[ft]]
     # Go through each parameter for function type ft
     for (i in seq_along(fi)) {
       # The index value for base parater i for function type ft
-      bi <- fi[i]
-      if (ilcf) {
-        ci <- cf[[i]]
-        cn <- names(cvft[[i]])
-      } else {
-        ci <- cf
-        cn <- names(cvft)
-      }
-
+      bpar_i <- fi[i]
+      # The index values for the cvars for base par 'i'
+      cvar_i <- cvar_index[[i]]
       # If this base parameter doesn't have covars, move on
-      if (is.null(ci)) next
-      if (length(cn) > 1) {
-        pmat[, bi] <- pmat[, bi] + rowSums(pmat[, ci] * inst[, cn])
-      } else {
-        pmat[, bi] <- pmat[, bi] + pmat[, ci] * inst[, cn]
-      }
+      if (is.null(cvar_i)) next
+      # The names of the covaritates for the base par
+      cn <- names(clist[[i]])
+
+      # If we've got multiple dems, we need to rowSum, but if not, do nothing
+      if (length(cvar_i) > 1) f <- rowSums
+      else f <- c
+
+      # Adjsut
+      pmat[, bpar_i] <- pmat[, bpar_i] + f(pmat[, cvar_i] * inst[, cn])
     }
   }
 
