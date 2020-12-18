@@ -9,7 +9,7 @@ make_parsed(res, covmat)
 \arguments{
 \item{res}{the results of a rcest optimization}
 
-\item{covmat}{the covariance matrix given by calc_hessian}
+\item{covmat}{the covariance matrix given by calc_covmat}
 }
 \description{
 Parse results to give familita looking output

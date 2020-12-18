@@ -18,8 +18,6 @@ lfun_wrap(par, lfun, wrap_opts, sum_res = TRUE)
 \item{wrap_opts}{the wrapped options}
 
 \item{sum_res}{Does the function need to be summed?}
-
-\item{...}{named variables passed directly to the likelihood function}
 }
 \description{
 Top level handling of generic likelihood functions

@@ -1,7 +1,7 @@
 #' @title Maximize a function using ftypes
 #'
-#' @description This function takes an data.frame (inst) a objective function
-#' (lfun), and a method and returns the value of the method's function,
+#' @description This function takes a data.frame (inst) a objective function
+#' (lfun), and a method, and returns the value of the method's function,
 #' typically the parameters that maximize the function. Most usefully employed
 #' to subsequently estimate a covariance matrix.
 #'
