@@ -267,3 +267,41 @@ covar_names <- function(covars = list(), ftypes = list()) {
   }
   cnames[names(covars)]
 }
+
+#' @title Adjust covariates for transforms
+#'
+#' @param ftypes the list of function types
+#' @param init the initial parameters of each ftype
+#' @param covars the covariate list for each ftypes
+#' @param transforms the ftype list of transforms
+#' @param ... named variables passed directly to the likelihood function
+#' @export mkcovars
+mkcovars <- function(ftypes, init = list(), covars = list(), transforms = list()) {
+  # Sanatize the initial values
+  init <- init_sanitize(ftypes = ftypes, init = init)
+  # Sanatize the covariates
+  covars <- covar_sanitize(covars = covars, ftypes = ftypes)
+  # Sanatize the transforms
+  transforms <- trans_make(ftypes = ftypes, transforms = transforms)
+  covars_out <- lapply(names(covars), function(ft) {
+    # Get the covariates for this ftype
+    ct <- covars[[ft]]
+    if (length(ct) == 0) return()
+    # Get the base parameters for this ftype
+    ii <- init[[ft]]
+
+    cout <- lapply(seq_len(length(ii)), function(fi) {
+      cf <- ct[[fi]]
+      tr <- transforms[[ft]][[fi]]
+      val <- sapply(seq_len(length(cf)), function(ci) {
+        tr$gi(ii[fi] + cf[ci]) - tr$gi(ii[fi])
+      })
+      names(val) <- names(cf)
+      val
+    })
+    names(cout) <- names(ct)
+    cout
+  })
+  names(covars_out) <- names(covars)
+  covars_out
+}
