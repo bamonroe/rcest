@@ -66,8 +66,8 @@ wrap_opts <- get_wrap_opts(inst       = inst,
 
 pvec <- c(unlist(wrap_opts$made_init), unlist(wrap_opts$made_covars))
 
-test_that("pmat_adjust produces a correctly adjusted pmat when correctly called.", {
+test_that("pvec_adjust produces a correctly adjusted pmat when correctly called.", {
   # Adjust for covariates and transforms
-  expect_equal(pmat_adjust(pvec, wrap_opts), pmat_res)
+  expect_equal(pvec_adjust(pvec, wrap_opts), pmat_res)
 
 })
