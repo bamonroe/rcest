@@ -17,7 +17,7 @@ set_transform <- function(name, g, gi, gp = NULL) {
 
   if (is.null(gp)) {
     gp <- function(x) {
-      numDeriv::grad(func = g, x = x)
+      grad(fn = g, x = x)
     }
   }
 

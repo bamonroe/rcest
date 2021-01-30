@@ -99,21 +99,6 @@ test_that("the jacobian of a multi-input/output function is properly calculated"
                byrow = T, nrow = 3)
   expect_equal(j, j0)
 
-  x <- round(runif(2), 4)
-  f <- function(x) {
-    y <- vector("numeric", 3)
-    y[1] <- 1 + x[1] ^2 + 1 * x[2]^3
-    y[2] <- 1 + x[1] ^3 + 2 * x[2]^3
-    y[3] <- 1 + x[1] ^4 + 3 * x[2]^3
-    y
-  }
-  j <- jacobian(f, x)
-  j0 <- matrix(c(1 * 2 * x[1],   1 * 3 * x[2]^2,
-                 1 * 3 * x[1]^2, 2 * 3 * x[2]^2,
-                 1 * 4 * x[1]^3, 3 * 3 * x[2]^2),
-               byrow = T, nrow = 3)
-  expect_equal(j, j0)
-
 })
 
 
@@ -122,38 +107,38 @@ test_that("the hessian of a function is properly calculated", {
 
   # First derivitive of exp is exp, so easy to test
   f <- function(x) exp(x)
-  h <- hess(f, x)
+  h <- hessian(f, x)
   expect_equal(h, f(x))
 
   # First derivitive of a linear function is just the coefficient
   f <- function(x) 2 + 3 * x
-  h <- hess(f, x)
+  h <- hessian(f, x)
   expect_equal(h, 0)
 
   # First derivitive of a quadratic function is a little more complicated
   f <- function(x) 2 + 3 * x ^2
-  h <- hess(f, x)
+  h <- hessian(f, x)
   expect_equal(h, 6)
 
   # Multi-parameter function
   x <- c(1, 2)
 
   f <- function(x) 2 + 3 * x[1]^2 + 2 * x[2]
-  h <- hess(f, x)
+  h <- hessian(f, x)
   h0 <- matrix(c(6, 0,
                  0, 0),
                byrow = T, nrow = 2)
   expect_equal(h, h0)
 
   f <- function(x) 2 + 3 * x[1]^2 + 2 * x[2]^3
-  h <- hess(f, x)
+  h <- hessian(f, x)
   h0 <- matrix(c(6, 0,
                  0, 12 * x[2]),
                byrow = T, nrow = 2)
   expect_equal(h, h0)
 
   f <- function(x) 2 + 3 * x[1]^2 + 2 * x[2]^3 + 4 * x[1]^4 * x[2]^2
-  h <- hess(f, x)
+  h <- hessian(f, x)
   h0 <- matrix(c(48 * x[1]^2 * x[2]^2 + 6, 32 * x[1]^3 * x[2],
                  32 * x[1]^3 * x[2],       8 * x[1]^4 + 12 * x[2]),
                byrow = T, nrow = 2)

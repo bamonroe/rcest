@@ -12,8 +12,8 @@ The delta methods were derived because the nlWaldtest package didn't allow for a
 - [x] Create API to allow users to add any optimizer
 	- Base-R optimizers are pre-built into the package, so work can begin out of the box.
 - [x] Create API to allow users to provide arbitrary parameter transformations.
-	- "none", and "exp" transforms are pre-built for non-constrained and positive-constrained parameters.
+	- "none", "exp", and "logit" transforms are pre-built for non-constrained, positive-constrained, and 0-1 constrained parameters.
 - [x] Provide Delta Method functions for arbitrary parameter transformations.
 - [x] Clean way of correcting covariance matrix for clusters in the data.
 - [x] Minimize Dependencies
-	- Currently only numDeriv as a dependency
+	- Currently zero dependencies.

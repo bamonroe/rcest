@@ -13,7 +13,7 @@ delta_var(g, mu, sigma, gp = NULL, ...)
 
 \item{sigma}{covariance matrix of parameters used to derive statistic}
 
-\item{gp}{optional gradient function of g, otherwise numDeriv is used}
+\item{gp}{optional gradient function of g, otherwise it is calculated numerically}
 
 \item{...}{aditional arguments to g function}
 }

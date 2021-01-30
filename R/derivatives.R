@@ -1,22 +1,33 @@
 deriv_wrap <- function(deriv_type, par, lfun, wrap_opts, ...) {
-  deriv_prov <- getOption("rcest_deriv", default = "numDeriv")
+  deriv_prov <- getOption("rcest_deriv", default = "rcest")
+
   if (deriv_type == "grad") {
-    if (deriv_prov == "numDeriv")    deriv_fun <- numDeriv::grad
-    else if (deriv_prov == "pracma") deriv_fun <- pracma::grad
+    if      (deriv_prov == "rcest")    deriv_fun <- rcest::grad
+    else if (deriv_prov == "numDeriv") deriv_fun <- numDeriv::grad
+    else if (deriv_prov == "pracma")   deriv_fun <- pracma::grad
     sum_res <- TRUE
   } else if (deriv_type == "hessian") {
-    if (deriv_prov == "numDeriv")    deriv_fun <- numDeriv::hessian
-    else if (deriv_prov == "pracma") deriv_fun <- pracma::hessian
+    if      (deriv_prov == "rcest")    deriv_fun <- rcest::hessian
+    else if (deriv_prov == "numDeriv") deriv_fun <- numDeriv::hessian
+    else if (deriv_prov == "pracma")   deriv_fun <- pracma::hessian
     sum_res <- TRUE
   } else if (deriv_type == "jacobian") {
-    if (deriv_prov == "numDeriv")    deriv_fun <- numDeriv::jacobian
-    else if (deriv_prov == "pracma") deriv_fun <- pracma::jacobian
+    if      (deriv_prov == "numDeriv") deriv_fun <- rcest::jacobian
+    else if (deriv_prov == "numDeriv") deriv_fun <- numDeriv::jacobian
+    else if (deriv_prov == "pracma")   deriv_fun <- pracma::jacobian
     sum_res <- FALSE
   } else {
     stop(paste0("'", deriv_type, "' was passed as a deriv type and this doesn't make sense."))
   }
 
-  if (deriv_prov == "numDeriv") {
+  if (deriv_prov == "rcest") {
+    deriv_out <- deriv_fun(fn         = lfun_wrap,
+                           x          = par,
+                           lfun       = lfun,
+                           wrap_opts  = wrap_opts,
+                           sum_res    = sum_res,
+                           ...)
+  } else if (deriv_prov == "numDeriv") {
     deriv_out <- deriv_fun(func        = lfun_wrap,
                            x           = par,
                            method      = "Richardson",

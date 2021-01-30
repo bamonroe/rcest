@@ -15,9 +15,9 @@ delta_cov(g1, g2, mu, sigma, gp1 = NULL, gp2 = NULL, ...)
 
 \item{sigma}{covariance matrix of parameters used to derive statistic}
 
-\item{gp1}{optional gradient function of g, otherwise numDeriv is used}
+\item{gp1}{optional gradient function of g, otherwise it is calculated numerically}
 
-\item{gp2}{optional gradient function of g, otherwise numDeriv is used}
+\item{gp2}{optional gradient function of g, otherwise it is calculated numerically}
 
 \item{...}{aditional arguments to g functions}
 }

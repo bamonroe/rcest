@@ -4,15 +4,15 @@
 #' @param g2 function to transform parameters
 #' @param mu vector of parameters used to derive statistic
 #' @param sigma covariance matrix of parameters used to derive statistic
-#' @param gp1 optional gradient function of g, otherwise numDeriv is used
-#' @param gp2 optional gradient function of g, otherwise numDeriv is used
+#' @param gp1 optional gradient function of g, otherwise it is calculated numerically
+#' @param gp2 optional gradient function of g, otherwise it is calculated numerically
 #' @param ... aditional arguments to g functions
 #' @export delta_cov
 delta_cov <- function(g1, g2, mu, sigma, gp1 = NULL, gp2 = NULL, ...) {
 
   if (is.null(gp1)) {
-    gp1 <- numDeriv::grad(func = g1, x = mu, ...)
-    gp2 <- numDeriv::grad(func = g2, x = mu, ...)
+    gp1 <- grad(fn = g1, x = mu, ...)
+    gp2 <- grad(fn = g2, x = mu, ...)
   } else {
     gp1 <- gp1(mu)
     gp2 <- gp2(mu)
@@ -40,12 +40,12 @@ delta_cov <- function(g1, g2, mu, sigma, gp1 = NULL, gp2 = NULL, ...) {
 #' @param g function to transform parameters
 #' @param mu vector of parameters used to derive statistic
 #' @param sigma covariance matrix of parameters used to derive statistic
-#' @param gp optional gradient function of g, otherwise numDeriv is used
+#' @param gp optional gradient function of g, otherwise it is calculated numerically
 #' @param ... aditional arguments to g function
 #' @export delta_var
 delta_var <- function(g, mu, sigma, gp = NULL, ...) {
   if (is.null(gp)) {
-    gp <- numDeriv::grad(func = g, x = mu, ...)
+    gp <- grad(fn = g, x = mu, ...)
   } else {
     gp <- gp(mu)
   }

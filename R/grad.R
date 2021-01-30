@@ -82,8 +82,8 @@ jacobian <- function(fn, x, step = .Machine$double.eps ^ (1 / 4), ...) {
 #' @param step the size of the step used for the delta. Can be a vector where
 #' each element matches to a corresponding x
 #' @param ... named variables passed directly to the function
-#' @export hess
-hess <- function(fn, x, step = .Machine$double.eps ^ (1 / 4), ...) {
+#' @export hessian
+hessian <- function(fn, x, step = .Machine$double.eps ^ (1 / 4), ...) {
   gwrap <- function(x, ...) {
     allow_multi_value <- FALSE
     grad(fn, x, step = step, ...)
