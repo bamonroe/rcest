@@ -66,6 +66,57 @@ test_that("the grad function fails when fn doeesn't return numeric output", {
 
 })
 
+test_that("the jacobian of a multi-input/output function is properly calculated", {
+  x <- c(3, 7)
+
+  f <- function(x) {
+    y <- vector("numeric", 3)
+    y[1] <- 1 + x[1] ^2 + 1 * x[2]^3
+    y[2] <- 1 + x[1] ^3 + 2 * x[2]^3
+    y[3] <- 1 + x[1] ^4 + 3 * x[2]^3
+    y
+  }
+  j <- jacobian(f, x)
+  j0 <- matrix(c(1 * 2 * x[1],   1 * 3 * x[2]^2,
+                 1 * 3 * x[1]^2, 2 * 3 * x[2]^2,
+                 1 * 4 * x[1]^3, 3 * 3 * x[2]^2),
+               byrow = T, nrow = 3)
+  expect_equal(j, j0)
+
+  # Make some random input
+  x <- rbinom(2, 10, .5)
+  f <- function(x) {
+    y <- vector("numeric", 3)
+    y[1] <- 1 + x[1] ^2 + 1 * x[2]^3
+    y[2] <- 1 + x[1] ^3 + 2 * x[2]^3
+    y[3] <- 1 + x[1] ^4 + 3 * x[2]^3
+    y
+  }
+  j <- jacobian(f, x)
+  j0 <- matrix(c(1 * 2 * x[1],   1 * 3 * x[2]^2,
+                 1 * 3 * x[1]^2, 2 * 3 * x[2]^2,
+                 1 * 4 * x[1]^3, 3 * 3 * x[2]^2),
+               byrow = T, nrow = 3)
+  expect_equal(j, j0)
+
+  x <- round(runif(2), 4)
+  f <- function(x) {
+    y <- vector("numeric", 3)
+    y[1] <- 1 + x[1] ^2 + 1 * x[2]^3
+    y[2] <- 1 + x[1] ^3 + 2 * x[2]^3
+    y[3] <- 1 + x[1] ^4 + 3 * x[2]^3
+    y
+  }
+  j <- jacobian(f, x)
+  j0 <- matrix(c(1 * 2 * x[1],   1 * 3 * x[2]^2,
+                 1 * 3 * x[1]^2, 2 * 3 * x[2]^2,
+                 1 * 4 * x[1]^3, 3 * 3 * x[2]^2),
+               byrow = T, nrow = 3)
+  expect_equal(j, j0)
+
+})
+
+
 test_that("the hessian of a function is properly calculated", {
   x <- c(1)
 
