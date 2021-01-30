@@ -54,6 +54,23 @@ grad <- function(fn, x, step = .Machine$double.eps ^ (1 / 3), ...) {
   out
 }
 
+#' @title Find the jacobian of a function
+#'
+#' @description Get the jacobian of a function using a 2-sided delta method. The
+#' jacobian is the gradient at every observation, so this function mainly provides a
+#' convienience wrapper around grad to allow non-scalar functions.
+#'
+#' @param fn the function being derived
+#' @param x the parameters at which the gradient is being calulated
+#' @param step the size of the step used for the delta. Can be a vector where
+#' each element matches to a corresponding x
+#' @param ... named variables passed directly to the function
+#' @export jacobian
+jacobian <- function(fn, x, step = .Machine$double.eps ^ (1 / 4), ...) {
+  allow_multi_value <- TRUE
+  grad(fn, x, step = step, ...)
+}
+
 #' @title Find the hessian of a function
 #'
 #' @description Get the hessian of a function using a 2-sided delta method. The
