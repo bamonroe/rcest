@@ -1,6 +1,10 @@
-grad_checker <- function(o) {
-  if (! is.numeric(o)) {
+grad_checker <- function(o, allow_multi_value) {
+  if (! all(is.numeric(o))) {
     stop("The function passed to 'grad' does a numeric value at the inital parameters")
+  }
+
+  if (! allow_multi_value & length(o) > 1) {
+    stop("The function passed to 'grad' does not return a scalar value. Maybe you need 'jacobian'?")
   }
 }
 
@@ -22,6 +26,11 @@ grad <- function(fn, x, step = .Machine$double.eps ^ (1 / 3), ...) {
   step <- yu - x
 
   gchecker <- T
+  if (exists("allow_multi_value", envir = parent.frame(), inherits = FALSE)) {
+    allow_multi_value <- get("allow_multi_value", envir = parent.frame(), inherits = FALSE)
+  } else {
+    allow_multi_value <- FALSE
+  }
 
   # There is scope to parallelize this function here if need be
   out <- lapply(seq_along(x), function(i) {
@@ -31,7 +40,7 @@ grad <- function(fn, x, step = .Machine$double.eps ^ (1 / 3), ...) {
     a    <- fn(y, ...)
 
     # Run the checker, but only once
-    if (gchecker) grad_checker(a)
+    if (gchecker) grad_checker(a, allow_multi_value)
     gchecker <- F
 
     y[i] <- yd[i]
@@ -58,6 +67,10 @@ grad <- function(fn, x, step = .Machine$double.eps ^ (1 / 3), ...) {
 #' @param ... named variables passed directly to the function
 #' @export hess
 hess <- function(fn, x, step = .Machine$double.eps ^ (1 / 4), ...) {
-  gwrap <- function(x, ...) grad(fn, x, step = step, ...)
+  gwrap <- function(x, ...) {
+    allow_multi_value <- FALSE
+    grad(fn, x, step = step, ...)
+  }
+  allow_multi_value <- TRUE
   grad(gwrap, x, step = step, ...)
 }
