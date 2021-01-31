@@ -26,6 +26,9 @@ grad <- function(fn, x, step = .Machine$double.eps ^ (1 / 3), ...) {
   step <- yu - x
 
   gchecker <- T
+  # Allow multi-valued objective functions only sometimes. When using grad
+  # directly, it isn't meant to allow non-scalar outputs, but with hessian or
+  # jacobian it is.
   if (exists("allow_multi_value", envir = parent.frame(), inherits = FALSE)) {
     allow_multi_value <- get("allow_multi_value", envir = parent.frame(), inherits = FALSE)
   } else {
