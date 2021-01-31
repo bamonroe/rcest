@@ -29,7 +29,6 @@ runonce_fn <- function(pars, lfun, wrap_opts, method, optopt) {
   list(estimates = pars, likelihood = out)
 }
 
-
 #' @title Set default environment options for rcest
 #'
 #' @description Since set_rcenv can clear the default environments, this
@@ -45,7 +44,9 @@ set_rcdefault <- function() {
   set_optimizer(method = c("SANN", "sann"),               type = "ml", fn = optim_fn)
   set_optimizer(method = c("Brent", "brent"),             type = "ml", fn = optim_fn)
   set_optimizer(method = c("L-BFGS-B", "l-bfgs-b"),       type = "ml", fn = optim_fn)
+  # Optimizers hand-implemented in this package
   set_optimizer(method = c("runonce", "RUN_ONCE"),        type = "ml", fn = runonce_fn)
+  set_optimizer(method = c("Newton-Rhapson", "NR", "nr"), type = "ml", fn = nr_opt)
 
   set_transform(name = "none",
                 g    = function(x) x,
