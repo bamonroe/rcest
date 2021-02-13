@@ -52,7 +52,6 @@ test_that("rcest returns the same results as glm for a logit", {
   optopt <- list(report = F, iterations = 10000)
   method <- "BFGS"
   # Do the estimation
-
   res    <- rcest(inst = inst, lfun = logit_like,
                   init = init, ftypes = ftypes,
                   covars = covars, method = method,

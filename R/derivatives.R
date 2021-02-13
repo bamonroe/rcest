@@ -12,7 +12,7 @@ deriv_wrap <- function(deriv_type, par, lfun, wrap_opts, ...) {
     else if (deriv_prov == "pracma")   deriv_fun <- pracma::hessian
     sum_res <- TRUE
   } else if (deriv_type == "jacobian") {
-    if      (deriv_prov == "numDeriv") deriv_fun <- rcest::jacobian
+    if      (deriv_prov == "rcest")    deriv_fun <- rcest::jacobian
     else if (deriv_prov == "numDeriv") deriv_fun <- numDeriv::jacobian
     else if (deriv_prov == "pracma")   deriv_fun <- pracma::jacobian
     sum_res <- FALSE

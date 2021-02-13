@@ -105,6 +105,7 @@ nr_opt <- function(pars, lfun, wrap_opts, method, optopt) {
             fn = rcest::lfun_wrap,
             optopt = optopt,
             sum_res = TRUE,
+            wrap_opts = wrap_opts,
             lfun = lfun)
 
   list(estimates = out$pars, likelihood = out$value)
