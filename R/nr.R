@@ -63,9 +63,9 @@ nr <- function(x, fn, optopt = list(), ...) {
       h  <- hessian(fn, x0, ...)
       fi <- solve(-h)
     }
-
+    p <- c(fi %*% g)
     # Calculate next step
-    x1 <- x0 + lambda * fi %*% g
+    x1 <- x0 + lambda * p
     l1 <- fn(x1, ...)
 
     xp <- x0
@@ -73,6 +73,7 @@ nr <- function(x, fn, optopt = list(), ...) {
       x0 <- x1
       l0 <- l1
       lambda <- lambda * optopt$lambda_scale
+      lambda <- if (lambda < 1) 1 else lambda
     } else {
       count  <- count - 1
       lambda <- lambda / optopt$lambda_scale
@@ -120,5 +121,9 @@ nr_opt <- function(pars, lfun, wrap_opts, method, optopt) {
             wrap_opts = wrap_opts,
             lfun = lfun)
 
-  list(estimates = out$par, likelihood = out$value)
+  list(estimates = out$par,
+       likelihood = out$value,
+       retcode = out$retcode,
+       grad = out$grad,
+       iterations = out$iterations)
 }
