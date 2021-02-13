@@ -34,6 +34,7 @@ nr <- function(x, fn, optopt = list(), ...) {
 
   # Initial values
   x0 <- x
+  xp <- NA
   l0 <- fn(x0, ...)
   lambda <- 1
   count  <- 0
@@ -43,8 +44,12 @@ nr <- function(x, fn, optopt = list(), ...) {
       ibreak <- T
       break
     }
+
+    # If we're adjusting lambda, we don't need to re-calculate g and h
+    x0p <- if (!is.finite(xp[1])) T else any(xp != x0)
+
     # Calculate the gradient
-    g  <- grad(fn, x0, ...)
+    if (x0p) g <- grad(fn, x0, ...)
     if (all(abs(g) < optopt$grad_break)) {
       gbreak <- T
       break
@@ -54,15 +59,22 @@ nr <- function(x, fn, optopt = list(), ...) {
 
     if (optopt$report) cat("Iteration:", count, ", fn:", l0, "\n")
 
-    h  <- hessian(fn, x0, ...)
-    x1 <- x0 + lambda * solve(-h) %*% g
+    if (x0p) {
+      h  <- hessian(fn, x0, ...)
+      fi <- solve(-h)
+    }
+
+    # Calculate next step
+    x1 <- x0 + lambda * fi %*% g
     l1 <- fn(x1, ...)
 
+    xp <- x0
     if (l1 > l0) {
       x0 <- x1
       l0 <- l1
       lambda <- lambda * optopt$lambda_scale
     } else {
+      count  <- count - 1
       lambda <- lambda / optopt$lambda_scale
     }
     if (lambda < optopt$lambda_break) {
@@ -108,5 +120,5 @@ nr_opt <- function(pars, lfun, wrap_opts, method, optopt) {
             wrap_opts = wrap_opts,
             lfun = lfun)
 
-  list(estimates = out$pars, likelihood = out$value)
+  list(estimates = out$par, likelihood = out$value)
 }
