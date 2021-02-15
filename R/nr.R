@@ -1,3 +1,31 @@
+nr_option_defaults <- function(optopt) {
+  if (! "grad_break" %in% names(optopt)) {
+    optopt$grad_break <- 1e-6
+  }
+  if (! "lambda_break" %in% names(optopt)) {
+    optopt$lambda_break <- 0.00001
+  }
+  if (! "lambda_upscale" %in% names(optopt)) {
+    optopt$lambda_upscale <- 1
+  }
+  if (! "lambda_downscale" %in% names(optopt)) {
+    optopt$lambda_downscale <- 2
+  }
+  if (! "negdef_scalar" %in% names(optopt)) {
+    optopt$negdef_scalar <- 10
+  }
+  if (! "iterations" %in% names(optopt)) {
+    optopt$iterations <- Inf
+  }
+  if (! "report" %in% names(optopt)) {
+    optopt$report <- F
+  }
+  if (! "trace" %in% names(optopt)) {
+    optopt$trace <- 0
+  }
+  optopt
+}
+
 # Try and force the hessian to negitive definite by adjusting until we have all
 # negitive eigen values
 hessian_negdef <- function(h, optopt) {
@@ -34,30 +62,8 @@ hessian_negdef <- function(h, optopt) {
 #' @export nr
 nr <- function(x, fn, optopt = list(), ...) {
 
-  if (! "grad_break" %in% names(optopt)) {
-    optopt$grad_break <- 1e-6
-  }
-  if (! "lambda_break" %in% names(optopt)) {
-    optopt$lambda_break <- 0.00001
-  }
-  if (! "lambda_upscale" %in% names(optopt)) {
-    optopt$lambda_upscale <- 1
-  }
-  if (! "lambda_downscale" %in% names(optopt)) {
-    optopt$lambda_downscale <- 2
-  }
-  if (! "negdef_scalar" %in% names(optopt)) {
-    optopt$negdef_scalar <- 10
-  }
-  if (! "iterations" %in% names(optopt)) {
-    optopt$iterations <- Inf
-  }
-  if (! "report" %in% names(optopt)) {
-    optopt$report <- F
-  }
-  if (! "trace" %in% names(optopt)) {
-    optopt$trace <- 0
-  }
+  # Set default options
+  optopt <- nr_option_defaults(optopt)
 
   # iteration break
   ibreak <- F
@@ -180,30 +186,8 @@ nr_convreport <- function(res, optopt) {
 
 # Function for set_optimizer
 nr_opt <- function(pars, lfun, wrap_opts, method, optopt) {
-  if (! "iterations" %in% names(optopt)) {
-    optopt$iterations <- 100
-  }
-  if (! "grad_break" %in% names(optopt)) {
-    optopt$grad_break <- 1e-6
-  }
-  if (! "lambda_break" %in% names(optopt)) {
-    optopt$lambda_break <- 0.00001
-  }
-  if (! "lambda_upscale" %in% names(optopt)) {
-    optopt$lambda_upscale <- 1
-  }
-  if (! "lambda_downscale" %in% names(optopt)) {
-    optopt$lambda_downscale <- 2
-  }
-  if (! "negdef_scalar" %in% names(optopt)) {
-    optopt$negdef_scalar <- 10
-  }
-  if (! "report" %in% names(optopt)) {
-    optopt$report <- F
-  }
-  if (! "trace" %in% names(optopt)) {
-    optopt$trace <- 0
-  }
+  # Set default options
+  optopt <- nr_option_defaults(optopt)
 
   out <- nr(x = pars,
             fn = rcest::lfun_wrap,
