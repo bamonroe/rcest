@@ -2,14 +2,23 @@
 # negitive eigen values
 hessian_negdef <- function(h, optopt) {
   # An identity matrix
-  iden <- matrix(0, nrow = nrow(h), ncol = ncol(h))
-  diag(iden) <- 1
+  iden  <- diag(nrow(h))
   count <- 0
   # Loop until all eigenvalues are negitive
-  while (any(eigen(h)$values > 0)) {
+  e <- eigen(h)$values
+  while ((max_e <- max(e)) > 0) {
     count <- count + 1
+    # We're giving up after 100 iterations, it shouldn't take more than 1
     if (count > 100) break
-    h <- h - iden * optopt$negdef_scalar
+    # Adding max_e + epsilon is enough to make it negitive definite, but we
+    # want it to be a bit more than than because the implied step size will be
+    # too big for sure. So make epsilon something that has something to do with
+    # the hessian matrix
+    ah <- abs(h)
+    mt <- max_e + max(ah) - min(ah)
+    h  <- h - iden * mt
+    # Calculate eigenvalues to check again
+    e <- eigen(h)$values
   }
   h
 }
@@ -26,7 +35,7 @@ hessian_negdef <- function(h, optopt) {
 nr <- function(x, fn, optopt = list(), ...) {
 
   if (! "grad_break" %in% names(optopt)) {
-    optopt$grad_break <- 0.00001
+    optopt$grad_break <- 1e-6
   }
   if (! "lambda_break" %in% names(optopt)) {
     optopt$lambda_break <- 0.00001
@@ -59,7 +68,7 @@ nr <- function(x, fn, optopt = list(), ...) {
 
   # Initial values
   x0 <- x
-  xp <- NA
+  x1 <- x0
   l0 <- fn(x0, ...)
   lambda <- 1
   count  <- 0
@@ -71,39 +80,43 @@ nr <- function(x, fn, optopt = list(), ...) {
     }
 
     # If we're adjusting lambda, we don't need to re-calculate g and h
-    x0p <- if (!is.finite(xp[1])) T else any(xp != x0)
+    docalc <- if (identical(x0, x1)) {
+      TRUE
+    } else {
+      FALSE
+    }
 
     # Calculate the gradient
-    if (x0p) g <- grad(fn, x0, ...)
+    if (docalc) g <- grad(fn, x0, ...)
+    # Check if the gradient is within the tolerance of 0
     if (all(abs(g) < optopt$grad_break)) {
       gbreak <- T
       break
     }
+
     # Increment the count if we haven't broken out
     count <- count + 1
-
-    if (optopt$report && x0p) cat(paste0("Iteration: ", count, ", fn: ", l0), "\n")
+    if (optopt$report && docalc) cat(paste0("Iteration: ", count, ", fn: ", l0), "\n")
 
     # If we're not rescaling, calculate the hessian, ensure it's negitive
     # definite, calculate the proposed delta from the previous parameters
     # vector
-    if (x0p) {
-      h  <- hessian(fn, x0, ...)
-      h1 <- hessian_negdef(h, optopt)
-      if (!identical(h, h1) & optopt$trace > 0) {
+    if (docalc) {
+      h0 <- hessian(fn, x0, ...)
+      h1 <- hessian_negdef(h0, optopt)
+      if (!identical(h0, h1) & optopt$trace > 0) {
         cat("Hessian not negitive definite. Adjusting.\n")
       }
       p <- qr.solve(-h1, g)
     }
 
     # Calculate next step
-    if (!x0p & optopt$trace > 0) cat("Rescaling next step\n")
+    if (!docalc & optopt$trace > 0) cat("Rescaling next step\n")
     x1 <- x0 + lambda * p
     l1 <- fn(x1, ...)
     l1 <- if (!is.finite(l1)) -Inf else l1
 
     if (optopt$trace > 0) {
-      cat("p:",  p,  "\n")
       cat("x0:", x0, "\n")
       cat("x1:", x1, "\n")
     }
@@ -113,8 +126,6 @@ nr <- function(x, fn, optopt = list(), ...) {
       cat("l1:", l1, "\n")
     }
 
-    # Store the previous param vector to test if we've increased ll
-    xp <- x0
     if (l1 > l0) {
       x0 <- x1
       l0 <- l1
@@ -173,7 +184,7 @@ nr_opt <- function(pars, lfun, wrap_opts, method, optopt) {
     optopt$iterations <- 100
   }
   if (! "grad_break" %in% names(optopt)) {
-    optopt$grad_break <- 0.00001
+    optopt$grad_break <- 1e-6
   }
   if (! "lambda_break" %in% names(optopt)) {
     optopt$lambda_break <- 0.00001
