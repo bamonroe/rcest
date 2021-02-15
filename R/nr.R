@@ -24,6 +24,9 @@ nr <- function(x, fn, optopt = list(), ...) {
   if (! "report" %in% names(optopt)) {
     optopt$report <- F
   }
+  if (! "trace" %in% names(optopt)) {
+    optopt$trace <- 0
+  }
 
   # iteration break
   ibreak <- F
@@ -57,7 +60,7 @@ nr <- function(x, fn, optopt = list(), ...) {
     # Increment the count if we haven't broken out
     count <- count + 1
 
-    if (optopt$report) cat("Iteration:", count, ", fn:", l0, "\n")
+    if (optopt$report && x0p) cat(paste0("Iteration: ", count, ", fn:", l0), "\n")
 
     if (x0p) {
       h  <- hessian(fn, x0, ...)
@@ -67,6 +70,21 @@ nr <- function(x, fn, optopt = list(), ...) {
     # Calculate next step
     x1 <- x0 + lambda * p
     l1 <- fn(x1, ...)
+    l1 <- if (!is.finite(l1)) -Inf else l1
+
+    if (optopt$trace == 1) {
+      cat("\n\n")
+      cat("g:",  g,  "\n")
+      cat("h:\n")
+      print(h)
+      cat("s(h):\n")
+      print(solve(-h))
+      cat("p:",  p,  "\n")
+      cat("x0:", x0, "\n")
+      cat("x1:", x1, "\n")
+      cat("l0:", l0, "\n")
+      cat("l1:", l1, "\n")
+    }
 
     xp <- x0
     if (l1 > l0) {
@@ -114,6 +132,10 @@ nr_opt <- function(pars, lfun, wrap_opts, method, optopt) {
   if (! "report" %in% names(optopt)) {
     optopt$report <- F
   }
+  if (! "trace" %in% names(optopt)) {
+    optopt$trace <- 0
+  }
+
   out <- nr(x = pars,
             fn = rcest::lfun_wrap,
             optopt = optopt,
