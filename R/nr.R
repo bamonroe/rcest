@@ -150,7 +150,7 @@ nr <- function(x, fn, optopt = list(), ...) {
 
 nr_convreport <- function(res, optopt) {
   if (optopt$report) {
-    if (code == 0) {
+    if (res$retcode == 0) {
       cat("Converged, gradient close to 0\n")
     } else if (res$retcode == 1) {
       cat("No improvment could be found, not perfect convergance\n")
