@@ -1,3 +1,19 @@
+# Try and force the hessian to negitive definite by adjusting until we have all
+# negitive eigen values
+hessian_negdef <- function(h, optopt) {
+  # An identity matrix
+  iden <- matrix(0, nrow = nrow(h), ncol = ncol(h))
+  diag(iden) <- 1
+  count <- 0
+  # Loop until all eigenvalues are negitive
+  while (any(eigen(h)$values > 0)) {
+    count <- count + 1
+    if (count > 100) break
+    h <- h - iden * optopt$negdef_scalar
+  }
+  h
+}
+
 #' @title Newton-Rhapson Optimizer
 #'
 #' @description Finds the maximum of a function
@@ -15,8 +31,14 @@ nr <- function(x, fn, optopt = list(), ...) {
   if (! "lambda_break" %in% names(optopt)) {
     optopt$lambda_break <- 0.00001
   }
-  if (! "lambda_scale" %in% names(optopt)) {
-    optopt$lambda_scale <- 2
+  if (! "lambda_upscale" %in% names(optopt)) {
+    optopt$lambda_upscale <- 1
+  }
+  if (! "lambda_downscale" %in% names(optopt)) {
+    optopt$lambda_downscale <- 2
+  }
+  if (! "negdef_scalar" %in% names(optopt)) {
+    optopt$negdef_scalar <- 10
   }
   if (! "iterations" %in% names(optopt)) {
     optopt$iterations <- Inf
@@ -60,41 +82,47 @@ nr <- function(x, fn, optopt = list(), ...) {
     # Increment the count if we haven't broken out
     count <- count + 1
 
-    if (optopt$report && x0p) cat(paste0("Iteration: ", count, ", fn:", l0), "\n")
+    if (optopt$report && x0p) cat(paste0("Iteration: ", count, ", fn: ", l0), "\n")
 
+    # If we're not rescaling, calculate the hessian, ensure it's negitive
+    # definite, calculate the proposed delta from the previous parameters
+    # vector
     if (x0p) {
       h  <- hessian(fn, x0, ...)
-      fi <- solve(-h)
+      h1 <- hessian_negdef(h, optopt)
+      if (!identical(h, h1) & optopt$trace > 0) {
+        cat("Hessian not negitive definite. Adjusting.\n")
+      }
+      p <- qr.solve(-h1, g)
     }
-    p <- c(fi %*% g)
+
     # Calculate next step
+    if (!x0p & optopt$trace > 0) cat("Rescaling next step\n")
     x1 <- x0 + lambda * p
     l1 <- fn(x1, ...)
     l1 <- if (!is.finite(l1)) -Inf else l1
 
-    if (optopt$trace == 1) {
-      cat("\n\n")
-      cat("g:",  g,  "\n")
-      cat("h:\n")
-      print(h)
-      cat("s(h):\n")
-      print(solve(-h))
+    if (optopt$trace > 0) {
       cat("p:",  p,  "\n")
       cat("x0:", x0, "\n")
       cat("x1:", x1, "\n")
+    }
+    if (optopt$trace > 1) {
+      cat("g:",  g,  "\n")
       cat("l0:", l0, "\n")
       cat("l1:", l1, "\n")
     }
 
+    # Store the previous param vector to test if we've increased ll
     xp <- x0
     if (l1 > l0) {
       x0 <- x1
       l0 <- l1
-      lambda <- lambda * optopt$lambda_scale
+      lambda <- lambda * optopt$lambda_upscale
       lambda <- if (lambda < 1) 1 else lambda
     } else {
       count  <- count - 1
-      lambda <- lambda / optopt$lambda_scale
+      lambda <- lambda / optopt$lambda_downscale
     }
     if (lambda < optopt$lambda_break) {
       lbreak <- T
@@ -111,8 +139,32 @@ nr <- function(x, fn, optopt = list(), ...) {
     retcode <- 2
   }
 
-  list(par = c(x0), value = l0, grad = g,
-       init = x, iterations = count, retcode = retcode)
+  res <- list(par        = c(x0),
+              value      = l0,
+              grad       = g,
+              iterations = count,
+              retcode    = retcode)
+  nr_convreport(res, optopt)
+  res
+}
+
+nr_convreport <- function(res, optopt) {
+  if (optopt$report) {
+    if (code == 0) {
+      cat("Converged, gradient close to 0\n")
+    } else if (res$retcode == 1) {
+      cat("No improvment could be found, not perfect convergance\n")
+    } else if (res$retcode == 2) {
+      cat("Iteration limit reached\n")
+    }
+    cat("fn:", res$value, "\n")
+    if (optopt$trace > 0) {
+      cat("x:", res$par, "\n")
+    }
+    if (optopt$trace > 1) {
+      cat("grad:", res$grad, "\n")
+    }
+  }
 }
 
 # Function for set_optimizer
@@ -126,8 +178,14 @@ nr_opt <- function(pars, lfun, wrap_opts, method, optopt) {
   if (! "lambda_break" %in% names(optopt)) {
     optopt$lambda_break <- 0.00001
   }
-  if (! "lambda_scale" %in% names(optopt)) {
-    optopt$lambda_scale <- 2
+  if (! "lambda_upscale" %in% names(optopt)) {
+    optopt$lambda_upscale <- 1
+  }
+  if (! "lambda_downscale" %in% names(optopt)) {
+    optopt$lambda_downscale <- 2
+  }
+  if (! "negdef_scalar" %in% names(optopt)) {
+    optopt$negdef_scalar <- 10
   }
   if (! "report" %in% names(optopt)) {
     optopt$report <- F
