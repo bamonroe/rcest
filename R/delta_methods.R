@@ -70,7 +70,7 @@ delta_var <- function(g, mu, sigma, gp = NULL, ...) {
 delta_pval <- function(g, mu, sigma, gp = NULL, h0 = 0, ...) {
   gx <- g(mu, ...)
   se <- sqrt(delta_var(g, mu, sigma, ...))
-  z <- abs((gx - h0) / (se))
+  z <- abs((gx - h0) / se)
   pnorm(z, lower.tail = FALSE) * 2
 }
 
