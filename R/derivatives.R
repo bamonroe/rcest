@@ -1,4 +1,4 @@
-deriv_wrap <- function(deriv_type, par, lfun, wrap_opts, ...) {
+deriv_selector <- function(deriv_type) {
   deriv_prov <- getOption("rcest_deriv", default = "rcest")
 
   if (deriv_type == "grad") {
@@ -18,29 +18,33 @@ deriv_wrap <- function(deriv_type, par, lfun, wrap_opts, ...) {
     sum_res <- FALSE
   } else {
     stop(paste0("'", deriv_type, "' was passed as a deriv type and this doesn't make sense."))
-  }
+    deriv_fun
+}
+
+deriv_wrap <- function(deriv_type, par, lfun, wrap_opts, ...) {
+  deriv_fun <- deriv_selector(deriv_type)
 
   if (deriv_prov == "rcest") {
-    deriv_out <- deriv_fun(fn         = lfun_wrap,
-                           x          = par,
-                           lfun       = lfun,
-                           wrap_opts  = wrap_opts,
-                           sum_res    = sum_res,
+    deriv_out <- deriv_fun(fn        = lfun_wrap,
+                           x         = par,
+                           lfun      = lfun,
+                           wrap_opts = wrap_opts,
+                           sum_res   = sum_res,
                            ...)
   } else if (deriv_prov == "numDeriv") {
-    deriv_out <- deriv_fun(func        = lfun_wrap,
-                           x           = par,
-                           method      = "Richardson",
-                           lfun        = lfun,
-                           wrap_opts   = wrap_opts,
-                           sum_res     = sum_res,
+    deriv_out <- deriv_fun(func      = lfun_wrap,
+                           x         = par,
+                           method    = "Richardson",
+                           lfun      = lfun,
+                           wrap_opts = wrap_opts,
+                           sum_res   = sum_res,
                            ...)
   } else if (deriv_prov == "pracma") {
-    deriv_out <- deriv_fun(f = lfun_wrap,
-                           x0 = par,
-                           lfun = lfun,
+    deriv_out <- deriv_fun(f         = lfun_wrap,
+                           x0        = par,
+                           lfun      = lfun,
                            wrap_opts = wrap_opts,
-                           sum_res = sum_res,
+                           sum_res   = sum_res,
                            ...)
   }
   deriv_out
