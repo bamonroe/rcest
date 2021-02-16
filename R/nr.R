@@ -72,6 +72,9 @@ nr <- function(x, fn, optopt = list(), ...) {
   # gradient break
   gbreak <- F
 
+  gfun <- deriv_selector("grad")
+  hfun <- deriv_selector("hessian")
+
   # Initial values
   x0 <- x
   x1 <- x0
@@ -93,7 +96,7 @@ nr <- function(x, fn, optopt = list(), ...) {
     }
 
     # Calculate the gradient
-    if (docalc) g <- grad(fn, x0, ...)
+    if (docalc) g <- gfun(fn, x0, ...)
     # Check if the gradient is within the tolerance of 0
     if (all(abs(g) < optopt$grad_break)) {
       gbreak <- T
@@ -108,7 +111,7 @@ nr <- function(x, fn, optopt = list(), ...) {
     # definite, calculate the proposed delta from the previous parameters
     # vector
     if (docalc) {
-      h0 <- hessian(fn, x0, ...)
+      h0 <- hfun(fn, x0, ...)
       h1 <- hessian_negdef(h0, optopt)
       if (!identical(h0, h1) & optopt$trace > 0) {
         cat("Hessian not negitive definite. Adjusting.\n")

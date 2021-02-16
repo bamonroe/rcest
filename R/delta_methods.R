@@ -11,8 +11,9 @@
 delta_cov <- function(g1, g2, mu, sigma, gp1 = NULL, gp2 = NULL, ...) {
 
   if (is.null(gp1)) {
-    gp1 <- grad(fn = g1, x = mu, ...)
-    gp2 <- grad(fn = g2, x = mu, ...)
+    gf  <- deriv_selector("grad")
+    gp1 <- gf(g1, mu, ...)
+    gp2 <- gf(g2, mu, ...)
   } else {
     gp1 <- gp1(mu)
     gp2 <- gp2(mu)
@@ -45,7 +46,8 @@ delta_cov <- function(g1, g2, mu, sigma, gp1 = NULL, gp2 = NULL, ...) {
 #' @export delta_var
 delta_var <- function(g, mu, sigma, gp = NULL, ...) {
   if (is.null(gp)) {
-    gp <- grad(fn = g, x = mu, ...)
+    gf <- deriv_selector("grad")
+    gp <- gf(g, mu, ...)
   } else {
     gp <- gp(mu)
   }

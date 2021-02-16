@@ -5,49 +5,28 @@ deriv_selector <- function(deriv_type) {
     if      (deriv_prov == "rcest")    deriv_fun <- rcest::grad
     else if (deriv_prov == "numDeriv") deriv_fun <- numDeriv::grad
     else if (deriv_prov == "pracma")   deriv_fun <- pracma::grad
-    sum_res <- TRUE
   } else if (deriv_type == "hessian") {
     if      (deriv_prov == "rcest")    deriv_fun <- rcest::hessian
     else if (deriv_prov == "numDeriv") deriv_fun <- numDeriv::hessian
     else if (deriv_prov == "pracma")   deriv_fun <- pracma::hessian
-    sum_res <- TRUE
   } else if (deriv_type == "jacobian") {
     if      (deriv_prov == "rcest")    deriv_fun <- rcest::jacobian
     else if (deriv_prov == "numDeriv") deriv_fun <- numDeriv::jacobian
     else if (deriv_prov == "pracma")   deriv_fun <- pracma::jacobian
-    sum_res <- FALSE
   } else {
     stop(paste0("'", deriv_type, "' was passed as a deriv type and this doesn't make sense."))
-    deriv_fun
+  }
+  deriv_fun
 }
 
 deriv_wrap <- function(deriv_type, par, lfun, wrap_opts, ...) {
   deriv_fun <- deriv_selector(deriv_type)
-
-  if (deriv_prov == "rcest") {
-    deriv_out <- deriv_fun(fn        = lfun_wrap,
-                           x         = par,
-                           lfun      = lfun,
-                           wrap_opts = wrap_opts,
-                           sum_res   = sum_res,
-                           ...)
-  } else if (deriv_prov == "numDeriv") {
-    deriv_out <- deriv_fun(func      = lfun_wrap,
-                           x         = par,
-                           method    = "Richardson",
-                           lfun      = lfun,
-                           wrap_opts = wrap_opts,
-                           sum_res   = sum_res,
-                           ...)
-  } else if (deriv_prov == "pracma") {
-    deriv_out <- deriv_fun(f         = lfun_wrap,
-                           x0        = par,
-                           lfun      = lfun,
-                           wrap_opts = wrap_opts,
-                           sum_res   = sum_res,
-                           ...)
-  }
-  deriv_out
+  sum_res   <- if (deriv_type == "jacobian") FALSE else TRUE
+  deriv_fun(lfun_wrap, par,
+            lfun      = lfun,
+            wrap_opts = wrap_opts,
+            sum_res   = sum_res,
+            ...)
 }
 
 #' @title Calculate Numeric Derivitives of Likelihood Function
