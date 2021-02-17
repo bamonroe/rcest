@@ -109,7 +109,6 @@ calc_covmat <- function(res = NULL, inst = NULL, lfun = NULL,
   # The Meat is the summed crossproduct of the gradient at each cluster
 
   # First the bread
-  # Some Reports
   hessian <- deriv_wrap(deriv_type = "hessian", par = res$estimates,
                         lfun = lfun, wrap_opts = wrap_opts)
 
@@ -125,6 +124,7 @@ calc_covmat <- function(res = NULL, inst = NULL, lfun = NULL,
       cluster_var <- inst[[c_var]]
       uids        <- unique(cluster_var)
       clusters    <- length(uids)
+      if (clusters == 1) next
       # Implement a sandwich estimator
       # Calculate the Jacobian for the full dataset
       jacobian <- deriv_wrap(deriv_type = "jacobian", par = res$estimates,
@@ -152,16 +152,9 @@ calc_covmat <- function(res = NULL, inst = NULL, lfun = NULL,
       # variable, if there is one, or returned.
       covmat <- covmat %*% meat %*% covmat
 
-      # I'm not clear what the Stata manual reccommends as an adjustment to the
-      # covariance matrix.  It seems to suggest that the following correction
-      # should be used ONLY if "robust" standard errors are being calculated. But
-      # the robust standard error correction shouldn't be used for maximum
-      # likelihood so I'm going to leave out this adjustment for now. It changes
-      # the standard errors by a little more than 1% of their value if there are
-      # 100 clusters.
-      #
-      # M <- length(UIDs)
-      # covmat  <- covmat * (M / (M - 1))
+      # Adjust the covmat for finite sample size corrections. See Fuller et al.
+      # (1986) and Mackinnon and White (1985).
+      covmat  <- covmat * (clusters / (clusters - 1))
     }
   }
 
