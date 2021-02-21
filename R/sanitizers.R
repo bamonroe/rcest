@@ -1,4 +1,3 @@
-
 #' @title Sanitize the transforms list
 #'
 #' @description Conduct checks on the transforms list and get it set up.
@@ -26,7 +25,7 @@ trans_sanitize <- function(ftypes = list(), transforms = list()) {
         stop(paste0("You passed a transform for the '", ft,
                     "' ftype that isn't a character string"))
       }
-      if ( (length(tn) > 0) & (length(out_trans[[ft]]) == length(tn)) ) {
+      if ((length(tn) > 0) & (length(out_trans[[ft]]) == length(tn))) {
         if (all(tn %in% trans_avail)) {
           out_trans[[ft]] <- tn
         } else {
@@ -86,9 +85,9 @@ init_sanitize <- function(ftypes = list(), init = NULL) {
 
   out_init <- list()
   for (ft in names(ftypes)) {
-    fn <- ftypes[[ft]]
-    fte <- top_env$parser_env[[ft]]
-    def_pars <- fte$foptions[[fn]]$def_pars
+    fn        <- ftypes[[ft]]
+    fte       <- top_env$parser_env[[ft]]
+    def_pars  <- fte$foptions[[fn]]$def_pars
     par_names <- fte$foptions[[fn]]$par_names
     if (ft %in% names(init)) {
       ii <- init[[ft]]

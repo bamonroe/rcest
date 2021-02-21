@@ -1,4 +1,4 @@
-#' @title Parse results to give familita looking output
+#' @title Parse results to give familiar looking output
 #'
 #' @param res the results of a rcest optimization
 #' @param covmat the covariance matrix given by calc_covmat

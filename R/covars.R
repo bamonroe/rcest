@@ -104,6 +104,7 @@ cvar_list_to_list <- function(clist, ft, ftypes) {
     stop("Named pars '" %+% bad_names %+%
          "', are not parameters for function '" %+% ftypes[[ft]])
   }
+
   # Check that too many parameters haven't been specified
   if (length(clist) > length(pnames)) {
     lcl <- length(clist)
@@ -169,7 +170,7 @@ covar_sanitize <- function(covars = list(), ftypes = list()) {
   nftypes <- names(ftypes)
   ncvars  <- names(covars)
   covars  <- lapply(nftypes, function(ft) {
-    # Check if this ftypehas associated covars, and parse them if so
+    # Check if this ftype has associated covars, and parse them if so
     if (ft %in% ncvars) {
       cv <- covars[[ft]]
     } else {
