@@ -19,7 +19,7 @@ get_rcenv <- function() {
 #' @export set_rcenv
 set_rcenv <- function(rcenv = list()) {
 
-  env_types <- c("optimizer", "parser", "trans", "profile")
+  env_types <- c("optimizer", "parser", "trans", "profile", "covar")
 
   if (! is.list(rcenv)) stop("'rcenv' must be a list.")
   if (! all(names(rcenv) %in% env_types)) {
