@@ -2,10 +2,16 @@
 #'
 #' @export get_rcenv
 get_rcenv <- function() {
-  list("optimizer" = get("optimizer_env", envir = top_env),
-       "parser"    = get("parser_env", envir = top_env),
-       "trans"     = get("trans_env", envir = top_env),
-       "profile"   = get("profile_env", envir = top_env))
+  envs <- lapply(ls(envir = top_env), function(v) {
+    if (endsWith(v, "_env")) {
+      strsplit(v, "_env")[[1]][1]
+    }
+  })
+  envs[sapply(envs, is.null)] <- NULL
+  out <- lapply(envs, function(env) {
+    get(paste0(env, "_env"), envir = top_env)
+  })
+  names(out) <- envs
 }
 
 #' @title Set the set of internal environments
