@@ -1,6 +1,7 @@
 # Error checks for covar_sanitize
 check_covar_sanitizer <- function(ftypes, ft_index, covars) {
-
+  # Just get the names of these things so I don't have to call "names" multiple
+  # times
   ncvars  <- names(covars)
   nftypes <- names(ftypes)
 
@@ -24,7 +25,7 @@ check_covar_sanitizer <- function(ftypes, ft_index, covars) {
     cv <- covars[[ft]]
     class_cv <- class(cv)
 
-    check0 <- class_cv %in% c("character", "list", "cbvec")
+    check0 <- class_cv %in% c("character", "list", "cbvec", "cvb")
     check1 <- ((class_cv == "numeric") & length(names(cv)) == length(cv))
     check  <- check0 | check1
 
@@ -36,9 +37,9 @@ check_covar_sanitizer <- function(ftypes, ft_index, covars) {
       i <- 0
       for (ele in cv) {
         i <- i + 1
-        if (! class(ele) %in% c("character", "numeric", "cbvec", "NULL")) {
+        if (! class(ele) %in% c("character", "numeric", "cbvec", "cvb", "NULL")) {
           msg <- "Element " %+% i %+% " for covar ftype '" %+% ft %+%
-                  "' is not NULL, a numeric or character vector, or a cbvec."
+                  "' is not NULL, a numeric or character vector, or a cvb or cbvec"
           stop(msg)
         }
       }
@@ -181,10 +182,10 @@ covar_sanitize <- function(covars = list(), ftypes = list()) {
     } else {
       cv <- vector(mode = "numeric", length = 0)
     }
-    if (is(cv, "cbvec") | is.vector(cv)) {
-      out <- cvar_vec_to_list(cv, ft, ftypes)
-    } else if (is.list(cv)) {
+    if (is.list(cv)) {
       out <- cvar_list_to_list(cv, ft, ftypes)
+    } else if (is(cv, "cbvec") | is(cv, "cvb") | is.vector(cv)) {
+      out <- cvar_vec_to_list(cv, ft, ftypes)
     }
     out
   })

@@ -257,7 +257,7 @@ test_that("covar_sanitize fails when a covar is a list but it's elements are pro
     covars <- list(test_fun1 = list(p1 = T), test_fun2 = "dem2")
     # Check that elements are the right types
     msg <- paste0("Element 1 for covar ftype 'test_fun1' is not NULL, ",
-                  "or a numeric or character vector")
+                  "a numeric or character vector, or a cvb or cbvec")
     expect_error(covar_sanitize(covars, ftypes), msg)
 })
 
