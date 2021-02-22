@@ -24,7 +24,7 @@ check_covar_sanitizer <- function(ftypes, ft_index, covars) {
     cv <- covars[[ft]]
     class_cv <- class(cv)
 
-    check0 <- class_cv %in% c("character", "list")
+    check0 <- class_cv %in% c("character", "list", "cbvec")
     check1 <- ((class_cv == "numeric") & length(names(cv)) == length(cv))
     check  <- check0 | check1
 
@@ -36,9 +36,9 @@ check_covar_sanitizer <- function(ftypes, ft_index, covars) {
       i <- 0
       for (ele in cv) {
         i <- i + 1
-        if (! class(ele) %in% c("character", "numeric", "NULL")) {
+        if (! class(ele) %in% c("character", "numeric", "cbvec", "NULL")) {
           msg <- "Element " %+% i %+% " for covar ftype '" %+% ft %+%
-                  "' is not NULL, or a numeric or character vector"
+                  "' is not NULL, a numeric or character vector, or a cbvec."
           stop(msg)
         }
       }
@@ -52,7 +52,8 @@ cvar_vec_to_numeric <- function(cvar) {
   all_char <- is.character(cvar) & length(names(cvar)) == 0
   mix_char <- is.character(cvar) & length(names(cvar)) != 0
   is_empty <- length(cvar) == 0
-  # No need to do conversion on fully named numeric vectors
+  # No need to do conversion on fully named numeric vectors, or if they are
+  # cbvecs
   outvec <- cvar
 
   if (is_empty) {
@@ -77,10 +78,14 @@ cvar_vec_to_numeric <- function(cvar) {
   outvec
 }
 
-# Ensure cvar vecs are expanded to full lists for a given param type
+# Ensure cvar vecs, and cbvecs are expanded to full lists for a given param type
 cvar_vec_to_list <- function(cvar, ft, ftypes) {
   pnames <- ftype_names(ft, ftypes)
-  out    <- cvar_vec_to_numeric(cvar)
+  if (is(cvar, "cbvec")) {
+    out <- cvar
+  } else {
+    out <- cvar_vec_to_numeric(cvar)
+  }
   out    <- lapply(pnames, function(x) out)
   names(out) <- pnames
   out
@@ -176,10 +181,10 @@ covar_sanitize <- function(covars = list(), ftypes = list()) {
     } else {
       cv <- vector(mode = "numeric", length = 0)
     }
-    if (is.list(cv)) {
-      out <- cvar_list_to_list(cv, ft, ftypes)
-    } else if (is.vector(cv)) {
+    if (is(cv, "cbvec") | is.vector(cv)) {
       out <- cvar_vec_to_list(cv, ft, ftypes)
+    } else if (is.list(cv)) {
+      out <- cvar_list_to_list(cv, ft, ftypes)
     }
     out
   })
