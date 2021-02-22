@@ -2,7 +2,7 @@
 % Please edit documentation in R/cvbuilder.R
 \name{cvb}
 \alias{cvb}
-\title{Covar builder function}
+\title{Covar builder placeholder}
 \usage{
 cvb(name, ...)
 }
@@ -13,5 +13,5 @@ cvb(name, ...)
 }
 \description{
 This function can be called in a covars list to generate
-temporary varibales for the inst for use in estimation.
+placeholders for covars which will be filled in by a covar builder
 }
