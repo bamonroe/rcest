@@ -12,7 +12,7 @@ set_cvb <- function(names, fn) {
     stop("'fn' must be a function")
   }
   # Check that the function has all the necessary parameters defined
-  req_args <- c("inst", "init")
+  req_args <- c("inst")
   fn_check(fn, req_args, "fn")
 
   # The default name for this cvb
@@ -29,16 +29,6 @@ set_cvb <- function(names, fn) {
   }
   # The function is mapped to the def_name only
   top_env$covar_env[["fn"]][[def_name]] <- fn
-}
-
-get_cvb <- function(name) {
-  # Check the arguments
-  if (! is.character(name)) {
-    stop("cvbuilder 'name' must be a character vector")
-  }
-  name <- top_env$covar_env$maps[[name]]
-  fn   <- top_env$covar_env$fn[[name]]
-  fn
 }
 
 avail_cvb <- function() {
@@ -115,4 +105,98 @@ cvb <- function(name, ...) {
     stop(paste0("cvb '", name, "' not in covar environment. Did you forget to set it?"))
   }
   new("cvb", name = name, dargs = list(...))
+}
+
+get_cvb <- function(name) {
+  # Check the arguments
+  if (! is.character(name)) {
+    stop("cvbuilder 'name' must be a character vector")
+  }
+  name <- top_env$covar_env$maps[[name]]
+  fn   <- top_env$covar_env$fn[[name]]
+  fn
+}
+
+#' @title Adjust instrument for cvb covars
+#'
+#' @description
+#' This function adjusts the inst to make new vars based on the cvb functions.
+#' It also removes the cbvec objects from the covars and replaces it with
+#' proper cvecs.
+#'
+#' @param covars a sanitized covars list
+#' @param inst the inst to be used for estimation
+#'
+#' @export inst_adjust
+inst_adjust <- function(covars, inst) {
+  nftypes <- names(covars)
+
+  for (ci in seq_along(covars)) {
+    ft <- nftypes[ci]
+    cv <- covars[[ci]]
+    pnames <- names(cv)
+
+    for (i in seq_along(cv)) {
+      cvec    <- cv[[i]]
+      parname <- pnames[i]
+
+      if (is(cvec, "cbvec")) {
+        cvals <- cvec@values
+
+        # The new cvec that'll be inserted in place here.
+        ncvec <- c()
+
+        for (bi in seq_along(cvals)) {
+          cb <- cvals[[bi]]
+
+          # Get the function name and args from the s4 class slots
+          bname      <- slot(cb, "name")
+          bargs      <- slot(cb, "dargs")
+
+          # Get the covar builder function and call it
+          bfn        <- get_cvb(bname)
+          bargs$inst <- inst
+          bres       <- do.call(bfn, bargs)
+
+          # We only get two results
+          gen_vars <- bres$vars
+          new_init <- bres$init
+
+          if (! is.numeric(new_init)) {
+            msg <- paste0("The 'init' returned by cvb '", bname,
+                          "' for ftype '", ft, "', parameter '", parname, "'",
+                          " isn't a numeric vector")
+            stop(msg)
+          }
+          if (! is.data.frame(gen_vars)) {
+            msg <- paste0("The 'vars' returned by cvb '", bname,
+                          "' for ftype '", ft, "', parameter '", parname, "'",
+                          " isn't a data.frame")
+            stop(msg)
+          }
+          if (ncol(gen_vars) != length(new_init)) {
+            msg <- paste0("The length of 'init' and ncol of `vars' returned by cvb '", bname,
+                          "' for ftype '", ft, "', parameter '", parname, "'",
+                          " are not the same")
+            stop(msg)
+          }
+
+          nnames <- colnames(gen_vars)
+          inames <- colnames(inst)
+
+          new_vars <- nnames[! nnames %in% inames]
+          if (length(new_vars) > 0) {
+            inst[, new_vars] <- gen_vars[, new_vars]
+          }
+
+          names(new_init) <- nnames
+          ncvec <- c(ncvec, new_init)
+        }
+        # Get rid of duplicates for the new vec
+        ncvec <- ncvec[match(unique(names(ncvec)), names(ncvec))]
+        covars[[ci]][[i]] <- ncvec
+      }
+    }
+  }
+  return(list(inst = inst, covars = covars))
 }
