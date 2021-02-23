@@ -12,20 +12,26 @@ make_parsed <- function(res, covmat) {
   # fine for everything below
   if (! is.matrix(covmat)) stop("'covmat' needs to be a matrix")
 
+  wopts <- get_wrap_opts(res$inst,
+                         res$ftypes,
+                         res$covars_in,
+                         res$transforms,
+                         res$init)
+
   # Sanatize the ftypes
-  ftypes <- ftype_sanitize(ftypes = res$ftypes)
+  ftypes          <- wopts$ftypes
   # Sanatize the transforms
-  transforms <- trans_sanitize(ftypes, transforms = res$transforms)
+  transforms      <- wopts$transforms
   # Fetch the transform objects
-  made_transforms <- trans_make(ftypes = ftypes, transforms = transforms)
+  made_transforms <- wopts$made_transforms
   # Sanatize the covariates
-  covars <- covar_sanitize(covars = res$covars, ftypes = ftypes)
+  covars          <- wopts$covars
   # The index of the base pars
-  ft_index <- ftype_index(ftypes = ftypes)
+  ft_index        <- wopts$ft_index
   # The index of the covars
-  cv_index <- covar_index(covars = covars, ftypes = ftypes)
+  cv_index        <- wopts$cv_index
   # Shortcut for the estimates
-  est <- res$estimates
+  est             <- res$estimates
 
   # Get the parsed matrix for the base parameters
   # Loop through the ftypes

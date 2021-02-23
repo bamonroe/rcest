@@ -28,7 +28,7 @@ rcest <- function(inst,  lfun,
   req_args <- c("pmat", "inst", "ftypes", "ft_index")
   fn_check(lfun, req_args, "lfun")
 
-  wrap_opts <- get_wrap_opts(inst = inst,
+  wrap_opts <- get_wrap_opts(inst   = inst,
                              ftypes = ftypes,
                              covars = covars,
                              transforms = transforms,
@@ -45,9 +45,11 @@ rcest <- function(inst,  lfun,
   opt_out$ftypes     <- wrap_opts$ftypes
   opt_out$ft_index   <- wrap_opts$ft_index
   opt_out$covars     <- wrap_opts$covars
+  opt_out$covars_in  <- wrap_opts$covars_in
   opt_out$cv_index   <- wrap_opts$cv_index
   opt_out$transforms <- wrap_opts$transforms
   opt_out$method     <- method
+  opt_out$inst       <- inst
 
   # Run the function once at the results to get the likelihood vector
   opt_out$like_vec <- lfun_wrap(par = opt_out$estimates, lfun = lfun,

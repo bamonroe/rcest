@@ -98,7 +98,7 @@ calc_covmat <- function(res = NULL, inst = NULL, lfun = NULL,
 
   wrap_opts <- get_wrap_opts(inst = inst,
                              ftypes = res$ftypes,
-                             covars = res$covars,
+                             covars = res$covars_in,
                              transforms = res$transforms,
                              init = list(), ...)
 

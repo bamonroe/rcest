@@ -20,7 +20,11 @@ get_wrap_opts <- function(inst,
   # Apply transforms to initial values
   made_init <- mkinit(ftypes, init = init, transforms = transforms)
   # Sanatize the covariates
-  covars <- covar_sanitize(covars = covars, ftypes = ftypes)
+  covars_in <- covar_sanitize(covars = covars, ftypes = ftypes)
+  # Adjust inst and covars for for cvb
+  cvb_adjusted <- inst_adjust(covars_in, inst)
+  covars       <- covar_sanitize(covars = cvb_adjusted$covars, ftypes = ftypes)
+  inst         <- cvb_adjusted$inst
   # Apply the transforms to initial covariate values
   made_covars <- mkcovars(ftypes, init = init, covars = covars, transforms = transforms)
   # The index of the base pars
@@ -28,16 +32,17 @@ get_wrap_opts <- function(inst,
   # The index of the covars
   cv_index <- covar_index(covars = covars, ftypes = ftypes)
 
-  wrap_opts <- list(inst = inst,
-                    init = init,
-                    made_init = made_init,
-                    ftypes = ftypes,
-                    ft_index = ft_index,
-                    covars = covars,
-                    made_covars = made_covars,
-                    cv_index = cv_index,
-                    transforms = transforms,
+  wrap_opts <- list(inst            = inst,
+                    init            = init,
+                    made_init       = made_init,
+                    ftypes          = ftypes,
+                    ft_index        = ft_index,
+                    covars          = covars,
+                    covars_in       = covars_in,
+                    made_covars     = made_covars,
+                    cv_index        = cv_index,
+                    transforms      = transforms,
                     made_transforms = made_transforms,
-                    dot_args = list(...))
+                    dot_args        = list(...))
   wrap_opts
 }
