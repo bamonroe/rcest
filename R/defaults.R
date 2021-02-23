@@ -87,4 +87,39 @@ set_rcdefault <- function() {
     Max     = function(inst, fname, layout, ...) which(colnames(inst) == "Max"),
     Min     = function(inst, fname, layout, ...) which(colnames(inst) == "Min")
   )
+
+  # Set default cvb
+  set_cvb(c("identity", "id"), function(inst, ...) {
+    dargs  <- list(...)
+
+    arenum    <- sapply(dargs, is.numeric)
+    fnames    <- names(dargs)
+    num_named <- all(fnames[arenum] != "")
+    if (!num_named)
+      stop("Some arguments to the 'identity' cvb are numeric, but not named")
+
+    arechar     <- sapply(dargs, is.character)
+    are_numchar <- all(arechar | arenum)
+    if (!are_numchar)
+      stop("Some arguments to the 'identity' cvb are not numeric or character")
+
+    ivec <- cvar_vec_to_numeric(unlist(dargs))
+    ivec <- ivec[match(unique(names(ivec)), names(ivec))]
+
+    vnames      <- names(ivec)
+    check_names <- vnames[!vnames %in% colnames(inst)]
+    if (length(check_names) > 0) {
+      check_names <- paste0("'", check_names, "'")
+      check_names <- paste(check_names, collapse = ", ")
+      msg <- paste0("Covariate names ",
+                    check_names,
+                    " were passed to the identity cvb, but these don't exist in the inst")
+      stop(msg)
+    }
+
+    cnames <- names(ivec)
+    out    <- list(vars = inst[, cnames, drop = F], init = ivec)
+    out
+  })
+
 }
