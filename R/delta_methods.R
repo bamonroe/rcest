@@ -71,7 +71,7 @@ delta_var <- function(g, mu, sigma, gp = NULL, ...) {
 #' @export delta_pval
 delta_pval <- function(g, mu, sigma, gp = NULL, h0 = 0, ...) {
   gx <- g(mu, ...)
-  se <- sqrt(delta_var(g, mu, sigma, ...))
+  se <- sqrt(delta_var(g = g, mu = mu, sigma = sigma, gp = gp, ...))
   z <- abs((gx - h0) / se)
   pnorm(z, lower.tail = FALSE) * 2
 }
@@ -85,7 +85,7 @@ delta_pval <- function(g, mu, sigma, gp = NULL, h0 = 0, ...) {
 #' @export delta_conf
 delta_conf <- function(g, mu, sigma, gp = NULL, ...) {
   gx <- g(mu, ...)
-  se <- sqrt(delta_var(g, mu, sigma, ...))
+  se <- sqrt(delta_var(g = g, mu = mu, sigma = sigma, gp = gp, ...))
 
   ul <- abs(qnorm((1 - .95) / 2))
 
@@ -110,9 +110,9 @@ delta_conf <- function(g, mu, sigma, gp = NULL, ...) {
 #' @export delta_parsed
 delta_parsed <- function(g, mu, sigma, h0 = 0, gp = NULL, ...) {
   gx   <- g(mu, ...)
-  se   <- sqrt(delta_var(g, mu, sigma, gp, ...))
-  conf <- delta_conf(g, mu, sigma, gp, ...)
-  pval <- delta_pval(g, mu, sigma, gp, h0, ...)
+  se   <- sqrt(delta_var(g = g, mu = mu, sigma = sigma, gp = gp, ...))
+  conf <- delta_conf(g = g, mu = mu, sigma = sigma, gp = gp, ...)
+  pval <- delta_pval(g = g, mu = mu, sigma = sigma, gp = gp, h0 = h0, ...)
   val  <- data.frame(gx, se, conf[1], conf[2], h0, pval)
 
   names(val) <- c("Est", "SE", "L95", "U95", "h0", "pval")

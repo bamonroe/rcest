@@ -2,7 +2,7 @@
 % Please edit documentation in R/parsed.R
 \name{make_parsed}
 \alias{make_parsed}
-\title{Parse results to give familita looking output}
+\title{Parse results to give familiar looking output}
 \usage{
 make_parsed(res, covmat)
 }
@@ -12,5 +12,5 @@ make_parsed(res, covmat)
 \item{covmat}{the covariance matrix given by calc_covmat}
 }
 \description{
-Parse results to give familita looking output
+Parse results to give familiar looking output
 }
