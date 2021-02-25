@@ -59,7 +59,7 @@ setClass("cbvec", slots = c("values" = "list"))
 #'
 #' @import methods
 #' @exportClass  cbunion
-setClassUnion("cbunion", c("cvb", "numeric", "character"))
+setClassUnion("cbunion", c("cvb", "cbvec", "numeric", "character"))
 
 #' @title Combine, 'c', method when a "cvb" object is in dots
 #' @import methods
@@ -69,27 +69,38 @@ setMethod(f = "c",
           definition = function(x, ...) {
             da <- list(x, ...)
             nda <- names(da)
-            da <- lapply(seq_along(da), function(i) {
-                    v <- da[[i]]
-                    nv <- nda[i]
-                    if (is.numeric(v)) {
-                      if (nv == "") {
-                        stop(paste0("Argument '", i, "' is numeric but needs to be named"))
-                      }
-                      o <- list("identity", v)
-                      names(o) <- c("name", nv)
-                      do.call(cvb, o)
-                    } else if (is.character(v)) {
-                      o <- list("identity", 0)
-                      names(o) <- c("name", v)
-                      do.call(cvb, o)
-                    } else if (is(v, "cvb")) {
-                      v
-                    } else {
-                      stop(paste0("Cannot combine argument '", i, "' with remaining vector."))
-                    }
-                  })
-            new("cbvec", values = da)
+            olist <- list()
+            count <- 0
+            for (i in seq_along(da)) {
+              v  <- da[[i]]
+              nv <- nda[i]
+              if (is.numeric(v)) {
+                if (nv == "") {
+                  stop(paste0("Argument '", i, "' is numeric but needs to be named"))
+                }
+                o <- list("identity", v)
+                names(o) <- c("name", nv)
+                count <- count + 1
+                olist[[count]] <- do.call(cvb, o)
+              } else if (is.character(v)) {
+                o <- list("identity", 0)
+                names(o) <- c("name", v)
+                count <- count + 1
+                olist[[count]] <- do.call(cvb, o)
+              } else if (is(v, "cvb")) {
+                count <- count + 1
+                olist[[count]] <- v
+              } else if (is(v, "cbvec")) {
+                values <- slot(v, "values")
+                for (j in seq_along(values)) {
+                  count <- count + 1
+                  olist[[count]] <- values[[j]]
+                }
+              } else {
+                stop(paste0("Cannot combine argument '", i, "' with remaining vector."))
+              }
+            }
+            new("cbvec", values = olist)
 })
 
 #' @title Covar builder placeholder
