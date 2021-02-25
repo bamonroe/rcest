@@ -23,7 +23,8 @@ get_wrap_opts <- function(inst,
   covars_in <- covar_sanitize(covars = covars, ftypes = ftypes)
   # Adjust inst and covars for for cvb
   cvb_adjusted <- inst_adjust(covars_in, inst)
-  covars       <- covar_sanitize(covars = cvb_adjusted$covars, ftypes = ftypes)
+  covars       <- covar_sanitize(covars = cvb_adjusted$covars_o, ftypes = ftypes)
+  covars_in    <- cvb_adjusted$covars_i
   inst         <- cvb_adjusted$inst
   # Apply the transforms to initial covariate values
   made_covars <- mkcovars(ftypes, init = init, covars = covars, transforms = transforms)

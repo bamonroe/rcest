@@ -142,6 +142,9 @@ get_cvb <- function(name) {
 inst_adjust <- function(covars, inst) {
   nftypes <- names(covars)
 
+  covars_i <- covars
+  covars_o <- covars
+
   for (ci in seq_along(covars)) {
     ft <- nftypes[ci]
     cv <- covars[[ci]]
@@ -156,6 +159,8 @@ inst_adjust <- function(covars, inst) {
 
         # The new cvec that'll be inserted in place here.
         ncvec <- c()
+        # The new cvbvec that'll replace the input vec
+        ncbvec <- c()
 
         for (bi in seq_along(cvals)) {
           cb <- cvals[[bi]]
@@ -169,12 +174,20 @@ inst_adjust <- function(covars, inst) {
           bargs$inst <- inst
           bres       <- do.call(bfn, bargs)
 
-          # We only get two results
           # Check that the cvb returns an OK output
           bres_check(bres, ft, bname, parname)
 
+          # We only get three results, init and cvb are optional
           gen_vars <- bres$vars
           new_init <- bres$init
+          new_cvb  <- bres$cvb
+
+          # Add the new cvb if it exists, the above check ensures it's a cvb
+          if (! is.null(new_cvb)) {
+            ncbvec <- c(ncbvec, new_cvb)
+          } else {
+            ncbvec <- c(ncbvec, cb)
+          }
 
           nnames <- colnames(gen_vars)
           inames <- colnames(inst)
@@ -189,16 +202,18 @@ inst_adjust <- function(covars, inst) {
         }
         # Get rid of duplicates for the new vec
         ncvec <- ncvec[match(unique(names(ncvec)), names(ncvec))]
-        covars[[ci]][[i]] <- ncvec
+        covars_i[[ci]][[i]] <- ncbvec
+        covars_o[[ci]][[i]] <- ncvec
       }
     }
   }
-  return(list(inst = inst, covars = covars))
+  return(list(inst = inst, covars_o = covars_o, covars_i = covars_i))
 }
 
 bres_check <- function(bres, ft, bname, parname) {
   gen_vars <- bres$vars
   new_init <- bres$init
+  new_cvb  <- bres$cvb
 
   if (! is.numeric(new_init)) {
     msg <- paste0("The 'init' returned by cvb '", bname,
@@ -210,6 +225,12 @@ bres_check <- function(bres, ft, bname, parname) {
     msg <- paste0("The 'vars' returned by cvb '", bname,
                   "' for ftype '", ft, "', parameter '", parname, "'",
                   " isn't a data.frame")
+    stop(msg)
+  }
+  if (! is.null(new_cvb) & ! is(new_cvb, "cvb")) {
+    msg <- paste0("The 'cvb' returned by cvb '", bname,
+                  "' for ftype '", ft, "', parameter '", parname, "'",
+                  " isn't a cvb object")
     stop(msg)
   }
   if (ncol(gen_vars) != length(new_init)) {
