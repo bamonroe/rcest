@@ -31,30 +31,37 @@ cvb_identity <- function(inst, ...) {
   out
 }
 
-cvb_dummy <- function(inst, ...) {
-  dargs  <- list(...)
-  vars <- lapply(seq_along(dargs), function(i) {
-    nvec <- c()
-    da   <- dargs[[i]]
-    dvar <- sort(unique(inst[, da]))
+cvb_dummy <- function(inst, var, include = NA, omit = NA) {
 
-    vars <- matrix(0, nrow = nrow(inst), ncol = length(dvar) - 1)
-    vars <- as.data.frame(vars)
-
-    for (j in 2:length(dvar)) {
-      dv <- dvar[j]
-      nname <- paste0(da, "@", dv)
-      nvec <- c(nvec, nname)
-      vars[, j - 1] <- ifelse(inst[, da] == dv, 1, 0)
+  if (! is.na(include[1])) {
+    dvar <- include
+  } else {
+    dvar <- sort(unique(inst[, var]))
+    if (! is.na(omit[1]) & any(omit %in% dvar)) {
+      dvar <- dvar[which(! dvar %in% omit)]
+    } else {
+      dvar <- dvar[-1]
     }
-    colnames(vars) <- nvec
-    vars
-  })
+  }
 
-  vars <- do.call(cbind, vars)
-  ivec <- colnames(vars)
-  ivec <- cvar_vec_to_numeric(ivec)
+  ldvar <- length(dvar)
 
-  out <- list(vars = vars, init = ivec)
+  vars <- matrix(0, nrow = nrow(inst), ncol = ldvar)
+  vars <- as.data.frame(vars)
+
+  nvec <- c()
+  for (j in seq_len(ldvar)) {
+    dv        <- dvar[j]
+    nname     <- paste0(var, "@", dv)
+    nvec      <- c(nvec, nname)
+    vars[, j] <- ifelse(inst[, var] == dv, 1, 0)
+  }
+  colnames(vars) <- nvec
+
+  ivec <- cvar_vec_to_numeric(nvec)
+
+  ncvb <- cvb(name = "dummy", var = var, include = dvar)
+
+  out <- list(vars = vars, init = ivec, cvb = ncvb)
   out
 }
