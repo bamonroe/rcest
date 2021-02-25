@@ -170,27 +170,11 @@ inst_adjust <- function(covars, inst) {
           bres       <- do.call(bfn, bargs)
 
           # We only get two results
+          # Check that the cvb returns an OK output
+          bres_check(bres, ft, bname, parname)
+
           gen_vars <- bres$vars
           new_init <- bres$init
-
-          if (! is.numeric(new_init)) {
-            msg <- paste0("The 'init' returned by cvb '", bname,
-                          "' for ftype '", ft, "', parameter '", parname, "'",
-                          " isn't a numeric vector")
-            stop(msg)
-          }
-          if (! is.data.frame(gen_vars)) {
-            msg <- paste0("The 'vars' returned by cvb '", bname,
-                          "' for ftype '", ft, "', parameter '", parname, "'",
-                          " isn't a data.frame")
-            stop(msg)
-          }
-          if (ncol(gen_vars) != length(new_init)) {
-            msg <- paste0("The length of 'init' and ncol of `vars' returned by cvb '", bname,
-                          "' for ftype '", ft, "', parameter '", parname, "'",
-                          " are not the same")
-            stop(msg)
-          }
 
           nnames <- colnames(gen_vars)
           inames <- colnames(inst)
@@ -210,4 +194,28 @@ inst_adjust <- function(covars, inst) {
     }
   }
   return(list(inst = inst, covars = covars))
+}
+
+bres_check <- function(bres, ft, bname, parname) {
+  gen_vars <- bres$vars
+  new_init <- bres$init
+
+  if (! is.numeric(new_init)) {
+    msg <- paste0("The 'init' returned by cvb '", bname,
+                  "' for ftype '", ft, "', parameter '", parname, "'",
+                  " isn't a numeric vector")
+    stop(msg)
+  }
+  if (! is.data.frame(gen_vars)) {
+    msg <- paste0("The 'vars' returned by cvb '", bname,
+                  "' for ftype '", ft, "', parameter '", parname, "'",
+                  " isn't a data.frame")
+    stop(msg)
+  }
+  if (ncol(gen_vars) != length(new_init)) {
+    msg <- paste0("The length of 'init' and ncol of `vars' returned by cvb '", bname,
+                  "' for ftype '", ft, "', parameter '", parname, "'",
+                  " are not the same")
+    stop(msg)
+  }
 }
