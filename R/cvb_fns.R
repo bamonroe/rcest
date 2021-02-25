@@ -65,3 +65,11 @@ cvb_dummy <- function(inst, var, include = NA, omit = NA) {
   out <- list(vars = vars, init = ivec, cvb = ncvb)
   out
 }
+
+cvb_polynomial <- function(inst, dem, poly) {
+  vals <- as.data.frame(matrix(0, nrow = nrow(inst), ncol = length(poly)))
+  for (i in seq_along(poly)) vals[, i] <- inst[[dem]]^poly[i]
+  poly <- sapply(poly, format, digits = 2)
+  colnames(vals) <- paste0(dem, "^", poly)
+  list(vars = vals, init = rep(0, length(poly)))
+}
