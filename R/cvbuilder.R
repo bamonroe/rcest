@@ -59,7 +59,7 @@ setClass("cbvec", slots = c("values" = "list"))
 #'
 #' @import methods
 #' @exportClass  cbunion
-setClassUnion("cbunion", c("cvb", "cbvec", "numeric", "character"))
+setClassUnion("cbunion", c("cvb", "cbvec", "numeric", "character", "NULL"))
 
 #' @title Combine, 'c', method when a "cvb" object is in dots
 #' @import methods
@@ -96,7 +96,7 @@ setMethod(f = "c",
                   count <- count + 1
                   olist[[count]] <- values[[j]]
                 }
-              } else {
+              } else if (! is.null(v)) {
                 stop(paste0("Cannot combine argument '", i, "' with remaining vector."))
               }
             }
