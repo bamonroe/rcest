@@ -60,7 +60,6 @@ delta_var <- function(g, mu, sigma, gp = NULL, ...) {
   }
   val
 }
-
 #' @title Get Two-Tailed p-Value of Statistic Using Delta Method
 #'
 #' @param g function to transform parameters
@@ -72,9 +71,14 @@ delta_var <- function(g, mu, sigma, gp = NULL, ...) {
 delta_pval <- function(g, mu, sigma, gp = NULL, h0 = 0, ...) {
   gx <- g(mu, ...)
   se <- sqrt(delta_var(g = g, mu = mu, sigma = sigma, gp = gp, ...))
+  d_pval(gx = gx, se = se, h0 = h0)
+}
+
+d_pval <- function(gx, se, h0) {
   z <- abs((gx - h0) / se)
   pnorm(z, lower.tail = FALSE) * 2
 }
+
 
 #' @title Get Two-Tailed Confidence Interval of Statistic Using Delta Method
 #'
@@ -86,12 +90,13 @@ delta_pval <- function(g, mu, sigma, gp = NULL, h0 = 0, ...) {
 delta_conf <- function(g, mu, sigma, gp = NULL, ...) {
   gx <- g(mu, ...)
   se <- sqrt(delta_var(g = g, mu = mu, sigma = sigma, gp = gp, ...))
+  confidence(gx = gx, se = se)
+}
 
+d_confidence <- function(gx, se) {
   ul <- abs(qnorm((1 - .95) / 2))
-
   lv <- gx - se * ul
   uv <- gx + se * ul
-
   out <- c(lv, uv)
   names(out) <- c("L95", "U95")
   out
@@ -111,10 +116,11 @@ delta_conf <- function(g, mu, sigma, gp = NULL, ...) {
 delta_parsed <- function(g, mu, sigma, h0 = 0, gp = NULL, ...) {
   gx   <- g(mu, ...)
   se   <- sqrt(delta_var(g = g, mu = mu, sigma = sigma, gp = gp, ...))
-  conf <- delta_conf(g = g, mu = mu, sigma = sigma, gp = gp, ...)
-  pval <- delta_pval(g = g, mu = mu, sigma = sigma, gp = gp, h0 = h0, ...)
-  val  <- data.frame(gx, se, conf[1], conf[2], h0, pval)
 
-  names(val) <- c("Est", "SE", "L95", "U95", "h0", "pval")
+  conf <- d_confidence(gx = gx, se = se)
+  pval <- d_pval(gx = gx, se = se, h0 = h0)
+  val  <- data.frame(gx, se, conf[1], conf[2], h0, pval)
+  rownames(val) <- NULL
+  names(val)    <- c("Est", "SE", "L95", "U95", "h0", "pval")
   val
 }
