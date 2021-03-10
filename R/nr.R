@@ -30,7 +30,8 @@ nr_option_defaults <- function(optopt) {
 # negitive eigen values
 hessian_negdef <- function(h, optopt) {
   # An identity matrix
-  iden  <- diag(nrow(h))
+  nrh   <- nrow(h)
+  iden  <- diag(ifelse(is.null(nrh), 1, nrh))
   count <- 0
   # Loop until all eigenvalues are negitive
   e <- eigen(h)$values
