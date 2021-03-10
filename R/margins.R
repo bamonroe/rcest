@@ -58,12 +58,22 @@ marg_worker <- function(pvec, res, m, ...) {
 #' @export margins
 margins <- function(mset, lafun = lapply, ...) {
   v <- lafun(mset, function(m) {
-    delta_parsed(g     = marg_worker,
+    out <- delta_parsed(g     = marg_worker,
                  mu    = m$res$estimates,
                  sigma = m$res$covmat,
                  res   = m$res,
                  m     = m,
                  ...)
+    out$margin <- m$type
+    out$par    <- m$par
+    out$dem    <- ifelse("dem" %in% names(m), m$dem, "")
+    out$b0     <- ifelse("b0"  %in% names(m), m$b0,  "")
+    out$b1     <- ifelse("b1"  %in% names(m), m$b1,  "")
+
+    cnames <- colnames(out)
+    norder <- c("margin", "par", "dem", "b0", "b1")
+    norder <- c(norder, cnames[!cnames %in% norder])
+    out[, norder]
   })
   v <- do.call(rbind, v)
   v
