@@ -4,18 +4,18 @@ library(rcest)
 # Basic tests for setting the cvb
 test_that("covar builder sets a proper function in the environment", {
   fn <- function(inst, val) {
-      vars <- inst[, 1:3]
-      init <- rep(0, 3)
-      list(vars = var, init = init)
+    vars <- inst[, 1:3]
+    init <- rep(0, 3)
+    list(vars = var, init = init)
   }
   expect_invisible(set_cvb(c("Test1", "t1"), fn))
 })
 
 test_that("the names are set correctly", {
   fn <- function(inst, val) {
-      vars <- inst[, 1:3]
-      init <- rep(0, 3)
-      list(vars = var, init = init)
+    vars <- inst[, 1:3]
+    init <- rep(0, 3)
+    list(vars = var, init = init)
   }
   expect_error(set_cvb(c(1:2), fn), "'names' must be a character vector")
 })
@@ -35,11 +35,11 @@ test_that("improper argument list throws an error", {
 test_that("the cvb is listed as available", {
   # Not a proper cvb function, but won't error out until called
   fn <- function(inst, val) {
-      list(vars = 1, init = 1)
+    list(vars = 1, init = 1)
   }
   set_cvb(c("Test1", "t1"), fn)
   defaults <- c("identity", "id", "dummy", "d", "polynomial", "poly", "p")
-  avail    <- c(defaults, "Test1", "t1")
+  avail <- c(defaults, "Test1", "t1")
   expect_setequal(avail_cvb(), avail)
 })
 
@@ -50,7 +50,7 @@ test_that("the cvb constructer returns a cvb class object", {
 })
 
 test_that("the cvb constructer fails when the cvb hasn't been set", {
-  emsg <-  "cvb 'fail' not in covar environment. Did you forget to set it?"
+  emsg <- "cvb 'fail' not in covar environment. Did you forget to set it?"
   expect_error(v <- cvb("fail"), emsg)
 })
 
@@ -97,4 +97,59 @@ test_that("cvb cannot be combined with non-character/numeric elements", {
   expect_error(c(cv1, cv2, T))
   expect_error(c(cv1, cv2, list()))
   expect_error(c(cv1, cv2, data.frame(one = 1)))
+})
+
+test_that("correct covars are adusted correctly", {
+  set_parser(
+    ftype = "test",
+    fname = "t1",
+    transforms = c("none", "none"),
+    def_pars = c(0, 1),
+    par_names = c("p1", "p2"),
+    description = "Test function"
+  )
+
+  ftypes <- list(test = "t1")
+  covars <- list(test = list(
+    p1 = c(
+      cvb("d", "dem1"),
+      cvb("p", "dem2", 2),
+      "dem2"
+    ),
+    p2 = c()
+  ))
+
+  covars_adj <- list(test = list(
+    p1 = c(
+      cvb("dummy", var = "dem1", include = 1:2),
+      cvb("p", "dem2", 2),
+      "dem2"
+    ),
+    p2 = c()
+  ))
+
+  covars <- covar_sanitize(covars, ftypes = ftypes)
+  covars_adj <- covar_sanitize(covars_adj, ftypes = ftypes)
+
+  inst <- data.frame(
+    dem1 = c(1, 1, 1, 0, 0, 0, 0, 0, 2, 2, 2, 2),
+    dem2 = c(1, 1, 1, 2, 2, 2, 3, 3, 3, 0, 0, 0)
+  )
+
+  iout    <- inst_adjust(covars, inst)
+  ninst   <- iout$inst
+  ncovars <- iout$covars_o
+
+  # Check that the instrument names are as expected
+  expect_setequal(names(ninst), c("dem1", "dem2", "dem1@1", "dem1@2", "dem2^2"))
+  # Check that the out covars are as expected
+  expect_setequal(names(ncovars$test$p1), c("dem1@1", "dem1@2", "dem2^2", "dem2"))
+  # Check the in covars is returned adjusted
+  expect_equal(covars_adj, iout$covars_i)
+
+  # Check that dummy returns the right variables
+  expect_setequal(ninst[["dem1@1"]], ifelse(inst[["dem1"]] == 1, 1, 0))
+  expect_setequal(ninst[["dem1@2"]], ifelse(inst[["dem1"]] == 2, 1, 0))
+  # Check that poly returns the right variables
+  expect_setequal(ninst[["dem2^2"]], inst[["dem2"]]^2)
 })
