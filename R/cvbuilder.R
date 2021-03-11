@@ -123,6 +123,9 @@ get_cvb <- function(name) {
   if (! is.character(name)) {
     stop("cvbuilder 'name' must be a character vector")
   }
+  if (length(name) != 1) {
+    stop("Only one name can be specified for 'get_cvb'")
+  }
   name <- top_env$covar_env$maps[[name]]
   fn   <- top_env$covar_env$fn[[name]]
   fn
