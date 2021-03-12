@@ -53,6 +53,7 @@ cvar_vec_to_numeric <- function(cvar) {
   all_char <- is.character(cvar) & length(names(cvar)) == 0
   mix_char <- is.character(cvar) & length(names(cvar)) != 0
   is_empty <- length(cvar) == 0
+  is_cvb   <- is(cvar, "cvb")
   # No need to do conversion on fully named numeric vectors, or if they are
   # cbvecs
   outvec <- cvar
@@ -74,6 +75,8 @@ cvar_vec_to_numeric <- function(cvar) {
     # And covert to numeric
     outvec <- as.numeric(outvec)
     names(outvec) <- ncvar
+  } else if (is_cvb) {
+    outvec <- new("cbvec", values = list(outvec))
   }
 
   outvec
@@ -182,9 +185,12 @@ covar_sanitize <- function(covars = list(), ftypes = list()) {
     } else {
       cv <- vector(mode = "numeric", length = 0)
     }
+    # Make all stand-alone cvb's into cbvecs
+    if (is(cv, "cvb")) cv <- new("cbvec", values = list(cv))
+    # There are 3 ways one can specify covars, handle all of them
     if (is.list(cv)) {
       out <- cvar_list_to_list(cv, ft, ftypes)
-    } else if (is(cv, "cbvec") | is(cv, "cvb") | is.vector(cv)) {
+    } else if (is(cv, "cbvec") | is.vector(cv)) {
       out <- cvar_vec_to_list(cv, ft, ftypes)
     }
     out
