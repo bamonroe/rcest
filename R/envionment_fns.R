@@ -12,6 +12,7 @@ get_rcenv <- function() {
     get(paste0(env, "_env"), envir = top_env)
   })
   names(out) <- envs
+  out
 }
 
 #' @title Set the set of internal environments
