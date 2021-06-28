@@ -38,7 +38,10 @@ test_that("the cvb is listed as available", {
     list(vars = 1, init = 1)
   }
   set_cvb(c("Test1", "t1"), fn)
-  defaults <- c("identity", "id", "dummy", "d", "polynomial", "poly", "p")
+  defaults <- c("identity", "id",
+                "dummy", "d",
+                "polynomial", "poly", "p",
+                "interaction", "inter", "x")
   avail <- c(defaults, "Test1", "t1")
   expect_setequal(avail_cvb(), avail)
 })

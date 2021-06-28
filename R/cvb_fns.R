@@ -73,3 +73,16 @@ cvb_polynomial <- function(inst, dem, poly) {
   colnames(vals) <- paste0(dem, "^", poly)
   list(vars = vals, init = rep(0, length(poly)))
 }
+
+cvb_interaction <- function(inst, dem) {
+  # make a default values data.frame
+  vals <- as.data.frame(matrix(1, nrow = nrow(inst), ncol = 1))
+  # Loop over the values in dems interacting as we go
+  for (i in seq_along(dem)) {
+    vals[, 1] <- vals[, 1] * inst[[i]]
+  }
+  # Make the new variable separated by a "*"
+  colnames(vals) <- paste(dem, collapse = "*")
+  out <- list(vars = vals, init = 0)
+  out
+}

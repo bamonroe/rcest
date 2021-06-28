@@ -69,7 +69,6 @@ margins <- function(mset, lafun = lapply, ...) {
     out$dem    <- ifelse("dem" %in% names(m), m$dem, "")
     out$b0     <- ifelse("b0"  %in% names(m), m$b0,  "")
     out$b1     <- ifelse("b1"  %in% names(m), m$b1,  "")
-
     cnames <- colnames(out)
     norder <- c("margin", "par", "dem", "b0", "b1")
     norder <- c(norder, cnames[!cnames %in% norder])

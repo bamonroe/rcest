@@ -89,8 +89,9 @@ set_rcdefault <- function() {
   )
 
   # Set default cvb
-  set_cvb(c("identity",   "id"),        cvb_identity)
-  set_cvb(c("dummy",      "d"),         cvb_dummy)
-  set_cvb(c("polynomial", "poly", "p"), cvb_polynomial)
+  set_cvb(c("identity",    "id"),         cvb_identity)
+  set_cvb(c("dummy",       "d"),          cvb_dummy)
+  set_cvb(c("polynomial",  "poly", "p"),  cvb_polynomial)
+  set_cvb(c("interaction", "inter", "x"), cvb_interaction)
 
 }
