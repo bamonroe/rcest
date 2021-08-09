@@ -106,7 +106,8 @@ nr <- function(x, fn, optopt = list(), ...) {
 
     # Increment the count if we haven't broken out
     count <- count + 1
-    if (optopt$report && docalc) cat(paste0("Iteration: ", count, ", fn: ", l0), "\n")
+    if (optopt$report && docalc)
+      cat(paste0("Iteration: ", count, ", fn: ", l0), "\n")
 
     # If we're not rescaling, calculate the hessian, ensure it's negitive
     # definite, calculate the proposed delta from the previous parameters

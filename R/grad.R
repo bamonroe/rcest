@@ -1,10 +1,12 @@
 grad_checker <- function(o, allow_multi_value) {
   if (! all(is.numeric(o))) {
-    stop("The function passed to 'grad' does a numeric value at the inital parameters")
+    stop("The function passed to 'grad' does a numeric value at " %+%
+         "the inital parameters")
   }
 
   if (! allow_multi_value & length(o) > 1) {
-    stop("The function passed to 'grad' does not return a scalar value. Maybe you need 'jacobian'?")
+    stop("The function passed to 'grad' does not return a scalar value." %+%
+         " Maybe you need 'jacobian'?")
   }
 }
 
@@ -30,7 +32,9 @@ grad <- function(fn, x, step = .Machine$double.eps ^ (1 / 3), ...) {
   # directly, it isn't meant to allow non-scalar outputs, but with hessian or
   # jacobian it is.
   if (exists("allow_multi_value", envir = parent.frame(), inherits = FALSE)) {
-    allow_multi_value <- get("allow_multi_value", envir = parent.frame(), inherits = FALSE)
+    allow_multi_value <- get("allow_multi_value",
+                             envir = parent.frame(),
+                             inherits = FALSE)
   } else {
     allow_multi_value <- FALSE
   }
@@ -59,9 +63,9 @@ grad <- function(fn, x, step = .Machine$double.eps ^ (1 / 3), ...) {
 
 #' @title Find the jacobian of a function
 #'
-#' @description Get the jacobian of a function using a 2-sided delta method. The
-#' jacobian is the gradient at every observation, so this function mainly provides a
-#' convienience wrapper around grad to allow non-scalar functions.
+#' @description Get the jacobian of a function using a 2-sided delta method.
+#' The jacobian is the gradient at every observation, so this function mainly
+#' provides a convienience wrapper around grad to allow non-scalar functions.
 #'
 #' @param fn the function being derived
 #' @param x the parameters at which the gradient is being calulated

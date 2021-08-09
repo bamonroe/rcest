@@ -14,7 +14,9 @@ deriv_selector <- function(deriv_type) {
     else if (deriv_prov == "numDeriv") deriv_fun <- numDeriv::jacobian
     else if (deriv_prov == "pracma")   deriv_fun <- pracma::jacobian
   } else {
-    stop(paste0("'", deriv_type, "' was passed as a deriv type and this doesn't make sense."))
+    stop(paste0("'",
+                deriv_type,
+                "' was passed as a deriv type and this doesn't make sense."))
   }
   deriv_fun
 }
@@ -38,14 +40,19 @@ deriv_wrap <- function(deriv_type, par, lfun, wrap_opts, ...) {
 #' @param ... the ... passed to rcest
 #'
 #' @export calc_deriv
-calc_deriv <- function(res = NULL, inst = NULL, lfun = NULL, deriv = "grad", ...) {
+calc_deriv <- function(res = NULL,
+                       inst = NULL,
+                       lfun = NULL,
+                       deriv = "grad",
+                       ...) {
 
   # Check the res obj
   res_check(res)
   # Check the inst obj
   inst_check(inst)
 
-  if (is.null(lfun)) stop("You need to pass in the lfun used in the rcest function")
+  if (is.null(lfun))
+    stop("You need to pass in the lfun used in the rcest function")
 
   if (! deriv %in% c("grad", "jacobian", "hessian")) {
     stop("'derive' must be one of 'grad', 'jacobian', or 'hessian'")
@@ -86,7 +93,8 @@ calc_covmat <- function(res = NULL, inst = NULL, lfun = NULL,
   # Check the inst obj
   inst_check(inst)
 
-  if (is.null(lfun)) stop("You need to pass in the lfun used in the rcest function")
+  if (is.null(lfun))
+    stop("You need to pass in the lfun used in the rcest function")
 
   if (! is.null(cluster)) {
     if (! all(cluster %in% colnames(inst))) {
@@ -134,11 +142,13 @@ calc_covmat <- function(res = NULL, inst = NULL, lfun = NULL,
       meat <- lapply(uids, function(uid) {
           # Which rows of the jacobian belong to the cluster
           rkeep <- which(cluster_var == uid)
-          # The gradient is just the element sum of the jacobian for every observation
-          # If there is only one observation for a cluster, than the jacobian of that observation
-          # is the gradient. But I think it's probably a mistake if this occurs, so warn.
+          # The gradient is just the element sum of the jacobian for every
+          # observation If there is only one observation for a cluster, than
+          # the jacobian of that observation is the gradient. But I think it's
+          # probably a mistake if this occurs, so warn.
           if (length(rkeep) == 1) {
-            warning(paste0("Cluster var has only one observation for uid: ", uid))
+            warning(paste0("Cluster var has only one observation for uid: ",
+                           uid))
             ngrad <- jacobian[rkeep, ]
           } else {
             ngrad <- colSums(jacobian[rkeep, ])
@@ -148,8 +158,8 @@ calc_covmat <- function(res = NULL, inst = NULL, lfun = NULL,
         })
       meat <- Reduce(f = "+", x = meat) # Sum all the cross products by element
 
-      # Implement the sandwich and save it so it can be used with the next cluster
-      # variable, if there is one, or returned.
+      # Implement the sandwich and save it so it can be used with the next
+      # cluster variable, if there is one, or returned.
       covmat <- covmat %*% meat %*% covmat
 
       # Adjust the covmat for finite sample size corrections. See Fuller et al.
