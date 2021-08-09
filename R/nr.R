@@ -8,6 +8,9 @@ nr_option_defaults <- function(optopt) {
   if (! "glapply" %in% names(optopt)) {
     optopt$glapply <- base::lapply
   }
+  if (! "parallel" %in% names(optopt)) {
+    optopt$parallel <- FALSE
+  }
   if (! "lambda_break" %in% names(optopt)) {
     optopt$lambda_break <- 0.00001
   }
@@ -200,8 +203,31 @@ nr_opt <- function(pars, lfun, wrap_opts, method, optopt) {
   # Set default options
   optopt <- nr_option_defaults(optopt)
 
+  fn <- rcest::lfun_wrap
+
+  if (optopt$parallel) {
+    cl <- optopt$cl
+    # Export wrap_opts
+    assign("wrap_opts", wrap_opts, envir = .GlobalEnv)
+    cat("Exporting wrap opts...")
+    s <- Sys.time()
+    parallel::clusterExport(cl = cl, varlist = "wrap_opts")
+    e <- Sys.time()
+    cat("Done in", e - s, "\n")
+
+    optopt$hlapply <- function(...) parallel::parLapply(cl = cl, ...)
+    optopt$glapply <- function(...) parallel::parLapply(cl = cl, ...)
+
+    fn <- function(par, lfun, wrap_opts, sum_res = TRUE) {
+      wrap_opts <- get("wrap_opts", envir = .GlobalEnv)
+      rcest::lfun_wrap(par, lfun, wrap_opts, sum_res)
+    }
+    # Don't carry this around now
+    wrap_opts <- NULL
+  }
+
   out <- nr(x = pars,
-            fn = rcest::lfun_wrap,
+            fn = fn,
             optopt = optopt,
             sum_res = TRUE,
             wrap_opts = wrap_opts,

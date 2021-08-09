@@ -1,6 +1,6 @@
 grad_checker <- function(o, allow_multi_value) {
   if (! all(is.numeric(o))) {
-    stop("The function passed to 'grad' does a numeric value at " %+%
+    stop("The function passed to 'grad' does not return a numeric value at " %+%
          "the inital parameters")
   }
 

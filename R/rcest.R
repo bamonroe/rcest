@@ -90,7 +90,6 @@ lfun_wrap <- function(par, lfun, wrap_opts, sum_res = TRUE) {
   ll
 }
 
-
 #' @title Adjust a parameter matrix for covariates
 #'
 #' @description This will be used almost exclusively in internal functions
