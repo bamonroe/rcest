@@ -18,9 +18,15 @@ grad_checker <- function(o, allow_multi_value) {
 #' @param x the parameters at which the gradient is being calulated
 #' @param step the size of the step used for the delta. Can be a vector where
 #' each element matches to a corresponding x
+#' @lapply The lapply function to use when calculating gradients, defaults to
+#' base lapply
 #' @param ... named variables passed directly to the function
 #' @export grad
-grad <- function(fn, x, step = .Machine$double.eps ^ (1 / 3), ...) {
+grad <- function(fn,
+                 x,
+                 step = .Machine$double.eps ^ (1 / 3),
+                 lapply = base::lapply,
+                 ...) {
   # Step can be a vector of different sized steps for the different x's
   yu <- x + step
   yd <- x - step
@@ -71,11 +77,17 @@ grad <- function(fn, x, step = .Machine$double.eps ^ (1 / 3), ...) {
 #' @param x the parameters at which the gradient is being calulated
 #' @param step the size of the step used for the delta. Can be a vector where
 #' each element matches to a corresponding x
+#' @lapply The lapply function to use when calculating gradients, defaults to
+#' base lapply
 #' @param ... named variables passed directly to the function
 #' @export jacobian
-jacobian <- function(fn, x, step = .Machine$double.eps ^ (1 / 4), ...) {
+jacobian <- function(fn,
+                     x,
+                     step = .Machine$double.eps ^ (1 / 4),
+                     lapply = base::lapply,
+                     ...) {
   allow_multi_value <- TRUE
-  grad(fn, x, step = step, ...)
+  grad(fn, x, step = step, lapply = lapply, ...)
 }
 
 #' @title Find the hessian of a function
@@ -88,13 +100,20 @@ jacobian <- function(fn, x, step = .Machine$double.eps ^ (1 / 4), ...) {
 #' @param x the parameters at which the gradient is being calulated
 #' @param step the size of the step used for the delta. Can be a vector where
 #' each element matches to a corresponding x
+#' @lapply The lapply function to use when calculating gradients, defaults to
+#' base lapply
 #' @param ... named variables passed directly to the function
 #' @export hessian
-hessian <- function(fn, x, step = .Machine$double.eps ^ (1 / 4), ...) {
+hessian <- function(fn,
+                    x,
+                    step = .Machine$double.eps ^ (1 / 4),
+                    hlapply = base::lapply,
+                    glapply = base::lapply,
+                    ...) {
   gwrap <- function(x, ...) {
     allow_multi_value <- FALSE
-    grad(fn, x, step = step, ...)
+    grad(fn, x, step = step, lapply = glapply, ...)
   }
   allow_multi_value <- TRUE
-  grad(gwrap, x, step = step, ...)
+  grad(gwrap, x, step = step, lapply = hlapply, ...)
 }

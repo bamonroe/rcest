@@ -9,6 +9,10 @@ optim_fn <- function(pars, lfun, wrap_opts, method, optopt) {
   if (optopt$report) trace <- 1
   else               trace <- 0
 
+  if (! method %in% c("Brent")) {
+    method <- toupper(method)
+  }
+
   controls <- list(fnscale = -1, trace = trace, maxit = optopt$iterations)
   opt_res <- optim(par = pars,
                    fn = lfun_wrap,
