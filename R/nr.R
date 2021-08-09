@@ -209,9 +209,9 @@ nr_opt <- function(pars, lfun, wrap_opts, method, optopt) {
     cl <- optopt$cl
     # Export wrap_opts
     assign("wrap_opts", wrap_opts, envir = .GlobalEnv)
-    cat("Exporting wrap opts...")
+    cat("Exporting wrap opts....")
     s <- Sys.time()
-    parallel::clusterExport(cl = cl, varlist = "wrap_opts")
+    parallel::clusterExport(cl = cl, varlist = "wrap_opts", envir = .GlobalEnv)
     e <- Sys.time()
     cat("Done in", e - s, "\n")
 
@@ -232,6 +232,11 @@ nr_opt <- function(pars, lfun, wrap_opts, method, optopt) {
             sum_res = TRUE,
             wrap_opts = wrap_opts,
             lfun = lfun)
+
+  # Delete the temporary allocation if possible
+  if (optopt$parallel) {
+    rm(list = "wrap_opts", envir = .GlobalEnv)
+  }
 
   list(estimates = out$par,
        likelihood = out$value,

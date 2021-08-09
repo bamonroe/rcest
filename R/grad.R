@@ -27,6 +27,7 @@ grad <- function(fn,
                  step = .Machine$double.eps ^ (1 / 3),
                  lapply = base::lapply,
                  ...) {
+
   # Step can be a vector of different sized steps for the different x's
   yu <- x + step
   yd <- x - step
@@ -45,22 +46,27 @@ grad <- function(fn,
     allow_multi_value <- FALSE
   }
 
-  # There is scope to parallelize this function here if need be
-  out <- lapply(seq_along(x), function(i) {
-    y    <- x
-
-    y[i] <- yu[i]
-    a    <- fn(y, ...)
-
-    # Run the checker, but only once
-    if (gchecker) grad_checker(a, allow_multi_value)
-    gchecker <- F
-
-    y[i] <- yd[i]
-    b    <- fn(y, ...)
-
-    (a - b) / (2 * step[i])
+  # Pre allocate the sets of parameters to calculate over
+  sets <- base::lapply(seq_along(x), function(i) {
+    upper    <- x
+    upper[i] <- yu[i]
+    lower    <- x
+    lower[i] <- yd[i]
+    list(u = upper, l = lower, s = step[i])
   })
+
+  #if (gchecker) grad_checker(a, allow_multi_value)
+  #gchecker <- F
+
+  gfun <- function(pvec, ...) {
+    a    <- fn(pvec$u, ...)
+    # Run the checker, but only once
+    b    <- fn(pvec$l, ...)
+    (a - b) / (2 * pvec$s)
+  }
+
+  # There is scope to parallelize this function here if need be
+  out <- lapply(sets, gfun, ...)
   out <- do.call(cbind, out)
   # Collapse the dimensions
   if (nrow(out) == 1) out <- c(out)
