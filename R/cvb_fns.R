@@ -31,7 +31,7 @@ cvb_identity <- function(inst, ...) {
   out
 }
 
-cvb_dummy <- function(inst, var, include = NA, omit = NA) {
+cvb_dummy <- function(inst, var, init = NA, include = NA, omit = NA) {
 
   if (! is.na(include[1])) {
     dvar <- include
@@ -59,6 +59,11 @@ cvb_dummy <- function(inst, var, include = NA, omit = NA) {
   colnames(vars) <- nvec
 
   ivec <- cvar_vec_to_numeric(nvec)
+  for (n in names(ivec)) {
+    if (n %in% names(init)) {
+      ivec[n] <- init[n]
+    }
+  }
 
   ncvb <- cvb(name = "dummy", var = var, include = dvar)
 

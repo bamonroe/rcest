@@ -26,7 +26,8 @@ set_optimizer <- function(method, type = "ml", fn = NULL) {
   }
   opt_types <- c("ml", "bayes")
   if (! type %in% opt_types) {
-    stop("The 'type' argument must be either 'ml' for Maximum Likelihood, or 'bayes' for Baysian")
+    stop("The 'type' argument must be either 'ml' for Maximum Likelihood," %+%
+         " or 'bayes' for Baysian")
   }
   if (! is.function(fn)) stop("'fn' must be a function")
 
@@ -43,7 +44,8 @@ set_optimizer <- function(method, type = "ml", fn = NULL) {
 
 get_optimizer <- function(method) {
   if (! method %in% ls(envir = top_env$optimizer_env)) {
-    stop("The method '", method, "' is not avaialable. Did you forget to set it?")
+    stop("The method '", method,
+         "' is not avaialable. Did you forget to set it?")
   }
   get(method, envir = top_env$optimizer_env)
 }

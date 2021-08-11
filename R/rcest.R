@@ -70,6 +70,13 @@ rcest <- function(inst,  lfun,
 #' @param sum_res Does the function need to be summed?
 #' @export lfun_wrap
 lfun_wrap <- function(par, lfun, wrap_opts, sum_res = TRUE) {
+
+  # Allow wrap opts to be the name of the wrap_opts object
+  # Useful for cluster evaluations
+  if (! is.list(wrap_opts)) {
+    wrap_opts <- get(wrap_opts, envir = .GlobalEnv)
+  }
+
   # Adjust for covariates and transforms
   pmat <- pvec_adjust(par, wrap_opts)
   # Run the user-supplied likelihood funciton

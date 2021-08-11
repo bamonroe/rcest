@@ -18,14 +18,15 @@ grad_checker <- function(o, allow_multi_value) {
 #' @param x the parameters at which the gradient is being calulated
 #' @param step the size of the step used for the delta. Can be a vector where
 #' each element matches to a corresponding x
-#' @lapply The lapply function to use when calculating gradients, defaults to
-#' base lapply
+#' @glapply The lapply function to use when calculating gradients, defaults to
+#' base lapply. You can change this to something else for debugging, or for
+#' parallel computation.
 #' @param ... named variables passed directly to the function
 #' @export grad
 grad <- function(fn,
                  x,
                  step = .Machine$double.eps ^ (1 / 3),
-                 lapply = base::lapply,
+                 glapply = base::lapply,
                  ...) {
 
   # Step can be a vector of different sized steps for the different x's
@@ -55,22 +56,24 @@ grad <- function(fn,
     list(u = upper, l = lower, s = step[i])
   })
 
-  #if (gchecker) grad_checker(a, allow_multi_value)
-  #gchecker <- F
-
-  gfun <- function(pvec, ...) {
-    a    <- fn(pvec$u, ...)
-    # Run the checker, but only once
-    b    <- fn(pvec$l, ...)
-    (a - b) / (2 * pvec$s)
-  }
-
   # There is scope to parallelize this function here if need be
-  out <- lapply(sets, gfun, ...)
+  out <- glapply(sets, gfun, fn = fn,
+                allow_multi_value = allow_multi_value, ...)
   out <- do.call(cbind, out)
   # Collapse the dimensions
   if (nrow(out) == 1) out <- c(out)
   out
+}
+
+gfun <- function(pvec, fn, allow_multi_value, ...) {
+  a <- fn(pvec$u, ...)
+  # Run the checker, but only once
+  if (! exists(x = "gchecker")) {
+    assign("gchecker", F, envir = parent.frame())
+    grad_checker(a, allow_multi_value)
+  }
+  b <- fn(pvec$l, ...)
+  (a - b) / (2 * pvec$s)
 }
 
 #' @title Find the jacobian of a function
@@ -83,17 +86,17 @@ grad <- function(fn,
 #' @param x the parameters at which the gradient is being calulated
 #' @param step the size of the step used for the delta. Can be a vector where
 #' each element matches to a corresponding x
-#' @lapply The lapply function to use when calculating gradients, defaults to
+#' @glapply The lapply function to use when calculating gradients, defaults to
 #' base lapply
 #' @param ... named variables passed directly to the function
 #' @export jacobian
 jacobian <- function(fn,
                      x,
                      step = .Machine$double.eps ^ (1 / 4),
-                     lapply = base::lapply,
+                     glapply = base::lapply,
                      ...) {
   allow_multi_value <- TRUE
-  grad(fn, x, step = step, lapply = lapply, ...)
+  grad(fn, x, step = step, glapply = glapply, ...)
 }
 
 #' @title Find the hessian of a function
@@ -106,8 +109,10 @@ jacobian <- function(fn,
 #' @param x the parameters at which the gradient is being calulated
 #' @param step the size of the step used for the delta. Can be a vector where
 #' each element matches to a corresponding x
-#' @lapply The lapply function to use when calculating gradients, defaults to
-#' base lapply
+#' @hlapply The lapply function to use when calculating second derivitives,
+#' defaults to base lapply
+#' @glapply The lapply function to use when calculating first derivitives,
+#' defaults to base lapply
 #' @param ... named variables passed directly to the function
 #' @export hessian
 hessian <- function(fn,
@@ -116,10 +121,13 @@ hessian <- function(fn,
                     hlapply = base::lapply,
                     glapply = base::lapply,
                     ...) {
-  gwrap <- function(x, ...) {
-    allow_multi_value <- FALSE
-    grad(fn, x, step = step, lapply = glapply, ...)
-  }
   allow_multi_value <- TRUE
-  grad(gwrap, x, step = step, lapply = hlapply, ...)
+  grad(fn = gwrap, x = x, step = step, glapply = hlapply,
+       iglapply = glapply, ifn = fn, istep = step, ...)
+}
+
+gwrap <- function(x, iglapply, ifn, istep, ...) {
+  allow_multi_value <- FALSE
+  v <- grad(fn = ifn, x = x, step = istep, glapply = iglapply, ...)
+  v
 }

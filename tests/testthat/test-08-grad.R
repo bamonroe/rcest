@@ -48,7 +48,7 @@ test_that("the grad function fails when fn doeesn't return scalar numeric output
   x <- c(1, 2)
   f <- function(x) NA
   expect_error(grad(f, x),
-               "The function passed to 'grad' does a numeric value at the inital parameters")
+               "The function passed to 'grad' does not return a numeric value at the inital parameters")
 
 })
 
@@ -57,12 +57,12 @@ test_that("the grad function fails when fn doeesn't return numeric output", {
   x <- c(1, 2)
   f <- function(x) "hello world!"
   expect_error(grad(f, x),
-               "The function passed to 'grad' does a numeric value at the inital parameters")
+               "The function passed to 'grad' does not return a numeric value at the inital parameters")
 
   x <- c(1, 2)
   f <- function(x) NA
   expect_error(grad(f, x),
-               "The function passed to 'grad' does a numeric value at the inital parameters")
+               "The function passed to 'grad' does not return a numeric value at the inital parameters")
 
 })
 

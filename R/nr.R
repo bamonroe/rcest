@@ -1,37 +1,24 @@
+default_optopt <- function(optopt, name, dvalue) {
+  if (! name %in% names(optopt)) {
+    optopt[[name]] <- dvalue
+  }
+  optopt
+}
 nr_option_defaults <- function(optopt) {
-  if (! "grad_break" %in% names(optopt)) {
-    optopt$grad_break <- 1e-6
-  }
-  if (! "hlapply" %in% names(optopt)) {
-    optopt$hlapply <- base::lapply
-  }
-  if (! "glapply" %in% names(optopt)) {
-    optopt$glapply <- base::lapply
-  }
-  if (! "parallel" %in% names(optopt)) {
-    optopt$parallel <- FALSE
-  }
-  if (! "lambda_break" %in% names(optopt)) {
-    optopt$lambda_break <- 0.00001
-  }
-  if (! "lambda_upscale" %in% names(optopt)) {
-    optopt$lambda_upscale <- 1
-  }
-  if (! "lambda_downscale" %in% names(optopt)) {
-    optopt$lambda_downscale <- 2
-  }
-  if (! "negdef_scalar" %in% names(optopt)) {
-    optopt$negdef_scalar <- 10
-  }
-  if (! "iterations" %in% names(optopt)) {
-    optopt$iterations <- Inf
-  }
-  if (! "report" %in% names(optopt)) {
-    optopt$report <- F
-  }
-  if (! "trace" %in% names(optopt)) {
-    optopt$trace <- 0
-  }
+
+  optopt <- default_optopt(optopt, "grad_break", 1e-6)
+  optopt <- default_optopt(optopt, "lambda_break", 0.00001)
+  optopt <- default_optopt(optopt, "lambda_upscale", 1)
+  optopt <- default_optopt(optopt, "lambda_downscale", 2)
+  optopt <- default_optopt(optopt, "negdef_scalar", 10)
+  optopt <- default_optopt(optopt, "iterations", Inf)
+  optopt <- default_optopt(optopt, "report", FALSE)
+  optopt <- default_optopt(optopt, "trace", 0)
+
+  # For Parallel computing
+  optopt <- default_optopt(optopt, "hlapply", base::lapply)
+  optopt <- default_optopt(optopt, "glapply", base::lapply)
+  optopt <- default_optopt(optopt, "parallel", FALSE)
   optopt
 }
 
@@ -82,6 +69,7 @@ nr <- function(x, fn, optopt = list(), ...) {
   # gradient break
   gbreak <- F
 
+  # I have (tentative) support for multiple providers of gradient functions.
   gfun <- deriv_selector("grad")
   hfun <- deriv_selector("hessian")
 
@@ -89,6 +77,10 @@ nr <- function(x, fn, optopt = list(), ...) {
   x0 <- x
   x1 <- x0
   l0 <- fn(x0, ...)
+
+  # Lambda is a scaling parameter. Since basically every problem we'll actually
+  # want to solve is not a quadratic, we want to overstep or understep the
+  # quadratic prediction.
   lambda <- 1
   count  <- 0
   while (TRUE) {
@@ -99,14 +91,11 @@ nr <- function(x, fn, optopt = list(), ...) {
     }
 
     # If we're adjusting lambda, we don't need to re-calculate g and h
-    docalc <- if (identical(x0, x1)) {
-      TRUE
-    } else {
-      FALSE
-    }
+    docalc <- identical(x0, x1)
 
     # Calculate the gradient
-    if (docalc) g <- gfun(fn, x0, lapply = optopt$glapply, ...)
+    if (docalc) g <- gfun(fn, x0, glapply = optopt$glapply, ...)
+
     # Check if the gradient is within the tolerance of 0
     if (all(abs(g) < optopt$grad_break)) {
       gbreak <- T
@@ -203,31 +192,35 @@ nr_opt <- function(pars, lfun, wrap_opts, method, optopt) {
   # Set default options
   optopt <- nr_option_defaults(optopt)
 
-  fn <- rcest::lfun_wrap
-
   if (optopt$parallel) {
     cl <- optopt$cl
     # Export wrap_opts
-    assign("wrap_opts", wrap_opts, envir = .GlobalEnv)
-    cat("Exporting wrap opts....")
+    name <- "rcest_wrap_opts"
+    assign(name, wrap_opts, envir = .GlobalEnv)
+    size <- (format(object.size(wrap_opts), units = "MB"))
+    cat("Exporting wrap opts. Size:", size, "...")
     s <- Sys.time()
-    parallel::clusterExport(cl = cl, varlist = "wrap_opts", envir = .GlobalEnv)
+    parallel::clusterExport(cl = cl,
+                            varlist = name,
+                            envir = .GlobalEnv)
     e <- Sys.time()
     cat("Done in", e - s, "\n")
 
-    optopt$hlapply <- function(...) parallel::parLapply(cl = cl, ...)
-    optopt$glapply <- function(...) parallel::parLapply(cl = cl, ...)
+    optopt$hlapply <- function(...) {
+      list(...) # Force promises to resolve
+      parallel::parLapplyLB(cl = cl, ...)
+    }
 
-    fn <- function(par, lfun, wrap_opts, sum_res = TRUE) {
-      wrap_opts <- get("wrap_opts", envir = .GlobalEnv)
-      rcest::lfun_wrap(par, lfun, wrap_opts, sum_res)
+    optopt$glapply <- function(...) {
+      list(...) # Force promises to resolve
+      parallel::parLapplyLB(cl = cl, ...)
     }
     # Don't carry this around now
-    wrap_opts <- NULL
+    wrap_opts <- name
   }
 
   out <- nr(x = pars,
-            fn = fn,
+            fn = rcest::lfun_wrap,
             optopt = optopt,
             sum_res = TRUE,
             wrap_opts = wrap_opts,
@@ -235,7 +228,7 @@ nr_opt <- function(pars, lfun, wrap_opts, method, optopt) {
 
   # Delete the temporary allocation if possible
   if (optopt$parallel) {
-    rm(list = "wrap_opts", envir = .GlobalEnv)
+    rm(list = name, envir = .GlobalEnv)
   }
 
   list(estimates = out$par,
