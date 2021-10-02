@@ -51,6 +51,8 @@ set_rcdefault <- function() {
   # Optimizers hand-implemented in this package
   set_optimizer(method = c("runonce", "RUN_ONCE"),        type = "ml", fn = runonce_fn)
   set_optimizer(method = c("Newton-Rhapson", "NR", "nr"), type = "ml", fn = nr_opt)
+  set_optimizer(method = c("Newton's Root Finder", "Newton's Method", "NRF", "nrf"),
+                type = "ml", fn = nr_opt)
 
   set_transform(name = "none",
                 g    = function(x) x,

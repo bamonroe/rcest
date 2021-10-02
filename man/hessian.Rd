@@ -4,7 +4,14 @@
 \alias{hessian}
 \title{Find the hessian of a function}
 \usage{
-hessian(fn, x, step = .Machine$double.eps^(1/4), ...)
+hessian(
+  fn,
+  x,
+  step = .Machine$double.eps^(1/4),
+  hlapply = base::lapply,
+  glapply = base::lapply,
+  ...
+)
 }
 \arguments{
 \item{fn}{the function being derived}
@@ -13,6 +20,9 @@ hessian(fn, x, step = .Machine$double.eps^(1/4), ...)
 
 \item{step}{the size of the step used for the delta. Can be a vector where
 each element matches to a corresponding x}
+
+\item{glapply}{The lapply function to use when calculating first
+derivitives, defaults to base lapply}
 
 \item{...}{named variables passed directly to the function}
 }

@@ -4,7 +4,7 @@
 \alias{grad}
 \title{Find the gradient of a function}
 \usage{
-grad(fn, x, step = .Machine$double.eps^(1/3), ...)
+grad(fn, x, step = .Machine$double.eps^(1/3), glapply = base::lapply, ...)
 }
 \arguments{
 \item{fn}{the function being derived}
@@ -13,6 +13,10 @@ grad(fn, x, step = .Machine$double.eps^(1/3), ...)
 
 \item{step}{the size of the step used for the delta. Can be a vector where
 each element matches to a corresponding x}
+
+\item{glapply}{The lapply function to use when calculating gradients, defaults to
+base lapply. You can change this to something else for debugging, or for
+parallel computation.}
 
 \item{...}{named variables passed directly to the function}
 }

@@ -48,6 +48,25 @@ hessian_negdef <- function(h, optopt) {
   h
 }
 
+nr_convreport <- function(res, optopt) {
+  if (optopt$report) {
+    if (res$retcode == 0) {
+      cat("Converged, gradient close to 0\n")
+    } else if (res$retcode == 1) {
+      cat("No improvment could be found, not perfect convergance\n")
+    } else if (res$retcode == 2) {
+      cat("Iteration limit reached\n")
+    }
+    cat("fn:", res$value, "\n")
+    if (optopt$trace > 0) {
+      cat("x:", res$par, "\n")
+    }
+    if (optopt$trace > 1) {
+      cat("grad:", res$grad, "\n")
+    }
+  }
+}
+
 #' @title Newton-Rhapson Optimizer
 #'
 #' @description Finds the maximum of a function
@@ -168,23 +187,123 @@ nr <- function(x, fn, optopt = list(), ...) {
   res
 }
 
-nr_convreport <- function(res, optopt) {
-  if (optopt$report) {
-    if (res$retcode == 0) {
-      cat("Converged, gradient close to 0\n")
-    } else if (res$retcode == 1) {
-      cat("No improvment could be found, not perfect convergance\n")
-    } else if (res$retcode == 2) {
-      cat("Iteration limit reached\n")
+
+#' @title Newton's Root Finding Method
+#'
+#' @description Finds the root (0 value) of a function
+#'
+#' @param x the initial parameters of the function
+#' @param fn the objective function being maximized
+#' @param optopt a list of options for the optimizer
+#' @param ... named variables passed directly to the objective function
+#' @export nrf
+nrf <- function(x, fn, optopt = list(), ...) {
+
+  # Set default options
+  optopt <- nr_option_defaults(optopt)
+
+  # iteration break
+  ibreak <- F
+  # lambda break
+  lbreak <- F
+  # gradient break
+  gbreak <- F
+
+  # I have (tentative) support for multiple providers of gradient functions.
+  gfun <- deriv_selector("grad")
+
+  # Initial values
+  x0 <- x
+  x1 <- x0
+  l0 <- fn(x0, ...)
+
+  # Lambda is a scaling parameter. Since basically every problem we'll actually
+  # want to solve is not a quadratic, we want to overstep or understep the
+  # quadratic prediction.
+  lambda <- .1
+  count  <- 0
+  upscale <- F
+  while (TRUE) {
+    # Test if we're breaking iterations
+    if (count >= optopt$iterations) {
+      ibreak <- T
+      break
     }
-    cat("fn:", res$value, "\n")
-    if (optopt$trace > 0) {
-      cat("x:", res$par, "\n")
+
+    # If we're adjusting lambda, we don't need to re-calculate g and h
+    docalc <- identical(x0, x1)
+
+    # Calculate the gradient
+    if (docalc) {
+      if (optopt$trace > 0) cat("Calculating gradient\n")
+      g <- gfun(fn, x0, glapply = optopt$glapply, ...)
     }
+
+    # Check if the gradient is within the tolerance of 0
+    if (all(abs(g) < optopt$grad_break)) {
+      gbreak <- T
+      break
+    }
+
+    # Increment the count if we haven't broken out
+    count <- count + 1
+    if (optopt$report && docalc)
+      cat(paste0("Iteration: ", count, ", fn: ", l0), "\n")
+
+    # Calculate next step
+    if (!docalc & optopt$trace > 0) {
+      if (!upscale) {
+        cat("Downscaling next step\n")
+      }
+    } else if (upscale & optopt$trace > 0) {
+        cat("Upscaling next step\n")
+    }
+    x1 <- x0 + lambda * g
+    l1 <- fn(x1, ...)
+    l1 <- if (!is.finite(l1)) -Inf else l1
+
     if (optopt$trace > 1) {
-      cat("grad:", res$grad, "\n")
+      cat("x0:", x0, "\n")
+      cat("x1:", x1, "\n")
+    }
+    if (optopt$trace > 2) {
+      cat("g:",  g,  "\n")
+      cat("l0:", l0, "\n")
+      cat("l1:", l1, "\n")
+    }
+
+    if (l1 > l0) {
+      x0 <- x1
+      l0 <- l1
+      lambda <- lambda * optopt$lambda_upscale
+      upscale <- T
+    } else {
+      count  <- count - 1
+      lambda <- lambda / optopt$lambda_downscale
+      upscale <- F
+    }
+    if (lambda < optopt$lambda_break) {
+      lbreak <- T
+      break
     }
   }
+
+  retcode <- 0
+  if (gbreak) {
+    retcode <- 0
+  } else if (lbreak) {
+    retcode <- 1
+  } else if (ibreak) {
+    retcode <- 2
+  }
+
+  res <- list(par        = c(x0),
+              value      = l0,
+              grad       = g,
+              iterations = count,
+              retcode    = retcode)
+  nr_convreport(res, optopt)
+  res
 }
 
 # Function for set_optimizer
@@ -219,12 +338,21 @@ nr_opt <- function(pars, lfun, wrap_opts, method, optopt) {
     wrap_opts <- name
   }
 
-  out <- nr(x = pars,
-            fn = rcest::lfun_wrap,
-            optopt = optopt,
-            sum_res = TRUE,
-            wrap_opts = wrap_opts,
-            lfun = lfun)
+  if (method == "NR") {
+    out <- nr(x = pars,
+              fn = rcest::lfun_wrap,
+              optopt = optopt,
+              sum_res = TRUE,
+              wrap_opts = wrap_opts,
+              lfun = lfun)
+  } else {
+    out <- nrf(x = pars,
+              fn = rcest::lfun_wrap,
+              optopt = optopt,
+              sum_res = TRUE,
+              wrap_opts = wrap_opts,
+              lfun = lfun)
+  }
 
   # Delete the temporary allocation if possible
   if (optopt$parallel) {

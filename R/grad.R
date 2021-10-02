@@ -18,7 +18,7 @@ grad_checker <- function(o, allow_multi_value) {
 #' @param x the parameters at which the gradient is being calulated
 #' @param step the size of the step used for the delta. Can be a vector where
 #' each element matches to a corresponding x
-#' @glapply The lapply function to use when calculating gradients, defaults to
+#' @param glapply The lapply function to use when calculating gradients, defaults to
 #' base lapply. You can change this to something else for debugging, or for
 #' parallel computation.
 #' @param ... named variables passed directly to the function
@@ -86,8 +86,8 @@ gfun <- function(pvec, fn, allow_multi_value, ...) {
 #' @param x the parameters at which the gradient is being calulated
 #' @param step the size of the step used for the delta. Can be a vector where
 #' each element matches to a corresponding x
-#' @glapply The lapply function to use when calculating gradients, defaults to
-#' base lapply
+#' @param glapply The lapply function to use when calculating gradients,
+#' defaults to base lapply
 #' @param ... named variables passed directly to the function
 #' @export jacobian
 jacobian <- function(fn,
@@ -111,8 +111,8 @@ jacobian <- function(fn,
 #' each element matches to a corresponding x
 #' @hlapply The lapply function to use when calculating second derivitives,
 #' defaults to base lapply
-#' @glapply The lapply function to use when calculating first derivitives,
-#' defaults to base lapply
+#' @param glapply The lapply function to use when calculating first
+#' derivitives, defaults to base lapply
 #' @param ... named variables passed directly to the function
 #' @export hessian
 hessian <- function(fn,

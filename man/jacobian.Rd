@@ -4,7 +4,7 @@
 \alias{jacobian}
 \title{Find the jacobian of a function}
 \usage{
-jacobian(fn, x, step = .Machine$double.eps^(1/4), ...)
+jacobian(fn, x, step = .Machine$double.eps^(1/4), glapply = base::lapply, ...)
 }
 \arguments{
 \item{fn}{the function being derived}
@@ -14,10 +14,13 @@ jacobian(fn, x, step = .Machine$double.eps^(1/4), ...)
 \item{step}{the size of the step used for the delta. Can be a vector where
 each element matches to a corresponding x}
 
+\item{glapply}{The lapply function to use when calculating gradients,
+defaults to base lapply}
+
 \item{...}{named variables passed directly to the function}
 }
 \description{
-Get the jacobian of a function using a 2-sided delta method. The
-jacobian is the gradient at every observation, so this function mainly provides a
-convienience wrapper around grad to allow non-scalar functions.
+Get the jacobian of a function using a 2-sided delta method.
+The jacobian is the gradient at every observation, so this function mainly
+provides a convienience wrapper around grad to allow non-scalar functions.
 }
