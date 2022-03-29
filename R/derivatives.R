@@ -82,11 +82,14 @@ calc_deriv <- function(res = NULL,
 #' @param inst the inst passed to rcest
 #' @param lfun the lfun passed to rcest
 #' @param cluster the variables to cluster on
+#' @param do_par calculate the hessian in parallel?
+#' @param cl the cluster object for parallelization
 #' @param ... the ... passed to rcest
 #'
 #' @export calc_covmat
-calc_covmat <- function(res = NULL, inst = NULL, lfun = NULL,
-                         cluster = NULL, ...) {
+calc_covmat <- function(res = NULL, inst = NULL, lfun = NULL, cluster = NULL,
+                        do_par = FALSE, cl = NULL,
+                        ...) {
 
   # Check the res obj
   res_check(res)
@@ -104,6 +107,16 @@ calc_covmat <- function(res = NULL, inst = NULL, lfun = NULL,
     }
   }
 
+  # If we're doing it in parallel
+  if (do_par) {
+    hlapply <- function(...) {
+      list(...) # Force promises to resolve
+      parallel::parLapplyLB(cl = cl, ...)
+    }
+  } else {
+    hlapply <- base::lapply
+  }
+
   wrap_opts <- get_wrap_opts(inst = inst,
                              ftypes = res$ftypes,
                              covars = res$covars_in,
@@ -118,7 +131,8 @@ calc_covmat <- function(res = NULL, inst = NULL, lfun = NULL,
 
   # First the bread
   hessian <- deriv_wrap(deriv_type = "hessian", par = res$estimates,
-                        lfun = lfun, wrap_opts = wrap_opts)
+                        lfun = lfun, wrap_opts = wrap_opts,
+                        hlapply = hlapply)
 
   # Inverse of the hessian (Also the non-corrected standard errors)
   covmat <- tryCatch(solve(-hessian), error = function(e) NA)
@@ -136,7 +150,8 @@ calc_covmat <- function(res = NULL, inst = NULL, lfun = NULL,
       # Implement a sandwich estimator
       # Calculate the Jacobian for the full dataset
       jacobian <- deriv_wrap(deriv_type = "jacobian", par = res$estimates,
-                            lfun = lfun, wrap_opts = wrap_opts)
+                             lfun = lfun, wrap_opts = wrap_opts,
+                             glapply = hlapply)
 
       # Now for each cluster, reduce the jabobian to the gradient, just a colsum
       meat <- lapply(uids, function(uid) {

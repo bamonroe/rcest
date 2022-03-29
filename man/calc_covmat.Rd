@@ -4,7 +4,15 @@
 \alias{calc_covmat}
 \title{Calculate the Covariance Matrix}
 \usage{
-calc_covmat(res = NULL, inst = NULL, lfun = NULL, cluster = NULL, ...)
+calc_covmat(
+  res = NULL,
+  inst = NULL,
+  lfun = NULL,
+  cluster = NULL,
+  do_par = FALSE,
+  cl = NULL,
+  ...
+)
 }
 \arguments{
 \item{res}{the result of the rcest optimization}
@@ -14,6 +22,10 @@ calc_covmat(res = NULL, inst = NULL, lfun = NULL, cluster = NULL, ...)
 \item{lfun}{the lfun passed to rcest}
 
 \item{cluster}{the variables to cluster on}
+
+\item{do_par}{calculate the hessian in parallel?}
+
+\item{cl}{the cluster object for parallelization}
 
 \item{...}{the ... passed to rcest}
 }
