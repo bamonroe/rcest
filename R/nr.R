@@ -132,14 +132,14 @@ nr <- function(x, fn, optopt = list(), ...) {
     if (docalc) {
       h0 <- hfun(fn, x0, hlapply = optopt$hlapply, ...)
       h1 <- hessian_negdef(h0, optopt)
-      if (!identical(h0, h1) & optopt$trace > 0) {
+      if (!identical(h0, h1) && optopt$trace > 0) {
         cat("Hessian not negitive definite. Adjusting.\n")
       }
       p <- qr.solve(-h1, g)
     }
 
     # Calculate next step
-    if (!docalc & optopt$trace > 0) cat("Rescaling next step\n")
+    if (!docalc && optopt$trace > 0) cat("Rescaling next step\n")
     x1 <- x0 + lambda * p
     l1 <- fn(x1, ...)
     l1 <- if (!is.finite(l1)) -Inf else l1
