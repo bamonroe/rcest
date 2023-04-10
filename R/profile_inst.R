@@ -16,6 +16,8 @@ profile_inst <- function(inst, layout, ...) {
 }
 
 #' @title Rank the instrument
+#' Ranks outcomes from highest to lowest, and also adjusts Max/Min columns to
+#' reflect maximum (minimum) non-zero probability outcomes
 #'
 #' @param inst from profile_inst
 #' @export rank_inst

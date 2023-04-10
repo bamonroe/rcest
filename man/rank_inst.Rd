@@ -2,7 +2,9 @@
 % Please edit documentation in R/profile_inst.R
 \name{rank_inst}
 \alias{rank_inst}
-\title{Rank the instrument}
+\title{Rank the instrument
+Ranks outcomes from highest to lowest, and also adjusts Max/Min columns to
+reflect maximum (minimum) non-zero probability outcomes}
 \usage{
 rank_inst(inst, layout, use_times = T, ...)
 }
@@ -11,4 +13,6 @@ rank_inst(inst, layout, use_times = T, ...)
 }
 \description{
 Rank the instrument
+Ranks outcomes from highest to lowest, and also adjusts Max/Min columns to
+reflect maximum (minimum) non-zero probability outcomes
 }
