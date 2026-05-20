@@ -1,6 +1,7 @@
+*.o
+*.so
+*.rds
 .Rproj.user
 .Rhistory
 .RData
 tags
-README.html
-tests/Rlib

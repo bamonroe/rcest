@@ -1,0 +1,104 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head><title>R: Wrapper functions to ease estimation with choice data</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body>
+<h1> Wrapper functions to ease estimation with choice data
+<img class="toplogo" src="../../../doc/html/Rlogo.svg" alt="[R logo]" />
+</h1>
+<hr/>
+<div style="text-align: center;">
+<a href="../../../doc/html/packages.html"><img class="arrow" src="../../../doc/html/left.jpg" alt="[Up]" /></a>
+<a href="../../../doc/html/index.html"><img class="arrow" src="../../../doc/html/up.jpg" alt="[Top]" /></a>
+</div><h2>Documentation for package &lsquo;rcest&rsquo; version 0.7.1</h2>
+
+<ul><li><a href="../DESCRIPTION">DESCRIPTION file</a>.</li>
+</ul>
+
+<h2>Help Pages</h2>
+
+
+<table width="100%">
+<tr><td style="width: 25%;"><a href="avail_transform.html">avail_transform</a></td>
+<td>Get a list of available transforms</td></tr>
+<tr><td style="width: 25%;"><a href="calc_covmat.html">calc_covmat</a></td>
+<td>Calculate the Covariance Matrix</td></tr>
+<tr><td style="width: 25%;"><a href="calc_deriv.html">calc_deriv</a></td>
+<td>Calculate Numeric Derivitives of Likelihood Function</td></tr>
+<tr><td style="width: 25%;"><a href="covar_index.html">covar_index</a></td>
+<td>Covar Index</td></tr>
+<tr><td style="width: 25%;"><a href="covar_names.html">covar_names</a></td>
+<td>Covar Names</td></tr>
+<tr><td style="width: 25%;"><a href="covar_sanitize.html">covar_sanitize</a></td>
+<td>Covariate Sanitizer</td></tr>
+<tr><td style="width: 25%;"><a href="delta_conf.html">delta_conf</a></td>
+<td>Get Two-Tailed Confidence Interval of Statistic Using Delta Method</td></tr>
+<tr><td style="width: 25%;"><a href="delta_parsed.html">delta_parsed</a></td>
+<td>Generate Parsed Matrix of Statistic Using Delta Method</td></tr>
+<tr><td style="width: 25%;"><a href="delta_pval.html">delta_pval</a></td>
+<td>Get Two-Tailed p-Value of Statistic Using Delta Method</td></tr>
+<tr><td style="width: 25%;"><a href="delta_se.html">delta_se</a></td>
+<td>Get Standard Errors of Statistic Using Delta Method</td></tr>
+<tr><td style="width: 25%;"><a href="del_profile.html">del_profile</a></td>
+<td>Delete a Regex Profile</td></tr>
+<tr><td style="width: 25%;"><a href="est_ftypes.html">est_ftypes</a></td>
+<td>Return estimates of parameters as ftype and covars list</td></tr>
+<tr><td style="width: 25%;"><a href="est_predict.html">est_predict</a></td>
+<td>Predict Base Parameters</td></tr>
+<tr><td style="width: 25%;"><a href="fn_check.html">fn_check</a></td>
+<td>Check the arguments of a function</td></tr>
+<tr><td style="width: 25%;"><a href="ftype_index.html">ftype_index</a></td>
+<td>Main parameter index for different fun types</td></tr>
+<tr><td style="width: 25%;"><a href="ftype_sanitize.html">ftype_sanitize</a></td>
+<td>Sanitize the ftypes</td></tr>
+<tr><td style="width: 25%;"><a href="get_parser.html">get_parser</a></td>
+<td>Fetch ftype parser</td></tr>
+<tr><td style="width: 25%;"><a href="get_profile.html">get_profile</a></td>
+<td>Get Regex Profile</td></tr>
+<tr><td style="width: 25%;"><a href="get_rcenv.html">get_rcenv</a></td>
+<td>Get a list of internal environments</td></tr>
+<tr><td style="width: 25%;"><a href="get_transform.html">get_transform</a></td>
+<td>Get a transform function for parameters</td></tr>
+<tr><td style="width: 25%;"><a href="get_wrap_opts.html">get_wrap_opts</a></td>
+<td>Generate the list that is used with a handful of rcest functions</td></tr>
+<tr><td style="width: 25%;"><a href="init_sanitize.html">init_sanitize</a></td>
+<td>Init the ftypes</td></tr>
+<tr><td style="width: 25%;"><a href="layout_convert.html">layout_convert</a></td>
+<td>Convert registered inst to standard layout inst</td></tr>
+<tr><td style="width: 25%;"><a href="lfun_wrap.html">lfun_wrap</a></td>
+<td>Top level handling of generic likelihood functions This function is meant to be called from another function which does the necessary prep to make sure that the layout is acceptable, and especially that the ftypes of the pars and covars or acceptable.</td></tr>
+<tr><td style="width: 25%;"><a href="make_parsed.html">make_parsed</a></td>
+<td>Parse results to give familita looking output</td></tr>
+<tr><td style="width: 25%;"><a href="mkcovars.html">mkcovars</a></td>
+<td>Adjust covariates for transforms</td></tr>
+<tr><td style="width: 25%;"><a href="mkinit.html">mkinit</a></td>
+<td>Adjust initial values for transforms</td></tr>
+<tr><td style="width: 25%;"><a href="pmat_adjust.html">pmat_adjust</a></td>
+<td>Adjust a parameter matrix for covariates</td></tr>
+<tr><td style="width: 25%;"><a href="profile_inst.html">profile_inst</a></td>
+<td>Register the instrument</td></tr>
+<tr><td style="width: 25%;"><a href="rank_inst.html">rank_inst</a></td>
+<td>Rank the instrument</td></tr>
+<tr><td style="width: 25%;"><a href="rcest.html">rcest</a></td>
+<td>Maximize a function using ftypes</td></tr>
+<tr><td style="width: 25%;"><a href="sanitize_stdinst.html">sanitize_stdinst</a></td>
+<td>Sanatize std layout instrument</td></tr>
+<tr><td style="width: 25%;"><a href="set_optimizer.html">set_optimizer</a></td>
+<td>Set optimizer method</td></tr>
+<tr><td style="width: 25%;"><a href="set_parser.html">set_parser</a></td>
+<td>Set ftype parser</td></tr>
+<tr><td style="width: 25%;"><a href="set_profile.html">set_profile</a></td>
+<td>Set up Regex Profile</td></tr>
+<tr><td style="width: 25%;"><a href="set_rcdefault.html">set_rcdefault</a></td>
+<td>Set default environment options for rcest</td></tr>
+<tr><td style="width: 25%;"><a href="set_rcenv.html">set_rcenv</a></td>
+<td>Set the set of internal environments</td></tr>
+<tr><td style="width: 25%;"><a href="set_transform.html">set_transform</a></td>
+<td>Set a transform function for parameters</td></tr>
+<tr><td style="width: 25%;"><a href="trans_make.html">trans_make</a></td>
+<td>Make the list of transform names a list of transform objects</td></tr>
+<tr><td style="width: 25%;"><a href="trans_sanitize.html">trans_sanitize</a></td>
+<td>Sanitize the transforms list</td></tr>
+</table>
+</body></html>

@@ -1,0 +1,53 @@
+avail_transform         Get a list of available transforms
+calc_covmat             Calculate the Covariance Matrix
+calc_deriv              Calculate Numeric Derivitives of Likelihood
+                        Function
+covar_index             Covar Index
+covar_names             Covar Names
+covar_sanitize          Covariate Sanitizer
+del_profile             Delete a Regex Profile
+delta_conf              Get Two-Tailed Confidence Interval of Statistic
+                        Using Delta Method
+delta_parsed            Generate Parsed Matrix of Statistic Using Delta
+                        Method
+delta_pval              Get Two-Tailed p-Value of Statistic Using Delta
+                        Method
+delta_se                Get Standard Errors of Statistic Using Delta
+                        Method
+est_ftypes              Return estimates of parameters as ftype and
+                        covars list
+est_predict             Predict Base Parameters
+fn_check                Check the arguments of a function
+ftype_index             Main parameter index for different fun types
+ftype_sanitize          Sanitize the ftypes
+get_parser              Fetch ftype parser
+get_profile             Get Regex Profile
+get_rcenv               Get a list of internal environments
+get_transform           Get a transform function for parameters
+get_wrap_opts           Generate the list that is used with a handful
+                        of rcest functions
+init_sanitize           Init the ftypes
+layout_convert          Convert registered inst to standard layout inst
+lfun_wrap               Top level handling of generic likelihood
+                        functions This function is meant to be called
+                        from another function which does the necessary
+                        prep to make sure that the layout is
+                        acceptable, and especially that the ftypes of
+                        the pars and covars or acceptable.
+make_parsed             Parse results to give familita looking output
+mkcovars                Adjust covariates for transforms
+mkinit                  Adjust initial values for transforms
+pmat_adjust             Adjust a parameter matrix for covariates
+profile_inst            Register the instrument
+rank_inst               Rank the instrument
+rcest                   Maximize a function using ftypes
+sanitize_stdinst        Sanatize std layout instrument
+set_optimizer           Set optimizer method
+set_parser              Set ftype parser
+set_profile             Set up Regex Profile
+set_rcdefault           Set default environment options for rcest
+set_rcenv               Set the set of internal environments
+set_transform           Set a transform function for parameters
+trans_make              Make the list of transform names a list of
+                        transform objects
+trans_sanitize          Sanitize the transforms list

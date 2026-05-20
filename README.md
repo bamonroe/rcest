@@ -1,19 +1,48 @@
-## RC Estimation
-[![Build Status](https://drone.bamonroe.com/api/badges/rdev/rcest/status.svg?ref=refs/heads/master)](https://drone.bamonroe.com/rdev/rcest)
+# rcest
 
-This package provides functions to the direct estimation of "ftypes", a format I've developed to aid the estimation of structural models. Generic functions to do any maximum likelihood estimate, and delta method functions to do non-linear wald tests are also provided.
+An R package for structural model estimation, particularly maximum likelihood. Provides a framework for defining "function types" (ftypes) — modular, composable function specifications — along with tools for optimization, covariate parameterization, clustered standard errors, and delta method inference.
 
-The delta methods were derived because the nlWaldtest package didn't allow for arbitrary functional transformations of parameters. The delta methods are provided here because they are most useful when combined with the results from the top_llfun, but can be used for any set of estimates and covariance matrix.
+## Installation
 
-#### Goals
+```r
+devtools::install_github("bamonroe/rcest")
+```
 
-- [x] Allow for parameters to be made linear functions of observable covariates.
-- [x] Create generic function to use in other packages so work isn't duplicated elsewhere.
-- [x] Create API to allow users to add any optimizer
-	- Base-R optimizers are pre-built into the package, so work can begin out of the box.
-- [x] Create API to allow users to provide arbitrary parameter transformations.
-	- "none", "exp", and "logit" transforms are pre-built for non-constrained, positive-constrained, and 0-1 constrained parameters.
-- [x] Provide Delta Method functions for arbitrary parameter transformations.
-- [x] Clean way of correcting covariance matrix for clusters in the data.
-- [x] Minimize Dependencies
-	- Currently zero dependencies.
+Zero dependencies out of the box.
+
+## Features
+
+- **Function types (ftypes)**: Define structural model components (utility functions, probability weighting functions, etc.) as composable building blocks
+- **Covariate parameterization**: Easily make any parameter a linear function of observable covariates
+- **Parameter transforms**: Built-in support for unconstrained, positive (`exp`), and unit-interval (`logit`) parameter constraints, with an API for custom transforms
+- **Pluggable optimizers**: Base-R optimizers work out of the box; add any optimizer via `set_optimizer()`
+- **Clustered standard errors**: Correct the covariance matrix for clustering in the data
+- **Delta method**: Arbitrary nonlinear Wald tests on estimated parameters
+
+## Example
+
+```r
+library(rcest)
+
+# Define function types for your structural model
+ftypes <- list(ufun = "crra", pfun = "eut")
+
+# Estimate
+result <- estimate(data, ftypes, ...)
+
+# Delta method for nonlinear hypothesis tests
+delta_method(result, transformation_fn)
+```
+
+## Ecosystem
+
+`rcest` serves as the estimation backbone for several companion packages:
+
+- [mopt](https://github.com/bamonroe/mopt) — Additional optimizers (random walk, MCMC, nloptr, maxLik)
+- [rcbelief](https://github.com/bamonroe/rcbelief) — Belief recovery from QSR tasks
+- [rcmle](https://github.com/bamonroe/rcmle) — Maximum likelihood estimation models
+- [rcgen](https://github.com/bamonroe/rcgen) — Data generation utilities
+
+## License
+
+MIT
